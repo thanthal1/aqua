@@ -854,6 +854,21 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    shell now touches `Sound` at startup); and a player started by a shell
    that then died kept running, so a restart meant double pops (it now asks
    the kernel to end it when its parent dies, and checks its parent too).
+24. **Wi-Fi keeps dying.** The AX211 crashed five times in one day, one to
+   two hours apart, with Wi-Fi power saving already off. Every dump reads
+   `0x0BADCAFE` from the radio module (the CNVR half of the chip), with a
+   different firmware assert each time: the radio stops answering, as if it
+   lost power. The driver's one restart then fails ("Hardware became
+   unavailable during restart") and only a reboot brought it back. No
+   trigger lined up (no suspend, charger, roam or Bluetooth event; it's on
+   5 GHz), firmware 89 is the newest this driver takes, and the BIOS is from
+   2022 (Lenovo only ships updates as Windows .exe files). The fix isn't
+   desktop-specific, so it went into Manifest OS (its hardware step, for
+   any Intel Wi-Fi card): a udev rule that keeps the card fully powered (no
+   runtime suspend, no D3cold), and `manifest-wifi-recover`, a small root
+   service that watches the kernel log and, when the driver gives up,
+   detaches the card from the PCI bus and re-attaches it, which is what the
+   reboot was doing. NetworkManager reconnects by itself.
 
 ---
 
