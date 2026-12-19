@@ -191,7 +191,7 @@ Scope {
                         Layout.preferredWidth: 30; Layout.preferredHeight: 30
                         glyph: "󰅖"; glyphSize: 14; halo: false
                         color: Theme.coral; color2: Qt.darker(Theme.coral, 1.5)
-                        mouseArea.onClicked: Ui.settings = false
+                        onClicked: Ui.settings = false
                     }
                 }
                 SubTabs {

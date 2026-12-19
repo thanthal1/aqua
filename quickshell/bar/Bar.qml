@@ -212,6 +212,10 @@ PanelWindow {
             Item {
                 id: trayItem
                 required property var modelData
+                // nm-applet's icon duplicates AQUA's own Wi-Fi orb, and under
+                // niri its click does nothing. It keeps running for the
+                // password prompts of enterprise networks; only the icon goes.
+                visible: ["nm-applet", "blueman", "blueman-applet"].indexOf(modelData.id) < 0
                 Layout.preferredWidth: 26; Layout.preferredHeight: 26
                 Rectangle {
                     anchors.fill: parent; radius: 13

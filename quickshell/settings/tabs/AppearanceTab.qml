@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.core
 import qs.services
 import qs.components
@@ -18,12 +19,112 @@ ColumnLayout {
     }
     SettingsSection {
         title: "Wallpaper"
-        SettingRow { key: "wallpaper"; label: "Wallpaper"; description: "Rotate through the collection, or keep one."; stacked: true
-            Flow {
-                width: 560; spacing: 6
-                Pill { text: "Rotate all"; on: Config.data.wallpaper === "auto"; onClicked: Config.set("wallpaper", "auto") }
-                Repeater { model: Wallpapers.names
-                    Pill { required property string modelData; text: modelData; on: Config.data.wallpaper === modelData; onClicked: Config.set("wallpaper", modelData) } }
+        SettingRow { key: "wallpaper"; label: "Wallpaper"; description: "Pick one, rotate them all, or add any image. AQUA's own follow the sun with dawn, day, dusk and night versions; an image you add gets those too, made in the background."; stacked: true
+            ColumnLayout {
+                spacing: 8
+                Flow {
+                    Layout.preferredWidth: 600
+                    spacing: 10
+                    // the collection, then the wallpaper folder's images
+                    Repeater {
+                        model: Wallpapers.all
+                        Item {
+                            id: card
+                            required property string modelData
+                            readonly property bool on: Config.data.wallpaper === modelData
+                                                       || (Config.data.wallpaper !== "auto" && Wallpapers.current === modelData)
+                            readonly property bool fromFolder: modelData.startsWith("/")
+                            readonly property bool making: Wallpapers.grading === modelData || Wallpapers.gradeQueue.includes(modelData)
+                            width: 156; height: 116
+                            Rectangle {
+                                id: frame
+                                width: 156; height: 96; radius: 16
+                                color: Qt.rgba(1, 1, 1, 0.15)
+                                border.width: card.on ? 3 : 1
+                                border.color: card.on ? Theme.lime : Qt.rgba(1, 1, 1, cardMa.containsMouse ? 0.8 : 0.4)
+                                ClippingRectangle {
+                                    anchors.fill: parent; anchors.margins: card.on ? 3 : 1
+                                    radius: frame.radius - anchors.margins
+                                    color: "transparent"
+                                    Image {
+                                        anchors.fill: parent
+                                        source: Wallpapers.thumb(card.modelData)
+                                        sourceSize: Qt.size(320, 200)
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                        cache: false
+                                    }
+                                    // while its time-of-day versions are being made
+                                    Rectangle {
+                                        visible: card.making
+                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                        height: 26; color: Qt.rgba(0.02, 0.15, 0.3, 0.7)
+                                        Row {
+                                            anchors.centerIn: parent; spacing: 6
+                                            Glyph { text: "󰔟"; size: 12
+                                                RotationAnimation on rotation { running: card.making; loops: Animation.Infinite; from: 0; to: 360; duration: 1600 } }
+                                            Label { text: "making dawn & night…"; size: 10 }
+                                        }
+                                    }
+                                }
+                                MouseArea { id: cardMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: { Sound.play("toggle"); Config.set("wallpaper", card.modelData) } }
+                                GlossOrb {
+                                    visible: !card.fromFolder && card.modelData !== Wallpapers.defaultName && (cardMa.containsMouse || hovered)
+                                    anchors { top: parent.top; right: parent.right; margins: 6 }
+                                    width: 22; height: 22; halo: false
+                                    glyph: "󰅖"; glyphSize: 11; color: Theme.coral; color2: "#B03A30"
+                                    onClicked: Wallpapers.remove(card.modelData)
+                                }
+                            }
+                            Label { y: 99; width: parent.width; elide: Text.ElideMiddle; size: 11
+                                text: Wallpapers.label(card.modelData) + (card.modelData === Wallpapers.defaultName ? " (default)" : "")
+                                color: card.on ? Theme.text : Theme.textDim }
+                        }
+                    }
+                    // rotate everything
+                    Item {
+                        width: 156; height: 116
+                        visible: Wallpapers.all.length > 1
+                        readonly property bool on: Config.data.wallpaper === "auto"
+                        Rectangle {
+                            width: 156; height: 96; radius: 16
+                            color: rotMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.12)
+                            border.width: parent.on ? 3 : 1
+                            border.color: parent.on ? Theme.lime : Qt.rgba(1, 1, 1, 0.4)
+                            Glyph { anchors.centerIn: parent; text: "󰑓"; size: 30 }
+                            MouseArea { id: rotMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Sound.play("toggle"); Config.set("wallpaper", "auto") } }
+                        }
+                        Label { y: 99; text: "Rotate all"; size: 11; color: Theme.textDim }
+                    }
+                    // add any image
+                    Item {
+                        width: 156; height: 116
+                        Rectangle {
+                            width: 156; height: 96; radius: 16
+                            color: addMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
+                            Glyph { anchors.centerIn: parent; text: Wallpapers.adding ? "󰔟" : "󰐕"; size: 30
+                                RotationAnimation on rotation { running: Wallpapers.adding; loops: Animation.Infinite; from: 0; to: 360; duration: 1600 } }
+                            MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true; enabled: !Wallpapers.adding
+                                cursorShape: Qt.PointingHandCursor; onClicked: Wallpapers.add() }
+                        }
+                        Label { y: 99; text: Wallpapers.adding ? "Adding…" : "Add an image…"; size: 11; color: Theme.textDim }
+                    }
+                }
+                Label { visible: Wallpapers.addError !== ""; text: Wallpapers.addError; size: 12; color: Theme.coral
+                        wrapMode: Text.Wrap; Layout.preferredWidth: 600 }
+            }
+        }
+        SettingRow { key: "wallpaperFolder"; label: "Wallpaper folder"
+            description: Config.data.wallpaperFolder
+                ? Config.data.wallpaperFolder + "  ·  " + Wallpapers.folderImages.length + " image" + (Wallpapers.folderImages.length === 1 ? "" : "s") + ", used as they are"
+                : "Point at a folder of images and they all join the choices above (and Rotate all)."
+            RowLayout {
+                spacing: 6
+                StudioButton { glyph: "󰉋"; text: Config.data.wallpaperFolder ? "Change…" : "Choose…"; onClicked: Wallpapers.chooseFolder() }
+                StudioButton { visible: Config.data.wallpaperFolder !== ""; text: "Clear"; onClicked: Wallpapers.clearFolder() }
             }
         }
         SettingRow { key: "rotate"; label: "Change wallpaper every"

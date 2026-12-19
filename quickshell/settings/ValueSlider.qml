@@ -22,5 +22,6 @@ RowLayout {
         value: (vs.value - vs.from) / (vs.to - vs.from)
         onMoved: v => vs.moved(Math.round((vs.from + v * (vs.to - vs.from)) / vs.step) * vs.step)
     }
-    Label { text: vs.format(vs.value); size: 12; Layout.preferredWidth: 54; horizontalAlignment: Text.AlignRight }
+    property int labelWidth: 54     // wider for labels like "70% · Full Aqua"
+    Label { text: vs.format(vs.value); size: 12; Layout.preferredWidth: vs.labelWidth; horizontalAlignment: Text.AlignRight }
 }

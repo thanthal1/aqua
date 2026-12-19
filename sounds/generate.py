@@ -129,6 +129,12 @@ write("toggle", reverb(mixdown([(0, bell(1760, 0.25, decay=14) * 0.6), (0, bubbl
 # launch: a pop with a bright glint
 write("launch", reverb(mixdown([(0, bubble(250, 700, 0.1)), (0.04, glass(2349, 0.5) * 0.35)], 0.6), 0.3), 0.5)
 
+# close: the bubble pops (niri's close animation is a bubble pop). The launch
+# sound backwards: a bright click, a falling bloop, a fading glint.
+_n = int(SR * 0.014)
+_click = lowpass(np.random.default_rng(7).standard_normal(_n), 5200) * env(_n, 0.0004, 0.014, 7) * 0.55
+write("close", reverb(mixdown([(0, _click), (0.003, bubble(1500, 480, 0.12)), (0.035, glass(1568, 0.4) * 0.22)], 0.55), 0.28), 0.5)
+
 # volume tick: a droplet
 write("drop", reverb(bubble(700, 1600, 0.07), 0.2), 0.45)
 

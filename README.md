@@ -150,6 +150,19 @@ The shell lives in `quickshell/`, entry point `shell.qml`.
   - *night*: darkened, navy multiply, stars masked into the sky, highlight glow.
 - **Rotation.** The wallpaper cross-fades between variants as the real sun
   moves. Mod+W previews the phases, and Mod+Shift+W changes collection.
+- **Choosing one.** Settings › Appearance › Wallpaper shows them as
+  thumbnails: pick one, rotate them all, or **Add an image…** (any
+  jpg/png/webp). An added image is usable in a second or two: it's fitted to
+  the screen and put in all five time-of-day slots. `process.sh` then grades
+  the real dawn, golden, dusk and night versions in the background (a minute
+  or two; the thumbnail says "making dawn & night…") and they replace the
+  copies. The original is kept in `wallpapers/src/`. The × on a thumbnail
+  sends it to the trash. AQUA's own (`globe-ocean`, made from a photo you
+  supply) is the default.
+- **A wallpaper folder.** Settings › Appearance › Wallpaper folder points
+  at any folder; its images (up to 200) join the thumbnails and Rotate all,
+  and new files show up within 30 seconds. They're used as they are, with
+  no time-of-day versions, since grading a whole folder would take hours.
 - **Light.** One additive shader (`wallpaper/shaders/light.frag`) draws
   caustics below the waterline, god rays, surface glitter and a slow sheen. It
   is capped so it never washes the photo out.
@@ -208,6 +221,10 @@ bounce on launch.
 - Middle-click opens a new window.
 - Right-click pins or unpins.
 
+The dock's surface is 184px tall, but only the bottom 120px take input; the
+rest is headroom so a magnified, bouncing icon's name bubble isn't cut off.
+The running bead sits on the shelf, just above its front lip.
+
 ### Notifications (`notifications/`)
 
 Bubbles that inflate in at the top right with a countdown line and action
@@ -219,18 +236,34 @@ them too.
 A right-side glass panel with:
 
 - user, uptime, battery, lock and power;
-- toggles for Wi-Fi (long-press for networks), Bluetooth, Do not disturb,
-  Sounds, Power profile and Gadgets;
+- toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power profile and
+  Gadgets. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
+  works too; `qs -c aqua ipc call aqua wifi` / `bluetooth` open them):
+  - **Wi-Fi:** nearby networks, the one you're on highlighted, saved ones
+    marked. A new secured network opens a password field in its row. The
+    password goes to NetworkManager through stdin, never a command line
+    (which any user can read). Trying a network drops the current one
+    first, so a failed join falls back to your saved network;
+  - **Bluetooth:** paired and nearby devices, pairing prompts included;
 - volume and brightness sliders;
 - a media card with album-art reflection and a spectrum;
-- appearance controls: accent, glass, motion, performance, time of day, and pets;
-- **Windows:** focused and unfocused opacity, corner radius and frost.
-  Per app (every open app is listed): opacity, Glass (blur), Float,
-  No border, Dim-when-idle. The shell writes these as niri window-rules to
-  `~/.config/niri/aqua-rules.kdl`, which `aqua.kdl` includes, and niri
-  applies them live. Writes are debounced, so dragging a slider doesn't
-  thrash niri;
 - notification history.
+
+Appearance and per-window settings used to be here too. They live in
+Settings now (Appearance, Windows), which kept this panel short. The panel
+is as tall as its contents; when they don't fit, it scrolls, with the
+scrollbar in its own lane and the contents fading out at the rounded
+edges instead of being cut off square.
+
+Window rules (Settings › Windows) are written as niri window-rules to
+`~/.config/niri/aqua-rules.kdl`, which `aqua.kdl` includes, and niri
+applies them live. Writes are debounced, so dragging a slider doesn't
+thrash niri. Each new rules file goes to `aqua-rules.kdl.new`, is checked
+with `niri validate`, and only replaces the real one if niri accepts it.
+niri rejects its *whole* config over one bad line, and then the next
+login has no AQUA: no shell, no keybinds, and niri's stock autostarts
+(waybar) instead. That happened once, because an opacity of `1` was
+written without a decimal point, which niri won't take.
 
 **Calendar popup.** A month grid where today is a pulsing orb, a 3-day
 forecast, and world clocks.
@@ -253,7 +286,7 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 |---|---|
 | General | 24-hour clock, units, weather location, performance |
 | Appearance | accent colour, glass clarity, animation, wallpaper (rotate or pick one, interval, weather-reactive), time-of-day preview |
-| Windows | focused/unfocused opacity, corners, frost; per-app rules (same as the control center) |
+| Windows | focused/unfocused opacity, corners, frost; **Aqua look** (every app, palette, strength); per-app rules: Aqua look and its palette, opacity, glass, float, border, dim (same as the control center) |
 | Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
 | Sound | output and input device pickers, volume and mic volume with mute, desktop sounds on/off and volume (with a test button) |
 | Display & lock | brightness, lock-after minutes, lock now |
@@ -278,12 +311,97 @@ trusts the device and retries the connection. **Changed from noctalia:**
 the original answers "yes" to passkey prompts automatically. AQUA's
 version reports every prompt to the shell and waits for you: **confirm a
 6-digit code**, **type a PIN**, or **type a code on a keyboard**. The prompt
-appears in Settings and in the control center's device list (long-press
+appears in Settings and in the control center's device list (the › on
 the Bluetooth tile).
+
+### The Aqua look (`services/WindowRules.qml`)
+
+An opt-in restyle for any app, modelled on **Dark Reader**: Dark Reader
+restyles websites you switch it on for; the Aqua look restyles apps. It is
+**off by default**. Switch it on for every app, or one app at a time:
+
+- **Mod+Shift+A** toggles it for the app you're in. The OSD bubble fills
+  ("Aqua on") or drains ("Aqua off");
+- the **Aqua** button on an app's row in Settings → Windows or the
+  control center;
+- `qs -c aqua ipc call aqua aquaLook <app-id>` (empty = the focused app);
+  `aquaPalette <app-id> <palette>` also picks its palette; `aquaStrength
+  <app-id> <0-100>` sets its own strength; `resetApp
+  <app-id>` forgets all of an app's rules; `launch <desktop-id>` starts an
+  app the way the launcher does.
+
+What an app gets, all as niri window rules:
+
+| Layer | How |
+|---|---|
+| Frame | a 4px gradient border in the palette (sky → leaf by default) |
+| Rim | a thin white edge outside the colour, bright at the top and fading down, like the edge of a sheet of glass (niri's focus ring) |
+| Tint | the same gradient painted *behind* the window (`draw-border-with-background`), showing through as the window goes see-through |
+| Frost | blur behind the window, with boosted saturation and a little grain |
+| Glow | a shadow in the palette's colour instead of grey |
+
+- **Palettes:** Sky, Lagoon, Leaf, Aurora and Pearl. There's a default,
+  and each app can pick its own.
+- **Strength**, with a default and an optional value per app, decides how
+  far the look goes, in three stages:
+
+  | Stage | Strength | Frame | Inside the app |
+  |---|---|---|---|
+  | **Tint** | 0–30% | thin glow, nearly opaque | accents only: selection, links, switches, sliders. Web pages get a light palette wash |
+  | **Restyle** | 40–60% | stronger glow, more glass | the full bright Frutiger palette with dark text. Web pages get a sky-to-leaf background, recoloured headings, glossy capsule buttons and rounded glass inputs |
+  | **Full Aqua** | 70–100% | deepest tint, 60–72% opacity | everything, plus AQUA's rounded font (Nunito) and embossed labels. Web pages turn into a Frutiger fan site: every surface goes clear over the gradient, all text is dark and in Nunito (icon fonts and code excepted), panels and cards get Aero glass (a white top band fading into the palette, 20px corners, a double drop shadow), page headers and nav bars become light glossy capsules with a coloured rim, menus are frosted. Only page landmarks (`header`, `nav`, ARIA roles) and whole class words (`card`, `panel`, `navbar`…) count, and only the outermost bar or card is decorated, so apps with generated class names (Discord's `header_k2` message lines, `panels_d4` user area) aren't turned into capsules in capsules.
+
+  **Site fixes** (Restyle and up), the way Dark Reader does it: some web apps
+  draw everything from their own theme colours, including gradients and
+  `::before` strips no generic rule can reach. For those, AQUA overrides the
+  theme colours themselves with light Aqua values, and the blanket "every
+  surface clear" rule skips them so their hover and selected states survive.
+  So far: **Discord** (its ~70 colour names read from its public stylesheet;
+  sidebars become frosted glass columns, the channel bar an Aero command bar,
+  the message box a glossy capsule). Add more in `SITE_FIXES` in
+  `scripts/aqua-look.py`. From 90%, if you turn on **Wallpaper behind web pages** (Settings › Windows; off by default), your wallpaper sits behind pages (never behind apps with a site fix, like Discord), text gets a soft white halo so it reads on the picture, and the page title turns to outlined chrome; at 100% top bars float gently (unless the system asks for reduced motion) |
+- **"Every app" mode** is one rule with an `exclude` for each app you
+  switched off, plus AQUA's own windows.
+- **Opacity:** an app's own opacity setting still wins over the Aqua
+  look's.
+
+**Inside the app** (`quickshell/scripts/aqua-look.py`). niri can't shade
+a window's own pixels, and AQUA is a shell, not a niri fork. So, like Dark
+Reader, the inside is recoloured through each app's own theming, and only
+for apps whose look is on. The script reads the same settings, regenerates
+whenever they change, and writes only files that differ.
+
+| Apps | How | When it shows |
+|---|---|---|
+| GTK 4 / libadwaita (Nautilus, Mission Center…) | AQUA's `gtk.css` reads every colour as `var(--aqua-look-NAME, default)`; themes `~/.local/share/themes/AquaLook-<palette>-<level>` define them (Full Aqua also sets the font). The launcher and dock start the app with `GTK_THEME=AquaLook-<palette>-<level>`, and from Restyle up with libadwaita's light scheme | next launch from AQUA |
+| Qt (Dolphin, Strawberry…) | Kvantum themes `AquaLook-<palette>-<level>` (AquaGlass recoloured; at Tint only its selection and link colours) and an `[Applications]` list in `kvantum.kvconfig`. In "every app" mode the default becomes the active theme and switched-off apps go back to AquaGlass. Kvantum can't set fonts | next launch, from anywhere |
+| Firefox | `chrome/userContent.css` → `~/.local/share/aqua/look/userContent.css`, one of the three web stages above. It's a user stylesheet, so its `!important` rules beat a page's own | Firefox restart |
+| kitty | `~/.config/kitty/aqua-look.conf`, included last by AQUA's `kitty.conf`; kitty is told to reload. Tint: cursor, selection, links, borders, tabs; Restyle up: background and text too | immediately |
+| foot | `~/.config/foot/aqua-look.ini`, included last by AQUA's `foot.ini` | new windows |
+
+- Only the (palette, level) pairs in use are generated, and unused ones
+  are removed.
+- **One base palette.** Every palette is AQUA's sky colours rotated to a
+  new hue. Only the aqua and blue colours move, fading out at the edges
+  of that range, so a lime cursor, green "success" or red warning keeps
+  its meaning.
+- **Not covered:** GTK 3 apps (GTK 3 has no CSS variables, and the only
+  one installed here is the network connection editor), and apps that
+  draw their own interface (Electron apps such as Claude, games).
+- **Already running:** a GTK app that's already running, or that started
+  outside AQUA's launcher or dock, keeps its colours until it's started
+  from AQUA.
+
+**Rules survive restarts.** Every per-app rule (Aqua look, opacity, glass,
+floating, borders) is saved by app-id in `~/.config/aqua/settings.json`
+and written to `~/.config/niri/aqua-rules.kdl`. niri applies it to every
+window that app opens, so closing and reopening an app, or rebooting,
+keeps it.
 
 ### OSD (`osd/`)
 
-Volume and brightness show as a glass bubble that fills with liquid.
+Volume and brightness show as a glass bubble that fills with liquid. The
+Aqua look shortcut uses the same bubble, full or drained.
 
 ### Lock screen (`lock/`)
 
@@ -318,8 +436,11 @@ for custom gadgets, a spec. Add as many as you like, including the same
 built-in twice. On first run the list was filled from the old
 `settings.json → widgets` switches and saved positions.
 
+- **Hover a gadget:** a × in its corner removes it, as in Vista's sidebar;
+  custom gadgets also get a wrench that opens them in the Studio.
 - **Right-click a gadget:** Edit (custom ones), Duplicate, Export as JSON,
   Add gadgets…, Remove.
+- **In the Studio's editor:** Remove from desktop.
 - **Right-click the desktop, or press Mod+Shift+G:** opens the **Gadget
   Studio**, a floating glass window with three tabs:
   - **Add gadgets:** every built-in as a live preview (click to add); your
@@ -445,6 +566,7 @@ All sounds are synthesized with numpy, so there are no licensing questions:
 | swoosh | launcher |
 | toggle | switches |
 | launch / drop | app launch, dock drops |
+| close | any app's window closing: a pop in time with niri's bubble-pop close animation |
 | error | wrong password |
 | lock / unlock | locking and unlocking |
 | startup chime | login (once per session) |
@@ -490,6 +612,7 @@ XCursor theme with `xcursorgen` at 24–96px.
 | Mod+G | Show/hide gadgets |
 | Mod+Shift+G | Gadget Studio (also: right-click the desktop) |
 | Mod+I | Settings |
+| Mod+Shift+A | Aqua look on/off for the focused app |
 | Mod+N | Do not disturb |
 | Mod+W / Mod+Shift+W | Preview time of day / next wallpaper |
 | Mod+Escape | Lock |
@@ -610,6 +733,62 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
 12. **Lock screen testing.** The lock was tested through a preview overlay that
    reuses the exact lock face. Engaging a real session lock from an automated
    session risks a lockout with no way to type the password.
+13. **The boot that lost the shell.** After a reboot, niri logged "expected
+   string scalar, found integer" at `aqua-rules.kdl` (`opacity 1`), threw
+   away its whole config and started bare: no AQUA, mako and waybar instead.
+   Fix: numbers are always written with a decimal point, and every rules file
+   is validated before it replaces the old one (see Control center).
+14. **Wi-Fi.** The same day, the Intel AX211's firmware crashed
+   (`Microcode SW error`, `NMI_INTERRUPT_LMAC_FATAL`, then `Failed to start RT
+   ucode: -110`) and the card stopped answering until a reboot. That's the
+   driver and firmware, not AQUA. `/etc/modprobe.d/aqua-iwlwifi.conf` turns
+   off Wi-Fi power saving, the usual mitigation, from the next boot; delete
+   it to undo.
+15. **The clock.** The bar showed UTC: the system time zone was never set
+   and network time was off. Time sync was turned on (`timedatectl set-ntp
+   true`) and the zone set to America/Boise. The shell reads the zone at
+   start, so it needed a restart.
+16. **Two Wi-Fi icons.** The second was `nm-applet`'s tray icon (it
+   autostarts from `/etc/xdg/autostart`), whose click does nothing under
+   niri. The bar hides it; nm-applet keeps running, because it's what asks
+   for enterprise-network passwords.
+17. **An X that didn't close.** Settings and the Gadget Studio attached
+   their X's handler as `mouseArea.onClicked`, through an alias, and it
+   never fired. They use the orb's own `clicked` signal now.
+18. **Test pages.** `tests/aqua-look/` holds a plain page and a mock built
+   from Discord's real class and colour names; `render.sh PALETTE LEVEL`
+   renders them through the generated stylesheet in a headless Firefox
+   (`WALL=1` for the wallpaper option). They live in the repo because the
+   scratch copies kept being wiped by reboots.
+19. **A crash on a screenshot notification.** Taking a screenshot made niri
+   send "Screenshot captured", and the shell segfaulted building the popup.
+   The cause underneath: Qt was upgraded from 6.11 to 6.12 while
+   noctalia-qs is still built against 6.11 (it warns at every start), and
+   quickshell uses Qt's private QML internals, so converting values between
+   C++ and JavaScript can crash. Each notification was kept as a JavaScript
+   object holding the live Notification, its action objects and a Date,
+   and that object was the popups' and history's Repeater model, so every
+   row went through that conversion. Now the model holds plain data (text,
+   numbers, `{id, text}` actions, a timestamp) and the live objects sit in
+   a separate table that nothing displays; rows are matched by key. A
+   rebuild of noctalia-qs against the current Qt is the real fix.
+   While the shell was down, D-Bus started mako as a stand-in notification
+   server, and mako kept the name after AQUA came back, so AQUA wasn't
+   getting notifications. A user-level D-Bus file now makes mako
+   non-startable (`~/.local/share/dbus-1/services/fr.emersion.mako.service`;
+   `install.sh` adds it).
+20. **Adding a wallpaper, take two.** Three complaints: the file picker only
+   appeared after Settings closed, adding showed "Preparing…" for 90 seconds
+   with no reason given, and there was no way to use a folder of your own.
+   The picker is zenity, which hands off to the desktop portal's chooser;
+   niri opened that tiled, underneath the floating Settings window. AQUA's
+   dialogs are now titled "AQUA · …" and a niri rule floats and focuses
+   them. The 90 seconds were `process.sh` grading the five time-of-day
+   versions before the image could be used at all; now a plain fitted copy
+   goes in first and the grading happens behind it. The thumbnail and
+   wallpaper reload when it lands (a revision number on the image URL, since
+   the file names don't change). The folder option lists a folder's images
+   next to the collection.
 
 ---
 
@@ -648,6 +827,22 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
   The default gadget layout is composed for a ~1645×1028 logical screen;
   on other sizes, drag the gadgets where you like.
 - The AquaPod with a real track playing (only the idle state was seen).
+- The Aqua look inside apps was seen on Zenity (Tint, Restyle, Full Aqua),
+  Nautilus and Kvantum Manager (Sky and Leaf, launched through AQUA), and
+  on a test page with a dark menu bar, cards, a form and code in a
+  separate headless Firefox at each stage, served over http like a real
+  site (the 90% wallpaper backdrop works there); on a Discord-shaped mock
+  page; on a mock built from Discord's real class and colour names; and on
+  Wikipedia and GitHub at 90%. Discord itself was seen only through your
+  screenshots, and Gmail and YouTube weren't tried, and Full Aqua's blanket restyle will
+  still break some layouts: that's what
+  per-app strength is for. The kitty and foot colours were generated and
+  checked as files, not seen on screen. Dolphin, Strawberry and your own
+  Firefox were not opened.
+- The Aqua look while a window is **focused**, and in "every app" mode. Only
+  an unfocused test dialog and terminal were seen, and the opt-in, toggle
+  and settings page were checked. The control center's wrapped Aqua button
+  row was not looked at.
 - Pairing a real Bluetooth device (no device of yours was in pairing mode),
   including the PIN and passkey prompts; joining a new Wi-Fi network with a
   password.
@@ -663,7 +858,6 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
 **Ideas not built yet:**
 
 - more wallpaper collections (Paradise / Digital / Tropical): drop photos in `wallpapers/src`;
-- a settings GUI beyond the control center;
 - per-app Kvantum overrides.
 
 ---

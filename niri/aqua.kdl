@@ -126,6 +126,15 @@ window-rule {
     default-window-height { fixed 620; }
 }
 
+// file dialogs the shell opens (zenity → the desktop portal's chooser, titled
+// "AQUA · …"): floating and focused, or they'd open tiled *behind* the
+// floating Settings window and only show up once it closed
+window-rule {
+    match title="^AQUA · "
+    open-floating true
+    open-focused true
+}
+
 // the shell's own windows (Gadget Studio, Settings): floating glass
 window-rule {
     match title="^AQUA (Gadget Studio|Settings)$"

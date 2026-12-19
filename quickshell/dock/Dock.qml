@@ -19,7 +19,9 @@ PanelWindow {
     WlrLayershell.namespace: "aqua-dock"
     WlrLayershell.layer: WlrLayer.Top
     anchors { bottom: true; left: true; right: true }
-    implicitHeight: 128
+    // tall enough for a magnified, bouncing icon's name bubble; only the
+    // bottom 120px take input (hitArea), the rest is see-through headroom
+    implicitHeight: 184
     exclusiveZone: 82
     color: "transparent"
 
@@ -147,10 +149,11 @@ PanelWindow {
                     transform: Scale { yScale: -1; origin.y: height / 2 }
                     opacity: 0.28 - cell.bounce / 200
                 }
-                // running bead
+                // running bead: seated on the shelf, just above its front lip
+                // (it used to hang below the shelf and off the screen edge)
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: dock.iconSize * 1.25 + 26
+                    y: shelf.y + shelf.height - 19 - row.y
                     width: cell.focused ? 18 : 7; height: 7; radius: 3.5
                     visible: cell.running
                     Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }

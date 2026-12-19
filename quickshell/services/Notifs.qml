@@ -9,23 +9,41 @@ import qs.services
 // Control Center, a short list of live popups, and pings the sound scheme.
 Singleton {
     id: n
-    property var history: []      // newest first: {id, app, icon, summary, body, image, time, urgency, notif}
+    // history and popups are Repeater models, so they hold plain data only:
+    // {key, id, app, icon, summary, body, image, time (ms), urgency,
+    //  actions: [{id, text}]}. The live Notification and its action objects
+    // stay in `live`, keyed the same way, which nothing displays.
+    // Putting the live objects in the model data crashed the shell: Qt had to
+    // convert them for every popup row, and on a Qt that doesn't match the
+    // one quickshell was built against, that conversion segfaults (niri's
+    // "Screenshot captured" notification took it down).
+    property var history: []
     property var popups: []
     property int unread: 0
+    readonly property var live: ({})
+    property int nextKey: 1
     signal arrived(var item)
 
-    function dismiss(item) {
-        if (item.notif && item.notif.dismiss) { try { item.notif.dismiss() } catch (e) {} }
-        history = history.filter(h => h !== item)
-        popups = popups.filter(p => p !== item)
+    function forget(key) {
+        const l = live[key]
+        if (l) { try { l.notif.dismiss() } catch (e) {} }
+        delete live[key]
     }
-    function hidePopup(item) { popups = popups.filter(p => p !== item) }
+    function dismiss(item) {
+        if (!item) return
+        forget(item.key)
+        history = history.filter(h => h.key !== item.key)
+        popups = popups.filter(p => p.key !== item.key)
+    }
+    function hidePopup(item) { if (item) popups = popups.filter(p => p.key !== item.key) }
     function clear() {
-        for (const h of history) if (h.notif) { try { h.notif.dismiss() } catch (e) {} }
+        for (const h of history) forget(h.key)
         history = []; popups = []; unread = 0
     }
     function invoke(item, action) {
-        try { action.invoke() } catch (e) {}
+        const l = item ? live[item.key] : null
+        const a = l ? l.actions.find(x => x.identifier === action.id) : null
+        if (a) { try { a.invoke() } catch (e) {} }
         hidePopup(item)
     }
 
@@ -39,13 +57,19 @@ Singleton {
         persistenceSupported: true
         onNotification: notif => {
             notif.tracked = true
+            const key = n.nextKey++
+            const acts = Array.from(notif.actions || [])
             const item = {
-                id: notif.id, app: notif.appName, icon: notif.appIcon, summary: notif.summary,
-                body: notif.body, image: notif.image, time: new Date(), urgency: notif.urgency,
-                actions: notif.actions, notif: notif
+                key: key, id: notif.id, app: String(notif.appName || ""), icon: String(notif.appIcon || ""),
+                summary: String(notif.summary || ""), body: String(notif.body || ""), image: String(notif.image || ""),
+                time: Date.now(), urgency: Number(notif.urgency),
+                actions: acts.map(x => ({ id: String(x.identifier), text: String(x.text) }))
             }
-            notif.closed.connect(() => { n.popups = n.popups.filter(p => p !== item) })
-            n.history = [item].concat(n.history).slice(0, 60)
+            n.live[key] = { notif: notif, actions: acts }
+            notif.closed.connect(() => { n.popups = n.popups.filter(p => p.key !== key); delete n.live[key] })
+            const kept = [item].concat(n.history)
+            for (const old of kept.slice(60)) n.forget(old.key)
+            n.history = kept.slice(0, 60)
             n.unread += 1
             Stats.notificationsSeen += 1
             if (!Ui.dnd || notif.urgency === NotificationUrgency.Critical) {

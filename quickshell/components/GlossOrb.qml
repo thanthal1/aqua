@@ -59,15 +59,15 @@ Item {
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.75)
         }
-        // refracted bottom glow
+        // refracted bottom glow: the orb's own circle, lit from below, so it
+        // reaches the rim instead of floating as a pill inside it
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: parent.height * 0.06
-            width: parent.width * 0.7; height: parent.height * 0.42; radius: height / 2
+            anchors.fill: parent
+            radius: width / 2
             gradient: Gradient {
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Theme.alpha(Theme.mix(orb.color, Theme.lime, 0.45), 0.85) }
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.5; color: "transparent" }
+                GradientStop { position: 1.0; color: Theme.alpha(Theme.mix(orb.color, Theme.lime, 0.45), 0.8) }
             }
         }
         Text {
@@ -81,14 +81,16 @@ Item {
             style: Text.Raised
             styleColor: Theme.alpha(Theme.abyss, 0.55)
         }
-        // top reflection
+        // top reflection: a cap that follows the curve, nearly rim to rim,
+        // fading out completely so it has no lower edge
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.05
-            width: parent.width * 0.74; height: parent.height * 0.46; radius: height / 2
+            y: parent.height * 0.025
+            width: parent.width * 0.9; height: parent.height * 0.62; radius: width / 2
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.92) }
-                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.05) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.9) }
+                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.22) }
+                GradientStop { position: 0.8; color: Qt.rgba(1, 1, 1, 0.0) }
             }
         }
     }

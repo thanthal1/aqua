@@ -21,7 +21,18 @@ Singleton {
 
     function launch(entry) {
         if (!entry) return
-        entry.execute()
+        // the Aqua look recolours GTK 4 apps from the inside: a per-app
+        // theme (scripts/aqua-look.py), and from Restyle up libadwaita's
+        // light scheme
+        const look = WindowRules.lookForEntry(entry)
+        const cmd = entry.command ? Array.from(entry.command) : []
+        if (look && cmd.length && !entry.runInTerminal) {
+            const env = { GTK_THEME: look.theme }
+            if (look.light) env.ADW_DEBUG_COLOR_SCHEME = "prefer-light"
+            Quickshell.execDetached({ command: cmd, environment: env,
+                                      workingDirectory: entry.workingDirectory || Quickshell.env("HOME") })
+        } else
+            entry.execute()
         const c = Object.assign({}, store.counts)
         c[entry.id] = (c[entry.id] || 0) + 1
         store.counts = c

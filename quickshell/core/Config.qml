@@ -37,9 +37,12 @@ Singleton {
             id: adapter
             property string accent: "#00BFEA"
             property string accentSecondary: "#79D9B0"
-            // auto = rotate the collection in ~/.local/share/aqua/wallpapers; or a folder name
-            property string wallpaper: "auto"
+            // a folder name in ~/.local/share/aqua/wallpapers, or "auto" to rotate
+            // the collection. The default is AQUA's own; if it isn't installed
+            // the collection rotates instead
+            property string wallpaper: "globe-ocean"
             property real rotateHours: 3
+            property string wallpaperFolder: ""    // its images join the wallpapers, used as they are
             property bool weatherReactive: true
             property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal
             property real transparency: 0.5           // 0 = frosted, 1 = clear
@@ -86,9 +89,15 @@ Singleton {
                 property real inactiveOpacity: 0.93
                 property bool blurInactive: true
                 property int cornerRadius: 16
+                // the "Aqua look" (WindowRules.qml): off unless you turn it on
+                property bool aquaAll: false        // every app, minus the ones you exclude
+                property string aquaStyle: "sky"    // default palette
+                property real aquaStrength: 0.5     // 0 = frame and glow only, 1 = deep tinted glass
+                property bool aquaPageWallpaper: false  // Full Aqua 90%+: your wallpaper behind web pages
             }
             // per-app overrides, keyed by app-id:
-            //   { "kitty": { "opacity": 0.85, "inactiveOpacity": 0.7, "blur": true, "floating": false } }
+            //   { "kitty": { "opacity": 0.85, "inactiveOpacity": 0.7, "blur": true, "floating": false,
+            //               "aqua": true, "aquaStyle": "leaf" } }
             property var appRules: ({})
             property JsonObject bluetooth: JsonObject {
                 property bool autoConnect: true     // reconnect remembered devices when Bluetooth comes on

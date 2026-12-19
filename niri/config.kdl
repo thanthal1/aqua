@@ -25,6 +25,7 @@ binds {
     Mod+G        hotkey-overlay-title="Show/hide gadgets"    { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "gadgets"; }
     Mod+I        hotkey-overlay-title="AQUA Settings"        { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "settings" ""; }
     Mod+Shift+G  hotkey-overlay-title="Gadget Studio"        { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "studio"; }
+    Mod+Shift+A  hotkey-overlay-title="Aqua look for this app" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "aquaLook" ""; }
     Mod+N        hotkey-overlay-title="Do not disturb"       { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "dnd"; }
     Mod+W        hotkey-overlay-title="Wallpaper: next time of day" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "phase"; }
     Mod+Shift+W  hotkey-overlay-title="Wallpaper: next picture"     { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "wallpaper"; }

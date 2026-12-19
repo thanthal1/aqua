@@ -51,18 +51,76 @@ ShellRoot {
     GadgetStudio {}
     Settings {}
 
+    // a pop when an app's window closes, in time with niri's bubble-pop
+    // close animation. Compares the window list with the last one; the
+    // first list after startup only sets the baseline.
+    QtObject {
+        id: closeSounds
+        property var seen: []
+        property bool ready: false
+        readonly property var current: Niri.windows.values
+        onCurrentChanged: {
+            const now = Array.from(current)
+            if (ready && seen.some(w => now.indexOf(w) < 0)) Sound.play("close", 0.9)
+            seen = now
+            ready = true
+        }
+    }
+
     // keybinds reach the shell through IPC: `qs -c aqua ipc call <target> <fn>`
     IpcHandler {
         target: "aqua"
+        // start an app by desktop id, the way the launcher and dock do
+        function launch(appId: string): string {
+            const e = Apps.byId(appId)
+            if (!e) return "no app " + appId
+            Apps.launch(e)
+            const look = WindowRules.lookForEntry(e)
+            return e.name + (look ? " (" + look.theme + ")" : "")
+        }
         function launcher(): void { Ui.launcher = !Ui.launcher; if (Ui.launcher) Sound.play("swoosh") }
         function control(): void { Ui.control = !Ui.control; if (Ui.control) Sound.play("swoosh") }
         function calendar(): void { Ui.calendar = !Ui.calendar }
         // control center with the Bluetooth device list open
-        function bluetooth(): void { Ui.btList = true; Ui.control = true; Sound.play("swoosh") }
+        function bluetooth(): void { Ui.wifiList = false; Ui.btList = true; Ui.control = true; Sound.play("swoosh") }
+        function wifi(): void { Ui.btList = false; Ui.wifiList = true; Ui.control = true; Net.scan(); Sound.play("swoosh") }
         function gadgets(): void { Ui.gadgets = !Ui.gadgets; Sound.play("toggle") }
         // open Settings, optionally at a page: general appearance windows connections sound display desktop dock about
         function settings(page: string): void { Ui.openSettings(page || "general") }
         function closeSettings(): void { Ui.settings = false }
+        // pick an app's palette (sky, lagoon, leaf, aurora, pearl) and turn
+        // its Aqua look on
+        function aquaPalette(appId: string, palette: string): string {
+            if (!WindowRules.styles[palette]) return "palettes: " + WindowRules.styleIds.join(", ")
+            if (!WindowRules.aquaOn(appId)) WindowRules.toggleAqua(appId)
+            WindowRules.apply(appId, "aquaStyle", palette === Config.data.windows.aquaStyle ? undefined : palette)
+            return appId + " " + palette
+        }
+        // an app's own Aqua look strength, 0–100 (Tint, Restyle, Full Aqua)
+        function aquaStrength(appId: string, percent: int): string {
+            if (!WindowRules.aquaOn(appId)) WindowRules.toggleAqua(appId)
+            WindowRules.apply(appId, "aquaStrength", Math.max(0, Math.min(100, percent)) / 100)
+            return appId + " " + percent + "% (" + WindowRules.stageName(percent / 100) + ")"
+        }
+        // forget every window rule for an app
+        function resetApp(appId: string): void { WindowRules.reset(appId) }
+        // drop notifications whose summary starts with this text
+        function dismissNotifications(summary: string): int {
+            const hit = Notifs.history.filter(h => summary && (h.summary || "").indexOf(summary) === 0)
+            for (const h of hit) Notifs.dismiss(h)
+            return hit.length
+        }
+        // the Aqua look for one app (default: the focused window's), like
+        // Dark Reader's per-site toggle. Prints the new state.
+        function aquaLook(appId: string): string {
+            const id = appId || (Niri.focusedWindow ? Niri.focusedWindow.appId : "")
+            if (!id) return "no focused window"
+            if (WindowRules.isShell(id)) return "AQUA's own windows already have the look"
+            const on = WindowRules.toggleAqua(id)
+            Sound.play(on ? "bubble" : "toggle")
+            Ui.flashOsd("aqua", WindowRules.appName(id), on)
+            return id + (on ? " on" : " off")
+        }
         // open Settings at the best match for a search, e.g. "bluetooth devices"
         function settingsFind(query: string): string {
             const r = SettingsIndex.search(query)
@@ -82,6 +140,15 @@ ShellRoot {
         function dnd(): void { Ui.dnd = !Ui.dnd; Sound.play("toggle") }
         function phase(): void { Daylight.cyclePhase(); Sound.play("swoosh") }
         function wallpaper(): void { Wallpapers.next(); Sound.play("swoosh") }
+        function setWallpaper(name: string): void { Config.set("wallpaper", name) }
+        function addWallpaper(path: string): void { Wallpapers.addFile(path) }
+        function removeWallpaper(name: string): void { Wallpapers.remove(name) }
+        function wallpaperFolder(path: string): void { if (path) Config.set("wallpaperFolder", path); else Wallpapers.clearFolder() }
+        function wallpaperState(): string {
+            return JSON.stringify({ current: Wallpapers.current, pick: Config.data.wallpaper, adding: Wallpapers.adding,
+                                    grading: Wallpapers.grading, revision: Wallpapers.revision, folder: Wallpapers.folderImages.length,
+                                    error: Wallpapers.addError, image: Wallpapers.image("night") })
+        }
         function closeAll(): void { Ui.closeAll() }
         function volume(delta: real): void { Audio.setVolume(Audio.volume + delta); Ui.osd = "volume"; Sound.play("drop", 0.6) }
         function mute(): void { Audio.toggleMute(); Ui.osd = "volume" }

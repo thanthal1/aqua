@@ -31,11 +31,28 @@ Singleton {
     property var known: []
     property string connecting: ""
     property string error: ""
-    function connect(ssid, password) {
+    // A password never goes on a command line (any user can read those in
+    // ps): it's written to the helper's stdin, and from there to nmcli as a
+    // passwd-file. A failed first join removes the half-made profile.
+    function connect(ssid, password, security) {
+        if (conn.running) return
         error = ""; connecting = ssid
-        conn.command = known.indexOf(ssid) >= 0 && !password ? ["nmcli", "connection", "up", "id", ssid]
-            : ["nmcli", "dev", "wifi", "connect", ssid].concat(password ? ["password", password] : [])
-        conn.running = true
+        if (known.indexOf(ssid) >= 0 && !password) {
+            conn.command = ["nmcli", "-w", "30", "connection", "up", "id", ssid]
+            conn.running = true
+        } else if (!password) {
+            conn.command = ["nmcli", "-w", "30", "dev", "wifi", "connect", ssid]
+            conn.running = true
+        } else {
+            const mgmt = /WPA3/.test(security || "") && !/WPA2|WPA1/.test(security || "") ? "sae" : "wpa-psk"
+            conn.command = ["sh", "-c", 'ssid="$1"; IFS= read -r pw; '
+                + 'nmcli connection delete id "$ssid" >/dev/null 2>&1; '
+                + 'nmcli connection add type wifi ifname "*" con-name "$ssid" ssid "$ssid" wifi-sec.key-mgmt "$2" >/dev/null || exit 1; '
+                + 'printf "802-11-wireless-security.psk:%s\\n" "$pw" | nmcli -w 30 connection up id "$ssid" passwd-file /dev/stdin '
+                + '|| { nmcli connection delete id "$ssid" >/dev/null 2>&1; exit 1; }', "sh", ssid, mgmt]
+            conn.pending = password
+            conn.running = true
+        }
     }
     function disconnect() {
         Quickshell.execDetached(["sh", "-c", "nmcli -t -f DEVICE,TYPE dev | awk -F: '$2==\"wifi\"{print $1}' | xargs -r -n1 nmcli dev disconnect"])
@@ -71,16 +88,24 @@ Singleton {
                 const seen = {}
                 n.networks = text.trim().split("\n").map(l => {
                     const f = l.split(":")
-                    return { active: f[0] === "*", ssid: f[1], signal: parseInt(f[2]) || 0, secure: (f[3] || "").length > 0 && f[3] !== "--" }
+                    return { active: f[0] === "*", ssid: f[1], signal: parseInt(f[2]) || 0, secure: (f[3] || "").length > 0 && f[3] !== "--", security: f[3] || "" }
                 }).filter(x => x.ssid && !seen[x.ssid] && (seen[x.ssid] = true)).slice(0, 12)
             }
         }
     }
     Process {
         id: conn
+        property string pending: ""
+        stdinEnabled: true
+        onStarted: if (pending) { write(pending + "\n"); pending = "" }
         stderr: StdioCollector { id: connErr }
         onExited: code => {
-            if (code !== 0) n.error = (connErr.text.trim().split("\n").pop() || "Couldn't connect").replace(/^Error: /, "")
+            if (code !== 0) {
+                n.error = (connErr.text.trim().split("\n").pop() || "Couldn't connect").replace(/^Error: /, "")
+                // trying a network drops the current one first: on failure, go
+                // back to whatever saved network NetworkManager picks
+                Quickshell.execDetached(["sh", "-c", "d=$(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2==\"wifi\"{print $1; exit}'); [ -n \"$d\" ] && nmcli -w 30 device connect \"$d\""])
+            }
             n.connecting = ""
             refreshSoon.restart(); knownSoon.restart(); n.scan()
         }

@@ -9,8 +9,11 @@ Item {
     property string sublabel: ""
     property bool checked: false
     property color onColor: Theme.accent
+    property bool expandable: false     // shows a › that opens a picker
+    property bool expanded: false
     signal toggled()
     signal pressAndHold()
+    signal expand()
     implicitHeight: 64
 
     Rectangle {
@@ -42,16 +45,44 @@ Item {
             Glyph { text: tg.glyph; size: 22; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Label { text: tg.label; size: 13; font.weight: Font.DemiBold; width: bg.width - 70 }
-                Label { text: tg.sublabel; size: 11; color: Theme.textDim; visible: text.length > 0; width: bg.width - 70 }
+                Label { text: tg.label; size: 13; font.weight: Font.DemiBold; width: bg.width - (tg.expandable ? 104 : 70); elide: Text.ElideRight }
+                Label { text: tg.sublabel; size: 11; color: Theme.textDim; visible: text.length > 0; width: bg.width - (tg.expandable ? 104 : 70); elide: Text.ElideRight }
             }
         }
     }
     MouseArea {
         id: ma
         anchors.fill: parent
+        anchors.rightMargin: tg.expandable ? 40 : 0
         cursorShape: Qt.PointingHandCursor
         onClicked: { Sound.play("toggle"); tg.toggled() }
         onPressAndHold: tg.pressAndHold()
+    }
+
+    // the › : its own hit area, split from the switch by a hairline
+    Item {
+        visible: tg.expandable
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 40
+        Rectangle { anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            width: 1; height: parent.height * 0.5; color: Qt.rgba(1, 1, 1, 0.45) }
+        Rectangle {
+            anchors.centerIn: parent; width: 28; height: 28; radius: 14
+            color: chev.containsMouse || tg.expanded ? Qt.rgba(1, 1, 1, 0.28) : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+        }
+        Glyph {
+            anchors.centerIn: parent
+            text: "󰅂"; size: 18
+            rotation: tg.expanded ? 90 : 0
+            Behavior on rotation { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
+        }
+        MouseArea {
+            id: chev
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { Sound.play("bubble", 0.6); tg.expand() }
+        }
     }
 }

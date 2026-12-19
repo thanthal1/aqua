@@ -32,7 +32,7 @@ PanelWindow {
         model: Notifs.popups
         Region {
             required property var modelData
-            readonly property var it: rep.count >= 0 ? rep.itemAt(Notifs.popups.indexOf(modelData)) : null
+            readonly property var it: rep.count >= 0 ? rep.itemAt(Notifs.popups.findIndex(p => p.key === modelData.key)) : null
             x: it ? col.x + it.x : 0
             y: it ? col.y + it.y : 0
             width: it ? it.width : 0
@@ -105,7 +105,7 @@ PanelWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label { text: bubble.modelData.app || "Notification"; size: 11; color: Theme.textDim; Layout.fillWidth: true }
-                                Label { text: Qt.formatTime(bubble.modelData.time, "h:mm"); size: 10; color: Theme.textDim }
+                                Label { text: Qt.formatTime(new Date(bubble.modelData.time), "h:mm"); size: 10; color: Theme.textDim }
                             }
                             Label {
                                 text: bubble.modelData.summary

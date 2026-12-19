@@ -93,4 +93,31 @@ Item {
             Sound.play("toggle", 0.4)
         }
     }
+
+    // Hover tools, like Vista's sidebar gadgets: × removes, and on a custom
+    // gadget the wrench opens it in the Studio. Inside the gadget's own
+    // bounds, so they're in the desktop layer's input region.
+    HoverHandler { id: hover; enabled: !g.preview && g.uid !== "" }
+    Row {
+        z: 100
+        visible: opacity > 0
+        opacity: hover.hovered ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        anchors { top: parent.top; right: parent.right; topMargin: 6; rightMargin: 8 }
+        spacing: 4
+        GlossOrb {
+            visible: g.name === "custom"
+            width: 22; height: 22; halo: false
+            glyph: "󰏫"; glyphSize: 11
+            color: Theme.accent
+            onClicked: Ui.openStudio("edit", g.uid)
+        }
+        GlossOrb {
+            width: 22; height: 22; halo: false
+            glyph: "󰅖"; glyphSize: 11
+            color: Theme.coral; color2: "#B03A30"
+            sound: ""
+            onClicked: GadgetStore.remove(g.uid)
+        }
+    }
 }

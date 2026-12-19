@@ -69,6 +69,17 @@ fi
 say "Quickshell config → $CFG/quickshell/aqua"
 link "$AQUA/quickshell" "$CFG/quickshell/aqua"
 
+# AQUA is the notification server. If mako can be D-Bus-activated, a
+# notification sent while the shell restarts starts mako in its place, and
+# mako keeps the name. A user-level service file of the same name wins.
+if [ -f /usr/share/dbus-1/services/fr.emersion.mako.service ]; then
+  say "Keeping mako from taking over notifications"
+  mkdir -p "$DATA/dbus-1/services"
+  printf '%s\n' "# Added by AQUA: AQUA's shell is the notification server. Delete to undo." \
+    "[D-BUS Service]" "Name=org.freedesktop.Notifications" "Exec=/bin/false" \
+    > "$DATA/dbus-1/services/fr.emersion.mako.service"
+fi
+
 say "Compiling shaders"
 QSB="$(command -v qsb || echo /usr/lib/qt6/bin/qsb)"
 for f in "$AQUA"/quickshell/*/shaders/*.frag; do
@@ -135,7 +146,9 @@ link "$AQUA/apps/gtk/settings.ini"    "$CFG/gtk-3.0/settings.ini"
 link "$AQUA/apps/gtk/settings.ini"    "$CFG/gtk-4.0/settings.ini"
 link "$AQUA/apps/qt6ct/qt6ct.conf"    "$CFG/qt6ct/qt6ct.conf"
 link "$AQUA/apps/kvantum/AquaGlass"   "$CFG/Kvantum/AquaGlass"
-link "$AQUA/apps/kvantum/kvantum.kvconfig" "$CFG/Kvantum/kvantum.kvconfig"
+# kvantum.kvconfig belongs to the Aqua look (per-app Qt themes), so it is a
+# real file the shell rewrites; only place the default when there is none
+[ -e "$CFG/Kvantum/kvantum.kvconfig" ] || cp "$AQUA/apps/kvantum/kvantum.kvconfig" "$CFG/Kvantum/kvantum.kvconfig"
 
 # Firefox: every profile under ~/.mozilla or ~/.config/mozilla
 for root in "$HOME/.mozilla/firefox" "$CFG/mozilla/firefox"; do
@@ -164,6 +177,10 @@ mkdir -p "$CFG/aqua" "$STATE"
 # example custom gadgets for the Gadget Studio's library (never overwrites yours)
 mkdir -p "$CFG/aqua/gadgets"
 cp -n "$AQUA"/gadgets/*.json "$CFG/aqua/gadgets/" 2>/dev/null || true
+
+# the Aqua look inside apps: per-palette GTK and Kvantum themes, Firefox page
+# tint, terminal colours (all off until an app's look is switched on)
+python3 -I "$AQUA/quickshell/scripts/aqua-look.py" --quiet || true
 
 # ── 9. go ────────────────────────────────────────────────────────────────
 if [ "$WANT_START" = 1 ] && [ -n "${NIRI_SOCKET:-}" ]; then

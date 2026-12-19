@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
@@ -32,7 +33,6 @@ PanelWindow {
         x: panel.x; y: panel.y; width: panel.width; height: panel.height; radius: 32
     }
 
-    property bool wifiList: false
 
     MouseArea { anchors.fill: parent; onClicked: Ui.control = false }
 
@@ -40,7 +40,9 @@ PanelWindow {
         id: panel
         width: 420
         y: 64
-        height: w.height - 64 - 96
+        // as tall as what's in it, up to the screen's room
+        height: Math.min(w.height - 64 - 96, col.implicitHeight + 16 + 20 + 20)
+        Behavior on height { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         x: Ui.control ? w.width - width - 12 : w.width + 30
         Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.9 } }
         radius: 32
@@ -50,17 +52,53 @@ PanelWindow {
         MouseArea { anchors.fill: parent }   // swallow clicks
         Keys.onEscapePressed: Ui.control = false
 
+        // The list scrolls inside the panel's rounded glass. It isn't cut off
+        // in a straight line: it fades out over the top and bottom 22px, so
+        // nothing shows a square corner against the round panel.
+        Item {
+            id: fadeMask
+            anchors.fill: flick
+            visible: false
+            layer.enabled: true
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: Math.min(0.5, 22 / Math.max(1, fadeMask.height)); color: "white" }
+                    GradientStop { position: Math.max(0.5, 1 - 22 / Math.max(1, fadeMask.height)); color: "white" }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+            }
+        }
         Flickable {
+            id: flick
             anchors.fill: parent
             anchors.margins: 18
-            contentHeight: col.implicitHeight
+            anchors.topMargin: 10; anchors.bottomMargin: 10
+            contentHeight: col.implicitHeight + 16
+            topMargin: 8
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { width: 6 }
+            readonly property bool scrolls: contentHeight > height
+            // its own lane, right of the content, never on top of it
+            ScrollBar.vertical: ScrollBar {
+                parent: flick.parent
+                anchors { top: flick.top; bottom: flick.bottom; right: flick.right; rightMargin: -12
+                          topMargin: 18; bottomMargin: 18 }
+                width: 6
+                policy: flick.scrolls ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+            }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: fadeMask
+                maskThresholdMin: 0.0
+                maskSpreadAtMin: 1.0
+            }
 
             ColumnLayout {
                 id: col
-                width: parent.width
+                width: flick.width
                 spacing: 14
 
                 // header: user + battery + uptime
@@ -110,7 +148,9 @@ PanelWindow {
                         sublabel: Net.kind === "ethernet" ? "Ethernet" : Net.connected ? Net.ssid : Net.wifiEnabled ? "Not connected" : "Off"
                         checked: Net.wifiEnabled
                         onToggled: Net.setWifi(!Net.wifiEnabled)
-                        onPressAndHold: { w.wifiList = !w.wifiList; Net.scan() }
+                        expandable: true; expanded: Ui.wifiList
+                        onExpand: { Ui.wifiList = !Ui.wifiList; if (Ui.wifiList) { Ui.btList = false; Net.scan() } }
+                        onPressAndHold: expand()
                     }
                     AquaToggle {
                         Layout.fillWidth: true
@@ -119,7 +159,9 @@ PanelWindow {
                         sublabel: !ad ? "No adapter" : ad.enabled ? (Bluetooth.devices.values.filter(d => d.connected).map(d => d.name)[0] || "On") : "Off"
                         checked: ad ? ad.enabled : false
                         onToggled: if (ad) ad.enabled = !ad.enabled
-                        onPressAndHold: { Ui.btList = !Ui.btList; if (Ui.btList) BluetoothService.setEnabled(true) }
+                        expandable: true; expanded: Ui.btList
+                        onExpand: { Ui.btList = !Ui.btList; if (Ui.btList) { Ui.wifiList = false; BluetoothService.setEnabled(true) } }
+                        onPressAndHold: expand()
                     }
                     AquaToggle {
                         Layout.fillWidth: true
@@ -154,27 +196,92 @@ PanelWindow {
                     }
                 }
 
-                // wifi list (long-press Wi-Fi)
+                // wifi picker (the › on the Wi-Fi tile)
                 ColumnLayout {
+                    id: wifiBox
                     Layout.fillWidth: true
-                    visible: w.wifiList
+                    visible: Ui.wifiList
                     spacing: 4
+                    property string asking: ""          // ssid whose password row is open
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 14
+                        Label { text: !Net.wifiEnabled ? "Wi-Fi is off" : Net.scanning ? "Looking for networks…" : "Networks"
+                                size: 12; color: Theme.textDim; Layout.fillWidth: true }
+                        Label {
+                            text: "Rescan"; size: 12; color: Theme.ice; visible: Net.wifiEnabled && !Net.scanning
+                            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Net.scan() }
+                        }
+                        Label {
+                            text: "All settings ›"; size: 12; color: Theme.aqua
+                            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Ui.control = false; Ui.openSettings("connections") } }
+                        }
+                    }
+                    Label { visible: Net.error.length > 0; text: Net.error; size: 12; color: Theme.coral
+                            wrapMode: Text.Wrap; Layout.fillWidth: true }
                     Repeater {
-                        model: Net.networks
+                        model: Net.wifiEnabled ? Net.networks : []
                         Rectangle {
+                            id: netRow
                             required property var modelData
+                            readonly property bool known: Net.known.indexOf(modelData.ssid) >= 0
+                            // nmcli's in-use mark is often blank when several access
+                            // points share a name, so the active connection decides
+                            readonly property bool active: modelData.active || (Net.kind === "wifi" && Net.ssid === modelData.ssid)
+                            readonly property bool asking: wifiBox.asking === modelData.ssid
+                            readonly property bool busy: Net.connecting === modelData.ssid
                             Layout.fillWidth: true
-                            height: 38; radius: 19
-                            color: modelData.active ? Theme.alpha(Theme.accent, 0.45) : Qt.rgba(1, 1, 1, 0.1)
+                            implicitHeight: 38 + (asking ? 46 : 0)
+                            Behavior on implicitHeight { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+                            clip: true
+                            radius: 19
+                            color: active ? Theme.alpha(Theme.accent, 0.45) : rowMa.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(1, 1, 1, 0.1)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                             RowLayout {
-                                anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14
-                                Glyph { text: modelData.signal > 66 ? "󰤨" : modelData.signal > 33 ? "󰤥" : "󰤟"; size: 16 }
-                                Label { text: modelData.ssid; size: 13; Layout.fillWidth: true }
-                                Glyph { text: modelData.secure ? "󰌾" : ""; size: 12; color: Theme.textDim }
+                                x: 14; width: parent.width - 28; height: 38
+                                spacing: 10
+                                Glyph { text: netRow.modelData.signal > 66 ? "󰤨" : netRow.modelData.signal > 33 ? "󰤥" : "󰤟"; size: 16 }
+                                Label { text: netRow.modelData.ssid; size: 13; Layout.fillWidth: true; elide: Text.ElideRight }
+                                Label { text: netRow.busy ? "Joining…" : netRow.active ? "Connected" : netRow.known ? "Saved" : ""
+                                        size: 11; color: Theme.textDim; visible: text.length > 0 }
+                                Glyph { text: netRow.modelData.secure ? "󰌾" : ""; size: 12; color: Theme.textDim }
                             }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                onClicked: { Sound.play("toggle"); Net.connect(modelData.ssid) } }
+                            MouseArea {
+                                id: rowMa
+                                width: parent.width; height: 38
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    const n = netRow.modelData
+                                    Sound.play("toggle")
+                                    if (netRow.active) return          // already on it: a stray click mustn't disconnect
+                                    if (n.secure && !netRow.known) { wifiBox.asking = netRow.asking ? "" : n.ssid; return }
+                                    wifiBox.asking = ""
+                                    Net.connect(n.ssid, "", n.security)
+                                }
+                            }
+                            RowLayout {
+                                visible: netRow.asking
+                                x: 10; y: 40; width: parent.width - 20; height: 38
+                                spacing: 8
+                                AquaField {
+                                    id: pw
+                                    Layout.fillWidth: true
+                                    placeholder: "Password"
+                                    echoMode: TextInput.Password
+                                    onAccepted: join.clicked()
+                                }
+                                Pill {
+                                    id: join
+                                    text: "Join"; on: pw.text.length >= 8
+                                    onClicked: if (pw.text.length >= 8) {
+                                        Net.connect(netRow.modelData.ssid, pw.text, netRow.modelData.security)
+                                        pw.text = ""; wifiBox.asking = ""
+                                    }
+                                }
+                            }
+                            onAskingChanged: if (asking) pw.focusInput()
                         }
                     }
                 }
@@ -230,193 +337,6 @@ PanelWindow {
                 // now playing
                 MediaCard { Layout.fillWidth: true; visible: Media.player !== null }
 
-                // appearance
-                Label { text: "Appearance"; size: 14; font.weight: Font.Bold }
-                GlassPanel {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: appearance.implicitHeight + 28
-                    radius: 22; shadow: false; deep: true
-                    ColumnLayout {
-                        id: appearance
-                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                        spacing: 12
-                        // accent swatches
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Accent"; size: 12; Layout.preferredWidth: 90 }
-                            Repeater {
-                                model: ["#00BFEA", "#007ACD", "#79D9B0", "#B9ED73", "#147F91", "#A4B9F4", "#FF8A7A"]
-                                GlossOrb {
-                                    required property var modelData
-                                    Layout.preferredWidth: 28; Layout.preferredHeight: 28
-                                    color: modelData; color2: Qt.darker(modelData, 1.6)
-                                    halo: false; sound: "toggle"
-                                    active: Config.data.accent.toLowerCase() === modelData.toLowerCase()
-                                    Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: "white"; visible: Config.data.accent.toLowerCase() === modelData.toLowerCase() }
-                                    onClicked: Config.set("accent", modelData)
-                                }
-                            }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Glass"; size: 12; Layout.preferredWidth: 90 }
-                            AquaSlider { Layout.fillWidth: true; glyph: "󰂵"; value: Config.data.transparency; onMoved: v => Config.set("transparency", Math.round(v * 20) / 20) }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Motion"; size: 12; Layout.preferredWidth: 90 }
-                            AquaSlider { Layout.fillWidth: true; glyph: "󰑓"; fill: Theme.mint; value: Config.data.animationIntensity / 2; onMoved: v => Config.set("animationIntensity", Math.round(v * 20) / 10) }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Performance"; size: 12; Layout.preferredWidth: 90 }
-                            Repeater {
-                                model: ["eco", "balanced", "max"]
-                                Rectangle {
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    height: 30; radius: 15
-                                    readonly property bool on: Config.data.performance === modelData
-                                    gradient: Gradient {
-                                        GradientStop { position: 0; color: on ? Qt.lighter(Theme.accent, 1.3) : Qt.rgba(1, 1, 1, 0.18) }
-                                        GradientStop { position: 1; color: on ? Theme.ocean : Qt.rgba(1, 1, 1, 0.06) }
-                                    }
-                                    border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0.9 : 0.35)
-                                    Label { anchors.centerIn: parent; text: modelData; size: 12; font.capitalization: Font.Capitalize }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                        onClicked: { Sound.play("toggle"); Config.set("performance", modelData) } }
-                                }
-                            }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Time of day"; size: 12; Layout.preferredWidth: 90 }
-                            Repeater {
-                                model: [{ p: "", g: "󰔛" }, { p: "dawn", g: "󰖜" }, { p: "day", g: "󰖙" }, { p: "golden", g: "󰖛" }, { p: "dusk", g: "󰖚" }, { p: "night", g: "󰖔" }]
-                                GlossOrb {
-                                    required property var modelData
-                                    Layout.preferredWidth: 30; Layout.preferredHeight: 30
-                                    color: modelData.p === "night" ? Theme.deep : modelData.p === "dusk" ? "#C07AA0" : modelData.p === "golden" ? Theme.sunGold : modelData.p === "dawn" ? "#F4B8C8" : Theme.accent
-                                    glyph: modelData.g; glyphSize: 14
-                                    halo: false; sound: "swoosh"
-                                    active: Daylight.phaseOverride === modelData.p
-                                    onClicked: Daylight.phaseOverride = modelData.p
-                                }
-                            }
-                        }
-                        // pets
-                        Label { text: "Desktop creatures"; size: 12 }
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: 6
-                            Repeater {
-                                model: [["jellyfish", "🪼"], ["fish", "🐠"], ["frog", "🐸"], ["penguin", "🐧"], ["cat", "🐱"], ["butterfly", "🦋"], ["robot", "🤖"], ["climber", "🫧"]]
-                                Rectangle {
-                                    required property var modelData
-                                    readonly property bool on: Config.data.pets[modelData[0]]
-                                    width: 42; height: 42; radius: 21
-                                    color: on ? Theme.alpha(Theme.accent, 0.55) : Qt.rgba(1, 1, 1, 0.08)
-                                    border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0.9 : 0.3)
-                                    Text { anchors.centerIn: parent; text: modelData[1]; font.pixelSize: 22; opacity: parent.on ? 1 : 0.45 }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                        onClicked: { Sound.play("toggle"); Config.setIn("pets", modelData[0], !parent.on) } }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // windows: niri window rules, generated live (services/WindowRules)
-                Label { text: "Windows"; size: 14; font.weight: Font.Bold }
-                GlassPanel {
-                    id: winPanel
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: winCol.implicitHeight + 28
-                    radius: 22; shadow: false; deep: true
-                    // every app with an open window, plus any that already has a rule
-                    readonly property var apps: {
-                        const ids = []
-                        for (const w of Niri.windows.values) if (w.appId && ids.indexOf(w.appId) < 0) ids.push(w.appId)
-                        for (const k of Object.keys(Config.data.appRules || {})) if (ids.indexOf(k) < 0) ids.push(k)
-                        return ids.sort()
-                    }
-                    ColumnLayout {
-                        id: winCol
-                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                        spacing: 10
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Focused"; size: 12; Layout.preferredWidth: 90 }
-                            AquaSlider { Layout.fillWidth: true; glyph: "󰖯"; value: (Config.data.windows.activeOpacity - 0.4) / 0.6
-                                onMoved: v => Config.setIn("windows", "activeOpacity", Math.round((0.4 + v * 0.6) * 100) / 100) }
-                            Label { text: Math.round(Config.data.windows.activeOpacity * 100) + "%"; size: 11; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Unfocused"; size: 12; Layout.preferredWidth: 90 }
-                            AquaSlider { Layout.fillWidth: true; glyph: "󰖰"; fill: Theme.mint; value: (Config.data.windows.inactiveOpacity - 0.4) / 0.6
-                                onMoved: v => Config.setIn("windows", "inactiveOpacity", Math.round((0.4 + v * 0.6) * 100) / 100) }
-                            Label { text: Math.round(Config.data.windows.inactiveOpacity * 100) + "%"; size: 11; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Corners"; size: 12; Layout.preferredWidth: 90 }
-                            AquaSlider { Layout.fillWidth: true; glyph: "󰢡"; fill: Theme.lime; value: Config.data.windows.cornerRadius / 30
-                                onMoved: v => Config.setIn("windows", "cornerRadius", Math.round(v * 30)) }
-                            Label { text: Config.data.windows.cornerRadius + "px"; size: 11; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label { text: "Frost"; size: 12; Layout.preferredWidth: 90 }
-                            Pill { text: "Blur unfocused windows"; on: Config.data.windows.blurInactive
-                                onClicked: Config.setIn("windows", "blurInactive", !Config.data.windows.blurInactive) }
-                            Item { Layout.fillWidth: true }
-                        }
-                        Label { text: "Per app"; size: 12; color: Theme.textDim; visible: winPanel.apps.length > 0 }
-                        Repeater {
-                            model: winPanel.apps
-                            ColumnLayout {
-                                id: appRow
-                                required property string modelData
-                                readonly property var r: WindowRules.rule(modelData)
-                                readonly property var entry: AppIcons.entry(modelData)
-                                Layout.fillWidth: true
-                                spacing: 4
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 8
-                                    Image {
-                                        Layout.preferredWidth: 24; Layout.preferredHeight: 24
-                                        sourceSize: Qt.size(48, 48)
-                                        source: Quickshell.iconPath(appRow.entry && appRow.entry.icon ? appRow.entry.icon : AppIcons.icon(appRow.modelData), "application-x-executable")
-                                    }
-                                    Label { text: appRow.entry ? appRow.entry.name : appRow.modelData; size: 12; elide: Text.ElideRight; Layout.preferredWidth: 96 }
-                                    AquaSlider {
-                                        Layout.fillWidth: true
-                                        value: ((appRow.r.opacity !== undefined ? appRow.r.opacity : Config.data.windows.activeOpacity) - 0.3) / 0.7
-                                        onMoved: v => WindowRules.apply(appRow.modelData, "opacity", Math.round((0.3 + v * 0.7) * 100) / 100)
-                                    }
-                                    Label { text: Math.round((appRow.r.opacity !== undefined ? appRow.r.opacity : Config.data.windows.activeOpacity) * 100) + "%"; size: 11; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
-                                }
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: 32
-                                    spacing: 6
-                                    Pill { text: "Glass"; on: appRow.r.blur === true
-                                        onClicked: WindowRules.apply(appRow.modelData, "blur", appRow.r.blur === true ? undefined : true) }
-                                    Pill { text: "Float"; on: appRow.r.floating === true
-                                        onClicked: WindowRules.apply(appRow.modelData, "floating", appRow.r.floating === true ? undefined : true) }
-                                    Pill { text: "No border"; on: appRow.r.noBorder === true
-                                        onClicked: WindowRules.apply(appRow.modelData, "noBorder", appRow.r.noBorder === true ? undefined : true) }
-                                    Pill { text: "Dim when idle"; on: appRow.r.inactiveOpacity !== undefined
-                                        onClicked: WindowRules.apply(appRow.modelData, "inactiveOpacity", appRow.r.inactiveOpacity !== undefined ? undefined : 0.7) }
-                                    Item { Layout.fillWidth: true }
-                                    Pill { text: "Reset"; visible: Object.keys(appRow.r).length > 0; onClicked: WindowRules.reset(appRow.modelData) }
-                                }
-                            }
-                        }
-                    }
-                }
 
                 // notifications
                 RowLayout {
@@ -458,7 +378,7 @@ PanelWindow {
                                 spacing: 1
                                 Label { text: modelData.summary; size: 13; font.weight: Font.DemiBold; Layout.fillWidth: true }
                                 Label { text: modelData.body; size: 11; color: Theme.textDim; textFormat: Text.StyledText; wrapMode: Text.Wrap; maximumLineCount: 3; Layout.fillWidth: true; visible: text.length > 0 }
-                                Label { text: (modelData.app || "") + " · " + Qt.formatTime(modelData.time, "h:mm"); size: 10; color: Theme.textDim }
+                                Label { text: (modelData.app || "") + " · " + Qt.formatTime(new Date(modelData.time), "h:mm"); size: 10; color: Theme.textDim }
                             }
                             Glyph {
                                 text: "󰅖"; size: 14; color: Theme.textDim

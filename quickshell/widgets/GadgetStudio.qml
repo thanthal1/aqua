@@ -145,7 +145,7 @@ Scope {
                     anchors.right: parent.right; anchors.rightMargin: 20; y: 19
                     width: 32; height: 32; glyph: "󰅖"; glyphSize: 15; halo: false
                     color: Theme.coral; color2: Qt.darker(Theme.coral, 1.5)
-                    mouseArea.onClicked: Ui.studio = false
+                    onClicked: Ui.studio = false
                 }
             }
 
@@ -609,6 +609,8 @@ Scope {
                     anchors.right: parent.right
                     spacing: 10
                     Label { anchors.verticalCenter: parent.verticalCenter; visible: win.dirty; text: "Unsaved changes"; size: 12; color: Theme.sunGold }
+                    StudioButton { glyph: "󰆴"; text: "Remove from desktop"
+                        onClicked: { const u = Ui.studioEdit; Ui.studioEdit = ""; GadgetStore.remove(u) } }
                     StudioButton { glyph: "󰈔"; text: "Export JSON"; onClicked: { if (win.dirty) win.save(); GadgetStore.exportGadget(Ui.studioEdit); libRefresh.restart() } }
                     StudioButton { glyph: "󰕌"; text: "Revert"; enabled: win.dirty; onClicked: win.load() }
                     StudioButton { glyph: "󰆓"; text: "Save to desktop"; primary: true; enabled: win.dirty; onClicked: win.save() }
