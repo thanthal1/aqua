@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+ <defs><filter id="s" x="-50%" y="-30%" width="200%" height="160%"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#00203F" flood-opacity="0.6"/></filter></defs>
+ <g filter="url(#s)" stroke-linecap="round">
+  <path d="M24 12 Q32 12 32 18 L32 46 Q32 52 24 52 M40 12 Q32 12 32 18 M32 46 Q32 52 40 52" fill="none" stroke="#05456E" stroke-width="6"/>
+  <path d="M24 12 Q32 12 32 18 L32 46 Q32 52 24 52 M40 12 Q32 12 32 18 M32 46 Q32 52 40 52" fill="none" stroke="#7FE3FF" stroke-width="3"/>
+ </g>
+</svg>

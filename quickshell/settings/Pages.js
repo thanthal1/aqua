@@ -1,0 +1,83 @@
+.pragma library
+// The settings pages, and the search index over every setting on them.
+// (noctalia keeps a generated index the same way: search finds a setting
+// without loading its page, then the page opens and the row lights up.)
+
+var pages = [
+    { id: "general",     t: "General",        g: "󰒓", file: "tabs/GeneralTab.qml" },
+    { id: "appearance",  t: "Appearance",     g: "󰏘", file: "tabs/AppearanceTab.qml" },
+    { id: "windows",     t: "Windows",        g: "󰖯", file: "tabs/WindowsTab.qml" },
+    { id: "connections", t: "Connections",    g: "󰖩", file: "tabs/ConnectionsTab.qml", subs: ["Wi-Fi", "Bluetooth"] },
+    { id: "sound",       t: "Sound",          g: "󰕾", file: "tabs/SoundTab.qml" },
+    { id: "display",     t: "Display & lock", g: "󰍹", file: "tabs/DisplayTab.qml" },
+    { id: "desktop",     t: "Desktop",        g: "󰖲", file: "tabs/DesktopTab.qml", subs: ["Gadgets", "Pets", "World clocks"] },
+    { id: "dock",        t: "Dock",           g: "󰘔", file: "tabs/DockTab.qml" },
+    { id: "about",       t: "About",          g: "󰋽", file: "tabs/AboutTab.qml" }
+];
+
+// [page, sub, key, label, extra search words]
+var entries = [
+    ["general", 0, "clock24", "24-hour clock", "time format am pm"],
+    ["general", 0, "units", "Units", "metric imperial celsius fahrenheit temperature"],
+    ["general", 0, "location", "Weather location", "city place forecast"],
+    ["general", 0, "performance", "Performance", "battery eco max particles frame rate speed"],
+    ["appearance", 0, "accent", "Accent colour", "colour color theme tint"],
+    ["appearance", 0, "transparency", "Glass clarity", "transparency frosted blur opacity"],
+    ["appearance", 0, "motion", "Animation", "motion movement reduce intensity"],
+    ["appearance", 0, "wallpaper", "Wallpaper", "background rotate collection"],
+    ["appearance", 0, "rotate", "Change wallpaper every", "rotate hours"],
+    ["appearance", 0, "weatherReactive", "Wallpaper follows the weather", "rain snow sky"],
+    ["appearance", 0, "phase", "Time of day", "dawn dusk night day golden"],
+    ["windows", 0, "activeOpacity", "Focused window opacity", "transparent see-through"],
+    ["windows", 0, "inactiveOpacity", "Unfocused window opacity", "transparent dim"],
+    ["windows", 0, "corners", "Window corners", "radius rounded"],
+    ["windows", 0, "blurInactive", "Frost unfocused windows", "blur glass"],
+    ["windows", 0, "perApp", "Per-app window rules", "app opacity float border glass niri"],
+    ["connections", 0, "wifi", "Wi-Fi", "wireless network internet radio"],
+    ["connections", 0, "networks", "Networks", "ssid password connect wifi"],
+    ["connections", 1, "bluetooth", "Bluetooth", "radio wireless"],
+    ["connections", 1, "discoverable", "Visible to other devices", "discoverable bluetooth"],
+    ["connections", 1, "devices", "Bluetooth devices", "pair connect headphones mouse keyboard speaker"],
+    ["connections", 1, "btAutoConnect", "Reconnect devices automatically", "auto connect bluetooth"],
+    ["connections", 1, "btHideUnnamed", "Hide unnamed devices", "bluetooth address"],
+    ["sound", 0, "output", "Output device", "speakers headphones hdmi sink audio"],
+    ["sound", 0, "volume", "Volume", "loud mute"],
+    ["sound", 0, "input", "Input device", "microphone mic source"],
+    ["sound", 0, "inputVolume", "Microphone volume", "mic gain"],
+    ["sound", 0, "sounds", "Desktop sounds", "effects bubbles chime ui sounds"],
+    ["sound", 0, "soundVolume", "Desktop sound volume", "effects loud"],
+    ["display", 0, "brightness", "Brightness", "screen backlight dim"],
+    ["display", 0, "lockAfter", "Lock after", "idle timeout screen lock minutes"],
+    ["display", 0, "lockNow", "Lock now", "lock screen"],
+    ["desktop", 0, "gadgets", "Show gadgets", "widgets desktop hide"],
+    ["desktop", 0, "studio", "Gadget Studio", "add remove custom gadget widget json export import"],
+    ["desktop", 1, "pets", "Desktop pets", "jellyfish fish frog penguin cat butterfly robot"],
+    ["desktop", 2, "worldClocks", "World clocks", "time zone cities"],
+    ["dock", 0, "pinned", "Pinned apps", "dock favourites favorites launcher"],
+    ["about", 0, "about", "About AQUA", "version credits licence noctalia"]
+];
+
+function search(q) {
+    q = (q || "").trim().toLowerCase();
+    if (!q) return [];
+    var words = q.split(/\s+/);
+    var out = [];
+    for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        var hay = (e[3] + " " + e[4]).toLowerCase();
+        var ok = true, score = 0;
+        for (var w = 0; w < words.length; w++) {
+            var at = hay.indexOf(words[w]);
+            if (at < 0) { ok = false; break; }
+            score += at === 0 ? 3 : e[3].toLowerCase().indexOf(words[w]) >= 0 ? 2 : 1;
+        }
+        if (ok) out.push({ page: e[0], sub: e[1], key: e[2], label: e[3], score: score });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out.slice(0, 12);
+}
+
+function page(id) {
+    for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i];
+    return pages[0];
+}

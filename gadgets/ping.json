@@ -1,0 +1,33 @@
+{
+  "format": "aqua-gadget",
+  "version": 1,
+  "type": "custom",
+  "name": "Ping",
+  "body": {
+    "kind": "capsule",
+    "color": "#3FE0C5",
+    "size": "s"
+  },
+  "lines": [
+    {
+      "kind": "command",
+      "text": "PING",
+      "command": "ping -c1 -W2 1.1.1.1 | sed -n 's/.*time=\\([0-9.]*\\).*/\\1 MS/p' | grep . || echo OFFLINE",
+      "interval": 5,
+      "px": 1
+    },
+    {
+      "kind": "graph",
+      "text": "MS",
+      "command": "ping -c1 -W2 1.1.1.1 | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p'",
+      "interval": 5,
+      "px": 1
+    }
+  ],
+  "buttons": [],
+  "led": {
+    "command": "ping -c1 -W2 1.1.1.1",
+    "match": "",
+    "color": "#5CFF6A"
+  }
+}

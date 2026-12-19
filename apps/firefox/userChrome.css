@@ -1,0 +1,45 @@
+/* AQUA — Firefox chrome: glossy aqua toolbars, glass-pill tabs, a capsule
+   URL bar with an aqua focus glow. Enabled by user.js
+   (toolkit.legacyUserProfileCustomizations.stylesheets). */
+:root {
+  --aqua: #00BFEA; --ocean: #007ACD; --mint: #79D9B0; --lime: #B9ED73; --ice: #E6FAFF; --abyss: #04263F;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-color: #fff !important;
+  --tab-selected-bgcolor: transparent !important;
+  --lwt-text-color: #fff !important;
+  --toolbarbutton-border-radius: 999px !important;
+}
+#navigator-toolbox {
+  background:
+    linear-gradient(to bottom, rgba(255,255,255,.35) 0%, rgba(255,255,255,.08) 45%, transparent 46%),
+    linear-gradient(to bottom, #2FCFF2, #0090D8 60%, #0A5C9A) !important;
+  border-bottom: 1px solid rgba(255,255,255,.55) !important;
+  text-shadow: 0 1px 2px rgba(0,30,60,.55);
+}
+#TabsToolbar, #nav-bar, #PersonalToolbar { background: transparent !important; color: #fff !important; }
+.tab-background {
+  border-radius: 14px !important;
+  margin-block: 4px !important;
+  background: linear-gradient(to bottom, rgba(255,255,255,.22), rgba(255,255,255,.04)) !important;
+  border: 1px solid rgba(255,255,255,.25) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background: linear-gradient(to bottom, rgba(255,255,255,.75), rgba(230,250,255,.35) 50%, rgba(0,191,234,.55)) !important;
+  border-color: #fff !important;
+  box-shadow: 0 0 12px rgba(0,191,234,.65), inset 0 1px #fff !important;
+}
+.tabbrowser-tab[selected] .tab-label { color: var(--abyss) !important; text-shadow: none; font-weight: 600; }
+#urlbar-background {
+  border-radius: 999px !important;
+  background: linear-gradient(to bottom, #fff, #DDF6FF) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow: inset 0 1px 3px rgba(0,40,80,.25) !important;
+}
+#urlbar { color: var(--abyss) !important; text-shadow: none; }
+#urlbar[focused] #urlbar-background { box-shadow: 0 0 0 3px rgba(0,191,234,.6), 0 0 18px rgba(0,191,234,.6) !important; }
+toolbarbutton .toolbarbutton-icon { filter: drop-shadow(0 1px 1px rgba(0,30,60,.5)); }
+toolbarbutton:hover > .toolbarbutton-icon, toolbarbutton:hover > .toolbarbutton-badge-stack {
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.7), rgba(0,191,234,.4) 70%) !important;
+  border-radius: 999px !important;
+}
+menupopup, panel { --panel-background: rgba(10,61,98,.95) !important; --panel-color: #E6FAFF !important; --panel-border-radius: 18px !important; }

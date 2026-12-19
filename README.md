@@ -1,0 +1,692 @@
+# Project AQUA
+
+A maximalist **Frutiger Aero** desktop shell: glass, water, sky, leaves and
+light, built on **niri** with a hand-written **Quickshell** shell.
+It aims to look like the optimistic tech future of 2007, with the features of a
+2026 desktop. It is not a Windows XP or Vista skin.
+
+This file is the design log: what was built, why, how the parts fit together,
+and what is still unverified.
+
+---
+
+## Contents
+
+1. [Install](#install)
+2. [Design rules](#design-rules)
+3. [The pieces](#the-pieces)
+4. [Keybinds](#keybinds)
+5. [Settings](#settings)
+6. [How it was built: the log](#how-it-was-built-the-log)
+7. [Status: verified vs. not](#status-verified-vs-not)
+8. [Credits and licences](#credits-and-licences)
+
+---
+
+## Install
+
+**Requirements:** an Arch-based system running [niri](https://github.com/YaLTeR/niri),
+and **noctalia-qs**: a Quickshell build that includes the `Quickshell.Niri`
+module (plain Quickshell doesn't have it). Where to get it:
+
+- **CachyOS:** `pacman -S noctalia-qs` (in the `cachyos` repo).
+- **Other Arch:** the AUR's `noctalia-qs-legacy-v4` (a maintained fork with a
+  Qt 6.12 fix), or build [noctalia-dev/noctalia-qs](https://github.com/noctalia-dev/noctalia-qs).
+
+```bash
+git clone https://github.com/thanthal1/aqua.git ~/aqua
+~/aqua/install.sh --packages --start
+```
+
+- `--packages` pacman-installs the other dependencies (needs sudo). They
+  include `sof-firmware` and `bluez`, because many laptops have no sound or
+  Bluetooth without them. It also enables `bluetooth.service`.
+- `--start` swaps the running shell for AQUA inside an existing niri session.
+- Without flags it only places configs, which is safe to re-run after a `git pull`.
+
+Every file it would replace is moved to `~/.local/state/aqua/backup/<time>/` first.
+Configs are symlinked to the clone, so `git pull` updates the desktop live.
+
+AQUA also ships as a profile for [Manifest OS](https://github.com/thanthal1/manifest-os)
+(`examples/aqua.json` there), which installs everything from scratch.
+
+**Wallpapers are not in git.** Put any photo in
+`~/.local/share/aqua/wallpapers/src/<name>.jpg` and re-run `install.sh`. It
+grades the photo into five times of day; see [Wallpapers](#wallpapers).
+
+What goes where:
+
+| From the repo | To |
+|---|---|
+| `quickshell/` | `~/.config/quickshell/aqua` (symlink) |
+| `niri/aqua.kdl` | `~/.config/niri/aqua.kdl`, `include`d from `config.kdl` |
+| `sounds/wav/` (generated) | `~/.local/share/aqua/sounds` |
+| `core/cursors/` → built | `~/.local/share/icons/Aqua` |
+| `apps/*` | kitty, foot, cava, fuzzel, swaylock, GTK 3/4, qt6ct, Kvantum, Firefox |
+| `core/settings.default.json` | `~/.config/aqua/settings.json` (first run only) |
+
+---
+
+## Design rules
+
+These are the user's brief, made concrete.
+
+**Palette.** Every colour derives from these eight:
+
+| Aqua | Ocean | Mint | Lime | Ice | Glass | Teal | Sky |
+|---|---|---|---|---|---|---|---|
+| `#00BFEA` | `#007ACD` | `#79D9B0` | `#B9ED73` | `#E6FAFF` | `#FFFFFF` | `#147F91` | `#A4B9F4` |
+
+The shell adds a few derived shades in `core/Theme.qml`:
+
+- `abyss #04263F` and `deep #0A3D62` for dark glass and text;
+- `sunGold` and `coral` for warmth, warnings and errors.
+
+**Glass is a recipe, not a blur.** Each panel is built by `components/GlassPanel.qml`, which layers:
+
+1. a real compositor blur behind it (niri `background-effect`, requested per region by the shell);
+2. a vertical ice-to-ocean gradient body at the user's transparency setting;
+3. an aqua glow pooling at the bottom edge, like light through water;
+4. a hard-edged gloss highlight across the top half, the signature Aero reflection;
+5. a 1px white inner rim and a soft drop shadow.
+
+**Everything round is an orb.** `components/GlossOrb.qml` is the sphere used for every button, avatar,
+workspace and toggle. It has a radial body, a specular cap, a halo, and spring
+scaling on hover and press.
+
+**Motion is water, not marbles.** Things inflate with `OutBack` or
+`OutElastic`, drift on long sine loops, and settle. Nothing spins for no reason.
+Every duration goes through `Theme.ms()`, so the *Motion* setting scales or
+disables all of it at once. *Performance* mode lowers particle counts and
+frame rates.
+
+**Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
+spectrum bars, a speed gauge and a sun-lit globe.
+
+**Usable first.** Dark-glass text is white with a soft shadow, and light-glass
+text is deep navy. Hit targets are at least 28px. Keyboard navigation works in
+the launcher, and real Wayland protocols are used throughout (layer-shell,
+session-lock, notifications, MPRIS, PipeWire).
+
+---
+
+## The pieces
+
+The shell lives in `quickshell/`, entry point `shell.qml`.
+
+### Core singletons (`core/`)
+
+| File | Role |
+|---|---|
+| `Theme` | Palette, accent, glass alpha from settings, radii, fonts (Open Sans UI, Nunito display, JetBrainsMono Nerd icons), the motion scale. |
+| `Config` | `~/.config/aqua/settings.json` via `FileView` + `JsonAdapter`. Live-reloads in both directions. |
+| `Sound` | `pw-play` wrapper with volume and debounce. Silent when sounds are off. |
+| `Ui` | Which popups are open, DnD, gadgets visible. |
+| `Session` | Lock, log out, suspend, reboot, power off. |
+| `Pointer` | Cursor position over the desktop, so pets and the cat can follow it. |
+
+### Services (`services/`)
+
+| File | Role |
+|---|---|
+| Weather | `wttr.in` JSON every 20 min. The location is an IP guess unless set. |
+| Daylight | Sun position and phase: dawn, day, golden, dusk, night. |
+| Wallpapers | Collection scan and `meta.json` (waterline, spouts, glints). |
+| Audio, Brightness, Net, Media, Sys | PipeWire, brightnessctl, nmcli plus `/proc/net/dev`, MPRIS, CPU/RAM/temperature. |
+| Notifs | AQUA's own notification server, with history. |
+| Apps | Desktop entries, fuzzy search, launch counts. |
+| AppIcons | App icon lookup. |
+| Stats, Aquarium, Garden | Persistent toy state in `~/.local/state/aqua/`. |
+| GadgetStore | The desktop's gadget instances, the built-in catalogue, the custom-gadget spec, JSON import/export and the trust rule. |
+
+### Wallpapers
+
+`wallpaper/Wallpaper.qml` is a live wallpaper built on a real photo.
+
+- **Grading.** `wallpapers/process.sh` crops and upscales the photo, then
+  grades five variants with ImageMagick:
+  - *day*: vibrance, cyan soft-light, bloom, vignette;
+  - *dawn*, *golden* and *dusk*: multiply-gradient sky washes plus a horizon glow;
+  - *night*: darkened, navy multiply, stars masked into the sky, highlight glow.
+- **Rotation.** The wallpaper cross-fades between variants as the real sun
+  moves. Mod+W previews the phases, and Mod+Shift+W changes collection.
+- **Light.** One additive shader (`wallpaper/shaders/light.frag`) draws
+  caustics below the waterline, god rays, surface glitter and a slow sheen. It
+  is capped so it never washes the photo out.
+- **Particles.**
+  - Bubbles rise from below the waterline and pop at the surface.
+  - Droplets spray from the photo's own splash points (`meta.json` spouts).
+  - Sparkles glint on its highlights.
+  - Fireflies come out at night.
+- **Weather reaction.** Rain, snow and lightning particles follow the live
+  weather, and cloud cover dims the god rays.
+- **Interaction.** Moving the cursor leaves a bubble trail. Clicking bursts
+  bubbles with a "bloop" and counts toward the bubble counter. Middle-click
+  cycles the phase.
+
+### Top bar (`bar/`)
+
+A floating glass capsule. From left to right:
+
+- a big overhanging **aqua orb** with a spinning conical ring: left-click for
+  the launcher, right-click for the control center;
+- **workspace spheres** (the focused one widens and glows; scroll to switch);
+- the focused window's title;
+- a centre **clock capsule** with the date and weather (click for the calendar);
+- a now-playing pill with a live spectrum, tray icons, and glossy status orbs
+  for network, volume and notifications;
+- a liquid battery capsule and the control-center orb.
+
+### Launcher (`launcher/`)
+
+A full-screen sheet that inflates out of the orb. It includes:
+
+- a time-of-day greeting with the weather;
+- a search capsule with an aqua focus glow;
+- pinned and most-used app orbs;
+- a 6-column app grid with reflections;
+- power orbs.
+
+Search prefixes:
+
+| Prefix | Does |
+|---|---|
+| none | apps (fuzzy) |
+| `=` or a maths expression | calculator; Enter copies the result |
+| `?` | web search |
+| `>` | shell command |
+
+Keys: arrows, Tab, Enter and Esc.
+
+### Dock (`dock/`)
+
+A floating glass shelf with pinned and running apps. Icons magnify under the
+cursor, are reflected in the shelf, show a glowing bead when running, and
+bounce on launch.
+
+- Left-click focuses the app, or cycles through its windows.
+- Middle-click opens a new window.
+- Right-click pins or unpins.
+
+### Notifications (`notifications/`)
+
+Bubbles that inflate in at the top right with a countdown line and action
+buttons. They pop when clicked or when they time out. The robot pet announces
+them too.
+
+### Control center (`control/`)
+
+A right-side glass panel with:
+
+- user, uptime, battery, lock and power;
+- toggles for Wi-Fi (long-press for networks), Bluetooth, Do not disturb,
+  Sounds, Power profile and Gadgets;
+- volume and brightness sliders;
+- a media card with album-art reflection and a spectrum;
+- appearance controls: accent, glass, motion, performance, time of day, and pets;
+- **Windows:** focused and unfocused opacity, corner radius and frost.
+  Per app (every open app is listed): opacity, Glass (blur), Float,
+  No border, Dim-when-idle. The shell writes these as niri window-rules to
+  `~/.config/niri/aqua-rules.kdl`, which `aqua.kdl` includes, and niri
+  applies them live. Writes are debounced, so dragging a slider doesn't
+  thrash niri;
+- notification history.
+
+**Calendar popup.** A month grid where today is a pulsing orb, a 3-day
+forecast, and world clocks.
+
+### Settings (`settings/`)
+
+A real settings window: floating glass, opened with Mod+I, the gear in the
+control center, or `qs -c aqua ipc call aqua settings <page>`. Its structure
+is **ported from noctalia-shell's settings panel** (MIT; see Credits):
+
+- a sidebar of pages, with Ctrl+Tab / Ctrl+Shift+Tab to move between them;
+- **search** over every setting (`settings/Pages.js` is the index). Picking
+  a result opens its page, scrolls to the row and makes it glow. Ctrl+F
+  focuses search; `ipc call aqua settingsFind "<words>"` does the same from
+  a script;
+- sub-tabs inside a page;
+- Esc clears the search, then closes the window.
+
+| Page | What's on it |
+|---|---|
+| General | 24-hour clock, units, weather location, performance |
+| Appearance | accent colour, glass clarity, animation, wallpaper (rotate or pick one, interval, weather-reactive), time-of-day preview |
+| Windows | focused/unfocused opacity, corners, frost; per-app rules (same as the control center) |
+| Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
+| Sound | output and input device pickers, volume and mic volume with mute, desktop sounds on/off and volume (with a test button) |
+| Display & lock | brightness, lock-after minutes, lock now |
+| Desktop | gadgets (show, Gadget Studio, tidy), pets (each one on/off), world clocks |
+| Dock | pinned apps: reorder, remove, search installed apps to pin |
+| About | files, the design log, credits |
+
+The kit it's built from: `SettingsSection`, `SettingRow` (label,
+description, control; `key` for search), `AquaSwitch`, `ValueSlider`,
+`Choice`, `SubTabs`, `Swatches`, `DeviceChoice`.
+
+### Bluetooth (`services/BluetoothService.qml`)
+
+**Ported from noctalia-shell's BluetoothService** (MIT). It covers adapter
+power and discoverability, scanning (only while a device list is open),
+connected/paired/nearby lists (named devices first), battery levels, and
+auto-connect remembered per device in `~/.local/state/aqua/bluetooth.json`.
+
+Pairing goes through `quickshell/scripts/bluetooth-pair.py`, noctalia's
+helper that drives `bluetoothctl` so BlueZ has a pairing agent. It then
+trusts the device and retries the connection. **Changed from noctalia:**
+the original answers "yes" to passkey prompts automatically. AQUA's
+version reports every prompt to the shell and waits for you: **confirm a
+6-digit code**, **type a PIN**, or **type a code on a keyboard**. The prompt
+appears in Settings and in the control center's device list (long-press
+the Bluetooth tile).
+
+### OSD (`osd/`)
+
+Volume and brightness show as a glass bubble that fills with liquid.
+
+### Lock screen (`lock/`)
+
+A real `ext-session-lock-v1` lock checked by PAM, not an overlay.
+
+- **Background:** the live wallpaper, blurred, with rising bubbles.
+- **Clock:** a huge translucent glowing clock, the date and the weather.
+- **Avatar:** an orb inside an auth ring. The ring breathes while waiting,
+  pulses lime while checking, and turns coral and shakes on a wrong password.
+- **Password:** bubble dots in a frosted capsule.
+- **Extras:** now-playing and battery.
+
+Ways to lock:
+
+- Mod+Escape;
+- after `lockAfterMinutes` idle;
+- `qs -c aqua ipc call lock lock`.
+
+`qs -c aqua ipc call lock preview` shows the same face in a harmless overlay
+(Esc closes it). It exists to check the look without locking.
+Mod+Shift+Escape runs a themed `swaylock` as an independent fallback.
+
+### Gadgets (`widgets/`)
+
+Gadgets live on the desktop layer, under windows. Twenty-two are built
+in, and you can make your own. Drag a gadget to move it; its position is
+saved. Mod+G hides them all.
+
+**Managing them.** What's on the desktop is a list of *instances* in
+`~/.config/aqua/desktop-gadgets.json`, each with a type, a position and,
+for custom gadgets, a spec. Add as many as you like, including the same
+built-in twice. On first run the list was filled from the old
+`settings.json → widgets` switches and saved positions.
+
+- **Right-click a gadget:** Edit (custom ones), Duplicate, Export as JSON,
+  Add gadgets…, Remove.
+- **Right-click the desktop, or press Mod+Shift+G:** opens the **Gadget
+  Studio**, a floating glass window with three tabs:
+  - **Add gadgets:** every built-in as a live preview (click to add); your
+    library (every `.json` in `~/.config/aqua/gadgets/`); New custom
+    gadget; Paste JSON from clipboard.
+  - **On your desktop:** every gadget with Edit, Duplicate, Export and
+    Remove, plus *Tidy built-ins to their default spots*.
+  - **Editor:** build a custom gadget with a live preview.
+
+**Custom gadgets** (`widgets/CustomGadget.qml`) are made from the same kit
+as the built-ins:
+
+| Part | Options |
+|---|---|
+| Body | Pod, Capsule, Pebble, Slab, Monitor or Dome; any colour; small, medium or large |
+| Screen lines (up to 6) | **Text**; **Command output** (re-run every *n* seconds); **Meter** (a command that prints 0–100); **Graph** (a command that prints any number, plotted over time). Each line can have a label; text lines can be big. |
+| Keys (up to 4) | A glossy key with an icon and a tooltip that runs a shell command, then refreshes the screen |
+| Status LED | Lit while a command succeeds, or while its output contains some text; four colours |
+
+Commands run with `sh -c` as you. The editor's preview never runs them:
+partly-typed commands could be dangerous, so it shows sample values.
+Saving puts the gadget live on the desktop.
+
+**JSON format** (`aqua-gadget`, version 1). Export writes
+`~/.config/aqua/gadgets/<name>.json` and copies the JSON to the clipboard:
+
+```json
+{
+  "format": "aqua-gadget", "version": 1, "type": "custom",
+  "name": "Ping",
+  "body":   { "kind": "capsule", "color": "#3FE0C5", "size": "s" },
+  "lines":  [ { "kind": "command", "text": "PING", "command": "ping -c1 1.1.1.1 | …", "interval": 5 },
+              { "kind": "graph",   "text": "MS",   "command": "…", "interval": 5 } ],
+  "buttons":[ { "glyph": "󰑐", "label": "Retry", "command": "…" } ],
+  "led":    { "command": "ping -c1 -W2 1.1.1.1", "match": "", "color": "#5CFF6A" }
+}
+```
+
+A built-in exports as just `{"format": "aqua-gadget", "version": 1,
+"type": "weather"}`. Unknown fields are dropped and lengths are capped on
+import.
+
+**Imported gadgets don't run until you allow them.** A gadget from a file
+or the clipboard comes in *untrusted*: the Studio lists every command it
+would run, with *Add and allow* or *Add, don't run yet*. On the desktop,
+an untrusted gadget shows "NEEDS YOUR OK" until it's allowed in the
+editor. Trust is never written into exported files, so sharing a gadget
+never carries your approval along with it.
+
+**Examples** in `gadgets/` are copied into your library on install: Now
+Playing (playerctl, with transport keys), Disk Space, Ping, and a 25-minute
+Focus Timer.
+
+**Scripting** through IPC (`qs -c aqua ipc call aqua <fn>`): `studio`,
+`listGadgets` (JSON), `addGadget <type>`, `removeGadget <uid>`,
+`exportGadget <uid>`, `editGadget <uid>`, and `importGadget <file>` (added
+untrusted; the Studio opens for review).
+
+**They're hardware, not cards.** The first version used rounded glass
+rectangles with a title. That was rejected as "ugly and lazy", with a 2006
+glossy MP3 player as the reference. Every gadget is now a moulded object
+built from one kit in `components/`:
+
+| Part | What it is |
+|---|---|
+| `AeroBody` | Moulded glossy plastic in an organic silhouette (`pebble`, `pod`, `dome`, `disc`, `capsule`, `tv`, `cell`, `pot`, `rounded`). Lit like an object: drop shadow, body gradient, inner bevel (light top edge, dark bottom), light pooling in the belly, a big specular lens on top, a crisp rim. |
+| `AeroLcd` | A recessed screen in a glossy white bezel, optionally cushion-shaped. Content is drawn as "ink" and passed through `shaders/dotmatrix.frag`, which quantises it onto round LCD pixels. Unlit pixels stay faintly visible, with a phosphor glow behind and a curved glare streak on the glass. |
+| `LcdText` / `LcdMarquee` | Text in a real **5×7 dot-matrix character set** (`Lcd5x7.js`: the classic HD44780-style ASCII set plus ▶ ‖ ■ ° ↑ ↓ ♪ ☀ ☁ ☂ ❄ ☾ ⌁ and more), drawn exactly on the dot grid, with ×2/×3 sizes for big digits. The marquee scrolls one dot at a time, like a real player. |
+| `LcdIcon`, `LcdBars`, `LcdMeter` | Dot-art weather icons, dot bar graphs, segmented meters. |
+| `AeroButton` | A glossy white pill/disc key sunk into a socket. It presses in. |
+| `AeroLed` | A tiny glowing status LED. |
+
+| Gadget | The object |
+|---|---|
+| Music | **AquaPod**: a pebble player modelled on the reference. Cushion LCD with play state, big time, live dot spectrum and a scrolling track. Transport keys down the left curve, volume on the right, and an LED that glows while playing. Drives any MPRIS player; Play opens Strawberry if none is running. |
+| Digital clock | Pod clock radio: triple-size dot digits, blinking colon, seconds meter, heartbeat LED. |
+| Analog clock | Desk clock on two feet: white dial under a domed crystal, sprung navy hands, coral second hand. |
+| Weather | Domed base station. Its antenna tip glows the colour of the sky. Dot-art icon, temperature, scrolling conditions, 3-day forecast, refresh key. |
+| System | Little CRT-shaped monitor: segmented CPU/RAM meters, temperature, uptime, scrolling CPU trace. The LED turns coral when the machine is working hard. |
+| Network | Capsule router: two antennas flicker with traffic; SSID, down/up rates, traffic graph. |
+| Speed | Round gauge: recessed blue dial, log scale 1 KB/s–100 MB/s, sprung needle, LCD readout. |
+| Battery | Translucent battery cell with the charge as glowing liquid, bubbles while charging, LCD label. |
+| Calendar | Tear-off pad in a plastic stand with chrome binding rings. |
+| World clock | Slim unit, one LCD line per city with a sun or moon. |
+| Visualizer | **AquaSound** speaker dock: woofers thump with the bass; dot equaliser in the middle. |
+| Quote / Fish facts | Lime and coral pagers that page through a message, with a next key. |
+| Moon | Indigo dial with a deep-space window and an LCD strip. |
+| Globe | Desk globe (real-sun shader) with a chrome meridian on a stand. |
+| Aquarium | Persistent tank with a lit lid and a cabinet base (status LCD and feeder key). Fish have names and traits, get hungry, and breed every 10 meals. |
+| Plant | Moulded pot on a saucer with an LCD and a water key. It grows with time at the desk, flowers, wilts and sleeps. |
+| Photo | Pearl-white digital frame for `~/Pictures`. |
+| Bubble counter | A floating glass bubble over an LCD base that counts every bubble popped. |
+| Mascot | Drip the droplet, who dresses for the weather, on a pedestal nameplate. |
+| Happiness | Mood orb glowing coral → gold → lime, with an LCD saying why. |
+| Lava lamp | Metaball shader in a glass lamp. |
+
+### Pets (`pets/`)
+
+They live on the desktop: the Bottom layer, above the wallpaper and
+gadgets and under every window. They never block input. The robot is the
+exception: it announces notifications, so it pops up on the notification
+layer. Each pet can be toggled in the control center.
+
+| Pet | Behaviour |
+|---|---|
+| Jellyfish | Pulses upward and drifts down, and flees the cursor. |
+| Fish | A school that crosses the screen above the dock now and then. |
+| Frog | Lives on the dock, hops about, croaks bubbles. |
+| Penguin | Waddles along the wallpaper's shoreline. |
+| Cat | Chases the cursor over the desktop, and naps by the dock otherwise. |
+| Butterfly | An occasional fluttering flight across the screen. |
+| Robot | Pops in to read out new notifications (silent in DnD). |
+| Climber | A bubble blob that climbs the screen edge, slips, bounces off the dock and strolls back. |
+
+### Sounds (`sounds/generate.py`)
+
+All sounds are synthesized with numpy, so there are no licensing questions:
+
+| Sound | Plays on |
+|---|---|
+| glassy notify | notifications |
+| bubble / workspace | bubbles, workspace switches |
+| swoosh | launcher |
+| toggle | switches |
+| launch / drop | app launch, dock drops |
+| error | wrong password |
+| lock / unlock | locking and unlocking |
+| startup chime | login (once per session) |
+
+They're built from detuned sine partials with fast attacks, exponential
+decays, short pitch glides and a little stereo shimmer: bright, glassy,
+watery. Regenerate them with `python3 sounds/generate.py`.
+
+### niri (`niri/aqua.kdl`)
+
+| Area | Setting |
+|---|---|
+| Blur | Strong compositor blur (3 passes, a touch of noise, boosted saturation) for all glass. |
+| Windows | 16px rounded corners; inactive windows go slightly translucent and frosted; terminals and file managers are always glass. |
+| Borders | Gradient aqua → lime 3px border on the focused window, soft shadows. |
+| Open / close | Window open is a custom GLSL **bubble reveal**: a circle grows from a random point with a glossy rim. Window close is a **bubble pop**: the window shrinks into a bubble, its rim flashes, and it bursts. |
+| Motion | Spring physics for everything else. |
+| Overview | Mod+Tab zooms out over a deep-ocean backdrop, with the wallpaper placed inside it. |
+
+### Cursor (`core/cursors/`)
+
+Hand-drawn SVG glossy aqua cursors (arrow, hand, I-beam, busy), built into an
+XCursor theme with `xcursorgen` at 24–96px.
+
+### App theming (`apps/`)
+
+| App | Theme |
+|---|---|
+| kitty / foot | Dark aqua glass (≈72% opaque, blurred by niri), aqua/mint/lime ANSI palette, beam cursor with a trail. |
+| GTK 3/4 + libadwaita | Translucent deep-ocean windows, glossy Aero headerbars, pill glass buttons, liquid switches and sliders, aqua selection. |
+| Qt (Dolphin, Strawberry) | Kvantum **AquaGlass**, recoloured from the translucent KvRoughGlass. Papirus icons via qt6ct. |
+| Firefox | `userChrome.css` glossy aqua toolbar, glass-pill tabs, capsule URL bar with a glow. |
+| Others | Fuzzel, cava and swaylock are themed to match. |
+
+---
+
+## Keybinds
+
+| Keys | Action |
+|---|---|
+| Mod+Space / Mod+D | Launcher |
+| Mod+A | Control center |
+| Mod+G | Show/hide gadgets |
+| Mod+Shift+G | Gadget Studio (also: right-click the desktop) |
+| Mod+I | Settings |
+| Mod+N | Do not disturb |
+| Mod+W / Mod+Shift+W | Preview time of day / next wallpaper |
+| Mod+Escape | Lock |
+| Mod+Shift+Escape | swaylock fallback |
+| Mod+Return / Mod+Shift+Return | kitty / foot |
+| Mod+E · Mod+B · Mod+Shift+D | Dolphin · Firefox · fuzzel |
+| Mod+Q | Close window |
+| Mod+1…6, Mod+Shift+1…6 | Workspaces / move to workspace |
+| Mod+Tab | Overview |
+| Mod+F · M · C · R · V · T | Fullscreen · maximize · centre · width preset · float · tabbed |
+| Media, volume and brightness keys | Through the shell (OSD bubble + sounds) |
+
+---
+
+## Settings
+
+`~/.config/aqua/settings.json` edits live. Most settings are also in the
+control center.
+
+| Key | Values |
+|---|---|
+| `accent`, `accentSecondary` | any colour |
+| `wallpaper` | `"auto"` or a collection name |
+| `rotateHours` | how often `auto` changes collection |
+| `weatherReactive` | rain/snow/lightning on the desktop |
+| `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
+| `transparency` | 0 (frosted) … 1 (clear glass) |
+| `performance` | `"max"`, `"balanced"` or `"eco"` (fewer particles, lower frame rate) |
+| `sounds`, `soundVolume` | |
+| `use24h`, `units`, `weatherLocation` | `weatherLocation` empty = IP guess |
+| `lockAfterMinutes` | 0 disables auto-lock |
+| `pinned` | dock app ids |
+| `windows.*` | `activeOpacity`, `inactiveOpacity`, `cornerRadius`, `blurInactive` |
+| `appRules` | `{ "<app-id>": { "opacity", "inactiveOpacity", "blur", "floating", "noBorder" } }` |
+| `worldClocks` | `[{ "name", "tz" }]` |
+| `pets.*` | per-pet on/off |
+| `widgets.*` | only read once, to fill the gadget list on first run; gadgets are now managed in the Studio (`desktop-gadgets.json`) |
+
+IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`.
+
+---
+
+## How it was built: the log
+
+1. **Survey.** The machine had niri 26.04 on Intel Iris Xe (2880×1800 @ 1.75)
+   with the Noctalia shell. The runtime is `noctalia-qs`, a Quickshell fork
+   with `Quickshell.Niri`, PipeWire spectrum and `BackgroundEffect.blurRegion`.
+   That is everything needed for real glass on niri. **Decision:** keep niri,
+   since its blur, custom shaders and springs were enough, and replace
+   Noctalia with a purpose-built shell instead of theming it.
+2. **Foundations.** Packages (fonts, Papirus, Kvantum, qt6-shadertools,
+   numpy…) and power-profiles-daemon.
+3. **Theme core.** Palette, glass recipe and motion system first, so every
+   later piece shares them.
+4. **Wallpaper, first attempt.** The first wallpapers were fully procedural
+   GLSL scenes (ocean, island, digital grid). Feedback: *use real Frutiger
+   Aero art and edit it, don't invent everything.* The procedural worlds were
+   deleted. The wallpaper became a real photo, graded per time of day, with
+   only light and particles added in code. The rule is now saved as project
+   guidance.
+5. **Grading pitfalls.** ImageMagick ignores alpha in `soft-light` and
+   `screen` composites, which blew the image out. This was fixed with a
+   composite-then-dissolve `blend()` helper. The warm variants still weren't
+   warm, so they became multiply-gradient sky washes. A caustic overflow
+   turned the water white, so the light is now clamped and capped.
+6. **Shell.** Bar, workspaces, launcher, dock, notifications, control center,
+   calendar, OSD, lock: each was checked in screenshots and fixed. Fixes along
+   the way:
+   - the window title overlapped the clock;
+   - a GlossOrb child's `parent` was resolving to the inner face;
+   - the OSD liquid rendered square until it got a circular mask;
+   - the analog-clock rotation had a binding loop.
+7. **Scale bug.** Gadgets rendered about 1.5× too big. A leftover
+   `QT_SCALE_FACTOR=1.5` in the session environment was multiplying on top
+   of niri's own 1.75 scale. The shell now pins
+   `QT_SCALE_FACTOR=1` for itself (`//@ pragma Env`), and the compositor
+   scale alone decides.
+8. **Gadgets, pets, sounds, cursor, app themes, installer, Manifest profile, docs.**
+9. **Second review, and fixes:**
+   - **Pets went in front of windows.** They moved to the desktop layer;
+     the robot moved to the notification layer.
+   - **The cursor was still the default.** The shell had been started from a
+     terminal with `XCURSOR_THEME=default`, so the desktop, bar and gadgets
+     asked for Adwaita. The shell now pins `XCURSOR_THEME=Aqua`, and niri
+     launches it.
+   - **Apps were scaled twice.** Manifest's display-scaling drop-in
+     (`/etc/profile.d/zz-manifest-scale.sh`) exports `QT_SCALE_FACTOR=1.5`
+     and `GDK_SCALE`, but niri already scales outputs natively. AQUA's niri
+     `environment {}` resets them to 1, and the Manifest profile sets
+     `display.native_scaling: true` so the drop-in isn't installed.
+   - **Window rules** became a setting (see the control center).
+   - **Gadgets** were redesigned as hardware (see above). The dot-matrix
+     text first used an anti-aliased font, which garbled letters on the dot
+     grid; a true 5×7 character set fixed it. Saved gadget positions were
+     reset for the new sizes; the old ones are in
+     `~/.local/state/aqua/gadgets.json.pre-hardware`.
+9. **Gadgets became a collection.** Built-ins were fixed slots before; now
+   any gadget can be added more than once, removed, built from scratch in
+   the Gadget Studio, and exported or imported as JSON. Custom gadgets run
+   shell commands, so the format carries no trust: anything imported runs
+   nothing until its commands are allowed.
+10. **Sound and Bluetooth didn't work at all.** Both were missing system
+    packages, not AQUA bugs:
+    - No sound: the laptop's Intel audio DSP needs `sof-firmware`. Without
+      it the driver fails to probe (`sof_probe_work failed err: -2`) and
+      PipeWire only has a "Dummy Output". The fix was installing
+      `sof-firmware` and re-binding the audio device.
+    - No Bluetooth: `bluez` wasn't installed (the radio and its firmware
+      were fine), and the radio was soft-blocked. The fix was installing
+      `bluez bluez-utils`, enabling `bluetooth.service` and running
+      `rfkill unblock bluetooth`.
+    - The Manifest profile and `install.sh --packages` now include these,
+      and the profile enables `bluetooth.service`.
+11. **A real Settings window, ported from noctalia-shell.** Noctalia is a
+    Quickshell shell built the same way, so its settings panel and its
+    Bluetooth service were ported (MIT), restyled in glass and rewired to
+    AQUA's settings. Its pairing flow was made safer (see Bluetooth).
+12. **Lock screen testing.** The lock was tested through a preview overlay that
+   reuses the exact lock face. Engaging a real session lock from an automated
+   session risks a lockout with no way to type the password.
+
+---
+
+## Status: verified vs. not
+
+**Verified on this machine by screenshot:**
+
+- the wallpaper in all five phases, with particles and light;
+- the bar, launcher, control center, calendar and OSD;
+- notifications, including the robot;
+- all 22 gadgets on the desktop;
+- the pets;
+- the lock face (via preview);
+- per-app window rules applied live by niri (opacity, blur, float, border);
+- the Gadget Studio (Add, library, editor with preview, untrusted-import
+  banner); a custom gadget running live (command line, meter, graph, key,
+  LED); export → library round trip; add/remove/list over IPC;
+- the Aqua cursor on shell surfaces;
+- the Settings window: every page renders, search jumps to a setting, the
+  Sound page lists the real speaker, HDMI outputs and microphones; the
+  Bluetooth page scans while open and stops when left;
+- speakers playing AQUA's sounds after the `sof-firmware` fix;
+- kitty and Nautilus themes;
+- the niri config validates;
+- the installer runs cleanly and idempotently.
+
+**Not yet verified:**
+
+- **Real lock/unlock with a password.** Try Mod+Escape, then type your
+  password. If anything goes wrong, switch to a TTY and run
+  `loginctl unlock-sessions`, or `pkill -f "qs -c aqua"` and restart niri.
+- The niri custom open/close shaders compiling on every GPU. niri falls back
+  to its default animation if a shader fails, and logs it.
+- Dolphin/Strawberry with AquaGlass, and Firefox's chrome (needs a Firefox restart).
+- Multi-monitor layouts (gadgets and pets go to the first screen only).
+  The default gadget layout is composed for a ~1645×1028 logical screen;
+  on other sizes, drag the gadgets where you like.
+- The AquaPod with a real track playing (only the idle state was seen).
+- Pairing a real Bluetooth device (no device of yours was in pairing mode),
+  including the PIN and passkey prompts; joining a new Wi-Fi network with a
+  password.
+- `noctalia-qs` crashed (SIGSEGV) a few times during rapid live reloads.
+  It warns it was built against Qt 6.11 while the system has 6.12; a
+  rebuild (`paru -S --rebuild noctalia-qs`) is the likely fix.
+- Clicks in the Studio and the gadget right-click menu were not driven by
+  an automated test (the views were opened over IPC); the import review
+  sheet hasn't been seen on screen.
+- `noctalia-qs` warns it was built against Qt 6.11 while the system has
+  Qt 6.12. Rebuilding the package fixes the warning; nothing is visibly broken.
+
+**Ideas not built yet:**
+
+- more wallpaper collections (Paradise / Digital / Tropical): drop photos in `wallpapers/src`;
+- a settings GUI beyond the control center;
+- per-app Kvantum overrides.
+
+---
+
+## Credits and licences
+
+**AQUA is MIT-licensed** (see `LICENSE`). Two parts keep their own licences:
+the code ported from noctalia-shell (MIT, `LICENSES/noctalia-shell-MIT.txt`)
+and the Kvantum theme `apps/kvantum/AquaGlass/` (GPL-3.0-or-later, as a
+derivative of KvRoughGlass; `LICENSES/GPL-3.0-or-later.txt`).
+
+- **Code, shaders, sounds, cursors and SVG assets:** written for this project.
+- **Wallpaper photos:** supplied by the user and **not distributed**; they are kept out of git.
+- **Fonts:** Open Sans and Nunito (OFL), JetBrains Mono Nerd Font (OFL/MIT).
+- **Icons and themes:** Papirus icons (GPL-3). Kvantum AquaGlass is derived
+  from KvRoughGlass by Pedram Pourang (GPL-3).
+- **Weather:** [wttr.in](https://wttr.in).
+- **noctalia-shell** ([noctalia-dev/noctalia-shell](https://github.com/noctalia-dev/noctalia-shell)),
+  MIT licence, Copyright (c) 2025 noctalia-dev. Ported: the settings
+  window's structure (sidebar, search-to-setting with highlight, sub-tabs,
+  keyboard navigation), `BluetoothService`, the Bluetooth settings page's
+  layout, the audio device switching approach, and
+  `scripts/bluetooth-pair.py` (modified to never auto-confirm passkeys).
+  The ported files carry the notice in their headers; the full licence
+  text is in `LICENSES/noctalia-shell-MIT.txt`.
+- **Emoji pets:** Noto Color Emoji (OFL).

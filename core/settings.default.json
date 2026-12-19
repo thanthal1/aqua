@@ -1,0 +1,63 @@
+{
+    "accent": "#00BFEA",
+    "accentSecondary": "#79D9B0",
+    "animationIntensity": 1,
+    "lockAfterMinutes": 10,
+    "performance": "balanced",
+    "pets": {
+        "butterfly": true,
+        "cat": true,
+        "climber": true,
+        "fish": true,
+        "frog": true,
+        "jellyfish": true,
+        "penguin": true,
+        "robot": true
+    },
+    "soundVolume": 0.55,
+    "sounds": true,
+    "transparency": 0.5,
+    "units": "metric",
+    "use24h": false,
+    "wallpaper": "auto",
+    "weatherLocation": "",
+    "weatherReactive": true,
+    "widgets": {
+        "analogClock": true,
+        "aquarium": true,
+        "battery": true,
+        "bubbles": true,
+        "calendar": true,
+        "digitalClock": true,
+        "fishFacts": true,
+        "globe": true,
+        "happiness": true,
+        "lavaLamp": true,
+        "mascot": true,
+        "moon": true,
+        "music": true,
+        "network": true,
+        "photo": true,
+        "plant": true,
+        "quote": true,
+        "speed": true,
+        "system": true,
+        "visualizer": true,
+        "weather": true,
+        "worldClock": true
+    },
+    "worldClocks": [
+        {
+            "name": "Tokyo",
+            "tz": "Asia/Tokyo"
+        },
+        {
+            "name": "London",
+            "tz": "Europe/London"
+        },
+        {
+            "name": "New York",
+            "tz": "America/New_York"
+        }
+    ]
+}

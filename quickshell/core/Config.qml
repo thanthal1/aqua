@@ -1,0 +1,109 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// User-facing settings, persisted to ~/.config/aqua/settings.json.
+// The file is watched: edit it by hand (or from the Control Center) and the
+// desktop re-styles live. Missing file => written out with defaults.
+Singleton {
+    id: root
+
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/aqua"
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/aqua"
+    readonly property string shellDir: Quickshell.shellDir
+
+    property alias data: adapter
+
+    // convenience mirrors
+    readonly property color accent: adapter.accent
+    readonly property color accentSecondary: adapter.accentSecondary
+    readonly property real transparency: adapter.transparency
+    readonly property real animationIntensity: adapter.animationIntensity
+    readonly property string performance: adapter.performance
+
+    function set(key, value) { adapter[key] = value; file.writeAdapter() }
+    function setIn(group, key, value) { adapter[group][key] = value; file.writeAdapter() }
+
+    FileView {
+        id: file
+        path: root.dir + "/settings.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: err => { if (err === FileViewError.FileNotFound) writeAdapter() }
+
+        JsonAdapter {
+            id: adapter
+            property string accent: "#00BFEA"
+            property string accentSecondary: "#79D9B0"
+            // auto = rotate the collection in ~/.local/share/aqua/wallpapers; or a folder name
+            property string wallpaper: "auto"
+            property real rotateHours: 3
+            property bool weatherReactive: true
+            property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal
+            property real transparency: 0.5           // 0 = frosted, 1 = clear
+            property string performance: "balanced"   // max | balanced | eco
+            property bool sounds: true
+            property real soundVolume: 0.55
+            property bool use24h: false
+            property string weatherLocation: ""        // "" = guess from IP, or "Paris", "48.85,2.35"
+            property string units: "metric"           // metric | imperial
+            property int lockAfterMinutes: 10
+            property var pinned: ["firefox", "kitty", "org.kde.dolphin", "org.strawberrymusicplayer.strawberry", "org.gnome.Nautilus", "chromium", "mpv"]
+            property var worldClocks: [
+                { "name": "Tokyo", "tz": "Asia/Tokyo" },
+                { "name": "London", "tz": "Europe/London" },
+                { "name": "New York", "tz": "America/New_York" }
+            ]
+            property JsonObject widgets: JsonObject {
+                property bool analogClock: true
+                property bool digitalClock: true
+                property bool weather: true
+                property bool calendar: true
+                property bool music: true
+                property bool system: true
+                property bool network: true
+                property bool battery: true
+                property bool aquarium: true
+                property bool plant: true
+                property bool photo: true
+                property bool worldClock: true
+                property bool moon: true
+                property bool speed: true
+                property bool visualizer: true
+                property bool quote: true
+                property bool bubbles: true
+                property bool lavaLamp: true
+                property bool globe: true
+                property bool fishFacts: true
+                property bool mascot: true
+                property bool happiness: true
+            }
+            // window look, written into ~/.config/niri/aqua-rules.kdl (services/WindowRules)
+            property JsonObject windows: JsonObject {
+                property real activeOpacity: 1.0
+                property real inactiveOpacity: 0.93
+                property bool blurInactive: true
+                property int cornerRadius: 16
+            }
+            // per-app overrides, keyed by app-id:
+            //   { "kitty": { "opacity": 0.85, "inactiveOpacity": 0.7, "blur": true, "floating": false } }
+            property var appRules: ({})
+            property JsonObject bluetooth: JsonObject {
+                property bool autoConnect: true     // reconnect remembered devices when Bluetooth comes on
+                property bool hideUnnamed: true     // hide nearby devices that only have an address
+            }
+            property JsonObject pets: JsonObject {
+                property bool jellyfish: true
+                property bool fish: true
+                property bool frog: true
+                property bool penguin: true
+                property bool cat: true
+                property bool butterfly: true
+                property bool robot: true
+                property bool climber: true
+            }
+        }
+    }
+}

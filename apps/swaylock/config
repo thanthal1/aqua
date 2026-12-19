@@ -1,0 +1,23 @@
+# AQUA — swaylock fallback (Super+Shift+Escape). The main lock is the
+# Quickshell one; this keeps a themed, independent lock available.
+image=~/.local/share/aqua/wallpapers/globe-ocean/night.jpg
+scaling=fill
+indicator-radius=110
+indicator-thickness=12
+inside-color=0A3D6299
+inside-clear-color=79D9B099
+inside-ver-color=00BFEA99
+inside-wrong-color=FF8A7A99
+ring-color=00BFEAff
+ring-clear-color=79D9B0ff
+ring-ver-color=B9ED73ff
+ring-wrong-color=FF8A7Aff
+key-hl-color=B9ED73ff
+bs-hl-color=FF8A7Aff
+line-color=00000000
+separator-color=00000000
+text-color=E6FAFFff
+text-ver-color=E6FAFFff
+text-wrong-color=FFFFFFff
+font=Nunito
+show-failed-attempts

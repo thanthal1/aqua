@@ -1,0 +1,22 @@
+# AQUA — cava: an aqua -> lime gradient, rounded bars.
+[general]
+framerate = 60
+bars = 0
+bar_width = 2
+bar_spacing = 1
+
+[output]
+method = noncurses
+
+[color]
+gradient = 1
+gradient_count = 6
+gradient_color_1 = '#007ACD'
+gradient_color_2 = '#00BFEA'
+gradient_color_3 = '#7FE3FF'
+gradient_color_4 = '#79D9B0'
+gradient_color_5 = '#B9ED73'
+gradient_color_6 = '#E6FAFF'
+
+[smoothing]
+noise_reduction = 70

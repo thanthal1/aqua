@@ -1,0 +1,51 @@
+{
+  "format": "aqua-gadget",
+  "version": 1,
+  "type": "custom",
+  "name": "Disk Space",
+  "body": {
+    "kind": "tv",
+    "color": "#5B6B7F",
+    "size": "s"
+  },
+  "lines": [
+    {
+      "kind": "text",
+      "text": "STORAGE",
+      "px": 1
+    },
+    {
+      "kind": "meter",
+      "text": "ROOT",
+      "command": "df --output=pcent / | tail -1 | tr -dc 0-9",
+      "interval": 60,
+      "px": 1
+    },
+    {
+      "kind": "meter",
+      "text": "HOME",
+      "command": "df --output=pcent \"$HOME\" | tail -1 | tr -dc 0-9",
+      "interval": 60,
+      "px": 1
+    },
+    {
+      "kind": "command",
+      "text": "FREE",
+      "command": "df -h --output=avail \"$HOME\" | tail -1 | tr -d ' '",
+      "interval": 60,
+      "px": 1
+    }
+  ],
+  "buttons": [
+    {
+      "glyph": "󰉋",
+      "label": "Open home",
+      "command": "xdg-open \"$HOME\""
+    }
+  ],
+  "led": {
+    "command": "[ $(df --output=pcent / | tail -1 | tr -dc 0-9) -lt 90 ]",
+    "match": "",
+    "color": "#5CFF6A"
+  }
+}

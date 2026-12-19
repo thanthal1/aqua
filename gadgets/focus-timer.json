@@ -1,0 +1,42 @@
+{
+  "format": "aqua-gadget",
+  "version": 1,
+  "type": "custom",
+  "name": "Focus Timer",
+  "body": {
+    "kind": "pod",
+    "color": "#FF8A5C",
+    "size": "m"
+  },
+  "lines": [
+    {
+      "kind": "command",
+      "text": "",
+      "command": "f=${XDG_RUNTIME_DIR:-/tmp}/aqua-focus; if [ -f \"$f\" ]; then r=$(( $(cat \"$f\") - $(date +%s) )); [ $r -gt 0 ] && printf '%02d:%02d' $((r/60)) $((r%60)) || echo DONE!; else echo 25:00; fi",
+      "interval": 1,
+      "px": 2
+    },
+    {
+      "kind": "text",
+      "text": "FOCUS · 25 MIN",
+      "px": 1
+    }
+  ],
+  "buttons": [
+    {
+      "glyph": "󰐊",
+      "label": "Start 25 minutes",
+      "command": "f=${XDG_RUNTIME_DIR:-/tmp}/aqua-focus; echo $(( $(date +%s) + 1500 )) > \"$f\"; (sleep 1500; [ -f \"$f\" ] && notify-send -a AQUA 'Focus Timer' 'Time for a break 🌊') &"
+    },
+    {
+      "glyph": "󰓛",
+      "label": "Reset",
+      "command": "rm -f ${XDG_RUNTIME_DIR:-/tmp}/aqua-focus"
+    }
+  ],
+  "led": {
+    "command": "test -f ${XDG_RUNTIME_DIR:-/tmp}/aqua-focus",
+    "match": "",
+    "color": "#FFC23D"
+  }
+}

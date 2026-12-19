@@ -1,0 +1,246 @@
+import QtQuick
+import QtQuick.Particles
+import Quickshell
+import Quickshell.Wayland
+import qs.core
+import qs.services
+
+// The living wallpaper. The photograph (graded per time of day by
+// wallpapers/process.sh) is the art; on top of it go live layers placed
+// from the image's meta.json:
+//   - additive light shader: caustics + god rays below the waterline,
+//     glitter on it, a slow glass sheen across everything
+//   - bubbles rising inside the underwater zone
+//   - droplets splashing from "spouts" (e.g. the water pouring from the globe)
+//   - twinkling glints on highlights
+//   - weather: rain, snow, lightning; cursor bubble trails and click bursts
+PanelWindow {
+    id: win
+    required property var modelData
+    screen: modelData
+
+    WlrLayershell.layer: WlrLayer.Background
+    WlrLayershell.namespace: "aqua-wallpaper"
+    exclusionMode: ExclusionMode.Ignore
+    anchors { top: true; bottom: true; left: true; right: true }
+    color: "#04263F"
+
+    property real t: 0
+    readonly property var meta: Wallpapers.meta
+    readonly property real motion: Math.max(0.3, Theme.motion)
+    readonly property bool raining: Config.data.weatherReactive && (Weather.kind === "rain" || Weather.kind === "storm")
+    readonly property bool snowing: Config.data.weatherReactive && Weather.kind === "snow"
+    function zx(z) { return z[0] * width }
+    function zy(z) { return z[1] * height }
+    function zw(z) { return (z[2] - z[0]) * width }
+    function zh(z) { return (z[3] - z[1]) * height }
+
+    Timer {
+        interval: Math.round(1000 / Math.min(Theme.fps, 30))
+        running: Theme.animate
+        repeat: true
+        onTriggered: win.t += interval / 1000 * win.motion
+    }
+
+    // ---- the photograph, cross-faded between variants/wallpapers ---------
+    readonly property string src: Wallpapers.image(Daylight.shownPhase)
+    property bool flip: false
+    onSrcChanged: {
+        if (!src) return
+        if (flip) imgA.source = src; else imgB.source = src
+        flip = !flip
+    }
+    component Photo: Image {
+        anchors.fill: parent
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+        smooth: true
+        sourceSize: Qt.size(win.width * 1.75, win.height * 1.75)
+        Behavior on opacity { NumberAnimation { duration: Math.max(1, Theme.lazy * 2); easing.type: Easing.InOutSine } }
+    }
+    Photo { id: imgA; opacity: win.flip ? 0 : 1 }
+    Photo { id: imgB; opacity: win.flip ? 1 : 0 }
+
+    // ---- additive light (half resolution — it's soft light anyway) -------
+    Item {
+        anchors.fill: parent
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * 0.9), Math.round(height * 0.9))
+        visible: Theme.animate
+        ShaderEffect {
+            anchors.fill: parent
+            blending: true
+            property real time: win.t
+            property real waterline: win.meta.waterline === undefined ? -1 : win.meta.waterline
+            property real daylight: Daylight.daylight
+            property real aspect: width / Math.max(1, height)
+            property real strength: Theme.perf === "eco" ? 0.6 : 1.0
+            property color tint: Theme.mix(Theme.ice, Theme.accent, 0.35)
+            fragmentShader: Qt.resolvedUrl("shaders/light.frag.qsb")
+            Behavior on daylight { NumberAnimation { duration: 4000 } }
+        }
+    }
+
+    // ---- particles -------------------------------------------------------
+    ParticleSystem { id: ps; running: Theme.animate }
+
+    // bubbles rising inside the underwater zone, fading as they near the surface
+    Item {
+        id: bubbleZone
+        x: win.zx(win.meta.bubbleZone); y: win.zy(win.meta.bubbleZone)
+        width: win.zw(win.meta.bubbleZone); height: win.zh(win.meta.bubbleZone)
+    }
+    Emitter {
+        system: ps; group: "bubble"
+        x: bubbleZone.x; width: bubbleZone.width
+        y: bubbleZone.y + bubbleZone.height - 20; height: 20
+        emitRate: 5 * win.motion
+        lifeSpan: bubbleZone.height / 55 * 1000; lifeSpanVariation: 1500
+        size: 10; sizeVariation: 16; endSize: 26
+        velocity: AngleDirection { angle: 270; angleVariation: 8; magnitude: 55; magnitudeVariation: 25 }
+    }
+    Wander { system: ps; groups: ["bubble"]; anchors.fill: parent; xVariance: 30; pace: 30 }
+    // the bubbles pop when they reach the surface
+    Age { system: ps; groups: ["bubble"]; x: 0; width: win.width; y: bubbleZone.y - 6; height: 12; lifeLeft: 0 }
+    ImageParticle {
+        system: ps; groups: ["bubble", "burst", "drop"]
+        source: "../assets/bubble.svg"
+        alpha: 0.85; alphaVariation: 0.15
+        rotationVariation: 30
+        entryEffect: ImageParticle.Scale
+    }
+
+    // droplets splashing from spouts (the water pouring out of the globe)
+    Repeater {
+        model: win.meta.spouts || []
+        Emitter {
+            required property var modelData
+            system: ps; group: "drop"
+            x: modelData[0] * win.width - 20; y: modelData[1] * win.height - 10
+            width: 40; height: 20
+            emitRate: 9 * win.motion
+            lifeSpan: 1600; lifeSpanVariation: 400
+            size: 6; sizeVariation: 8; endSize: 3
+            velocity: AngleDirection { angle: 250; angleVariation: 70; magnitude: 160; magnitudeVariation: 90 }
+            acceleration: PointDirection { y: 420 }
+        }
+    }
+
+    // twinkling glints on the picture's highlights
+    Repeater {
+        model: win.meta.glints || []
+        Image {
+            required property var modelData
+            required property int index
+            source: "../assets/sparkle.svg"
+            width: 90; height: 90
+            x: modelData[0] * win.width - width / 2
+            y: modelData[1] * win.height - height / 2
+            sourceSize: Qt.size(180, 180)
+            opacity: 0
+            visible: Theme.animate
+            SequentialAnimation on opacity {
+                running: Theme.animate; loops: Animation.Infinite
+                PauseAnimation { duration: 1500 + index * 1700 }
+                NumberAnimation { to: 1; duration: 450; easing.type: Easing.OutQuad }
+                NumberAnimation { to: 0; duration: 900; easing.type: Easing.InQuad }
+                PauseAnimation { duration: 3800 }
+            }
+            RotationAnimation on rotation { running: Theme.animate; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
+        }
+    }
+
+    // fireflies drifting above the water after dark
+    Emitter {
+        system: ps; group: "firefly"
+        anchors { left: parent.left; right: parent.right }
+        y: 0; height: parent.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05)
+        enabled: Daylight.daylight < 0.3
+        emitRate: 2.5; lifeSpan: 7000; lifeSpanVariation: 3000
+        size: 12; sizeVariation: 10
+        velocity: PointDirection { xVariation: 15; yVariation: 10 }
+    }
+    Wander { system: ps; groups: ["firefly"]; anchors.fill: parent; xVariance: 60; yVariance: 60; pace: 60 }
+    ImageParticle { system: ps; groups: ["firefly"]; source: "../assets/glow.svg"; alpha: 0.9; entryEffect: ImageParticle.Fade }
+
+    // weather
+    Emitter {
+        system: ps; group: "rain"
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: -200 }
+        height: 4
+        enabled: win.raining
+        emitRate: Weather.kind === "storm" ? 260 : 140
+        lifeSpan: 1400
+        size: 28; sizeVariation: 14
+        velocity: AngleDirection { angle: 100; angleVariation: 3; magnitude: 1100; magnitudeVariation: 200 }
+    }
+    ImageParticle { system: ps; groups: ["rain"]; source: "../assets/raindrop.svg"; alpha: 0.55; autoRotation: true; rotation: -90 }
+    Emitter {
+        system: ps; group: "snow"
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        height: 4
+        enabled: win.snowing
+        emitRate: 40; lifeSpan: 14000
+        size: 8; sizeVariation: 8
+        velocity: AngleDirection { angle: 95; angleVariation: 20; magnitude: 70; magnitudeVariation: 30 }
+    }
+    Wander { system: ps; groups: ["snow"]; anchors.fill: parent; xVariance: 80; pace: 80 }
+    ImageParticle { system: ps; groups: ["snow"]; source: "../assets/snow.svg"; alpha: 0.9 }
+    Rectangle {
+        anchors.fill: parent
+        color: "#E6FAFF"
+        opacity: 0
+        SequentialAnimation on opacity {
+            running: Weather.kind === "storm" && Config.data.weatherReactive && Theme.animate
+            loops: Animation.Infinite
+            PauseAnimation { duration: 14000 }
+            NumberAnimation { to: 0.5; duration: 60 }
+            NumberAnimation { to: 0.05; duration: 90 }
+            NumberAnimation { to: 0.35; duration: 50 }
+            NumberAnimation { to: 0; duration: 600 }
+        }
+    }
+
+    // ---- cursor play -----------------------------------------------------
+    Emitter {
+        id: trail
+        system: ps; group: "burst"
+        width: 8; height: 8
+        enabled: false
+        lifeSpan: 2400
+        size: 8; sizeVariation: 14
+        velocity: AngleDirection { angle: 270; angleVariation: 40; magnitude: 50; magnitudeVariation: 40 }
+        acceleration: PointDirection { y: -40 }
+    }
+    Emitter {
+        id: pop
+        system: ps; group: "burst"
+        width: 4; height: 4
+        enabled: false
+        lifeSpan: 1800
+        size: 12; sizeVariation: 22
+        velocity: AngleDirection { angleVariation: 360; magnitude: 220; magnitudeVariation: 120 }
+        acceleration: PointDirection { y: -120 }
+    }
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        property real lastX: 0
+        onPositionChanged: m => {
+            Pointer.x = m.x; Pointer.y = m.y; Pointer.onDesktop = true
+            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) }
+        }
+        onExited: Pointer.onDesktop = false
+        onClicked: m => {
+            if (m.button === Qt.MiddleButton) { Daylight.cyclePhase(); Sound.play("swoosh"); return }
+            if (m.button === Qt.RightButton) { Ui.openStudio("add"); Sound.play("swoosh"); return }
+            pop.x = m.x; pop.y = m.y
+            pop.burst(26)
+            Sound.play("bubble")
+            Stats.bubblesPopped += 26
+        }
+    }
+}

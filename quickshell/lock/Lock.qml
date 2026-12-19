@@ -1,0 +1,108 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Services.Pam
+import Quickshell.Services.UPower
+import qs.core
+import qs.services
+import qs.components
+
+// The AQUA lock screen. A real ext-session-lock-v1 lock (the compositor
+// keeps everything hidden until PAM says yes) — the visuals are only paint
+// on the lock surfaces, never an overlay pretending to be a lock.
+//   - blurred live wallpaper with drifting bubbles
+//   - huge translucent clock, date, weather
+//   - frosted password capsule with a glowing aqua ring (pulses while
+//     checking, flashes coral and shakes on a wrong password)
+//   - battery bubble, now playing
+// IPC:  qs -c aqua ipc call lock lock
+// Idle: locks after settings.lockAfterMinutes
+Scope {
+    id: root
+
+    property string password: ""
+    property bool busy: false
+    property bool failed: false
+    property string message: ""
+
+    function tryUnlock() {
+        if (busy || password.length === 0) return
+        busy = true; failed = false; message = ""
+        pam.start()
+    }
+
+    PamContext {
+        id: pam
+        config: Quickshell.env("AQUA_PAM_SERVICE") || "login"
+        user: UserInfo.login
+        onPamMessage: {
+            if (responseRequired) respond(root.password)
+            else if (messageIsError) root.message = message
+        }
+        onCompleted: result => {
+            root.busy = false
+            if (result === PamResult.Success) {
+                root.password = ""
+                Sound.play("unlock")
+                Session.locked = false
+            } else {
+                root.failed = true
+                root.password = ""
+                root.message = "That wasn't it — try again"
+                Sound.play("error")
+            }
+        }
+        onError: err => { root.busy = false; root.failed = true; root.message = "Authentication error"; Sound.play("error") }
+    }
+
+    WlSessionLock {
+        id: lock
+        locked: Session.locked
+        onLockedChanged: if (locked) { Sound.play("lock"); root.password = ""; root.failed = false; root.message = "" }
+
+        WlSessionLockSurface {
+            id: surface
+            color: "#04263F"
+
+            LockFace { anchors.fill: parent; owner: root }
+        }
+    }
+
+    // ── preview: same face in a normal overlay; Esc closes it ──
+    property bool preview: false
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+            visible: root.preview && !Session.locked
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "aqua-lock-preview"
+            WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            exclusionMode: ExclusionMode.Ignore
+            anchors { top: true; bottom: true; left: true; right: true }
+            color: "#04263F"
+            LockFace { anchors.fill: parent; owner: root }
+            Text { anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 14 } text: "PREVIEW — not locked · Esc to close"; color: "white"; opacity: 0.7; font.pixelSize: 13 }
+            Item { focus: true; Keys.onEscapePressed: root.preview = false }
+            Timer { running: parent.visible; interval: 30000; onTriggered: root.preview = false }
+        }
+    }
+
+    IpcHandler {
+        target: "lock"
+        function lock(): void { Session.lock() }
+        function isLocked(): bool { return Session.locked }
+        function preview(): void { root.preview = !root.preview }
+    }
+
+    IdleMonitor {
+        timeout: Math.max(1, Config.data.lockAfterMinutes) * 60
+        enabled: Config.data.lockAfterMinutes > 0
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle) Session.lock()
+    }
+}

@@ -1,0 +1,49 @@
+{
+  "format": "aqua-gadget",
+  "version": 1,
+  "type": "custom",
+  "name": "Now Playing",
+  "body": {
+    "kind": "pebble",
+    "color": "#FF6FA8",
+    "size": "m"
+  },
+  "lines": [
+    {
+      "kind": "command",
+      "text": "♪",
+      "command": "playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null || echo NOTHING PLAYING",
+      "interval": 3,
+      "px": 1
+    },
+    {
+      "kind": "meter",
+      "text": "POS",
+      "command": "playerctl metadata --format '{{ position / mpris:length * 100 }}' 2>/dev/null | cut -d. -f1 || echo 0",
+      "interval": 2,
+      "px": 1
+    }
+  ],
+  "buttons": [
+    {
+      "glyph": "󰒮",
+      "label": "Previous",
+      "command": "playerctl previous"
+    },
+    {
+      "glyph": "󰐊",
+      "label": "Play / pause",
+      "command": "playerctl play-pause"
+    },
+    {
+      "glyph": "󰒭",
+      "label": "Next",
+      "command": "playerctl next"
+    }
+  ],
+  "led": {
+    "command": "playerctl status 2>/dev/null",
+    "match": "Playing",
+    "color": "#5CFF6A"
+  }
+}
