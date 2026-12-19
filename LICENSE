@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-
-Third-party parts keep their own licences:
-
-- Code ported from noctalia-shell (the Settings window structure,
-  services/BluetoothService.qml, scripts/bluetooth-pair.py and the
-  Bluetooth settings page): MIT, Copyright (c) 2025 noctalia-dev.
-  See LICENSES/noctalia-shell-MIT.txt.
-- apps/kvantum/AquaGlass/ is derived from KvRoughGlass by Pedram Pourang
-  (Kvantum) and is licensed GPL-3.0-or-later.
-  See LICENSES/GPL-3.0-or-later.txt.

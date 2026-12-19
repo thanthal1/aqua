@@ -670,7 +670,7 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
 
 ## Credits and licences
 
-**AQUA is MIT-licensed** (see `LICENSE`). Two parts keep their own licences:
+**AQUA is MIT-licensed** (see `LICENSE` and `NOTICE`). Two parts keep their own licences:
 the code ported from noctalia-shell (MIT, `LICENSES/noctalia-shell-MIT.txt`)
 and the Kvantum theme `apps/kvantum/AquaGlass/` (GPL-3.0-or-later, as a
 derivative of KvRoughGlass; `LICENSES/GPL-3.0-or-later.txt`).
