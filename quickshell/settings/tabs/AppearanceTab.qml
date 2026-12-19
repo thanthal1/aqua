@@ -139,6 +139,7 @@ ColumnLayout {
                             Glyph { anchors.centerIn: parent; text: Wallpapers.adding ? "󰔟" : "󰐕"; size: 30
                                 RotationAnimation on rotation { running: Wallpapers.adding; loops: Animation.Infinite; from: 0; to: 360; duration: 1600 } }
                             MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true; enabled: !Wallpapers.adding
+                                onContainsMouseChanged: if (containsMouse) Wallpapers.warmPicker()
                                 cursorShape: Qt.PointingHandCursor; onClicked: Wallpapers.add() }
                         }
                         Label { y: 99; text: Wallpapers.adding ? "Adding…" : "Add an image…"; size: 11; color: Theme.textDim }
@@ -175,7 +176,8 @@ ColumnLayout {
                 : "Point at a folder of images and they all join the choices above (and Rotate all)."
             RowLayout {
                 spacing: 6
-                StudioButton { glyph: "󰉋"; text: Config.data.wallpaperFolder ? "Change…" : "Choose…"; onClicked: Wallpapers.chooseFolder() }
+                StudioButton { glyph: "󰉋"; text: Config.data.wallpaperFolder ? "Change…" : "Choose…"; onClicked: Wallpapers.chooseFolder()
+                    HoverHandler { onHoveredChanged: if (hovered) Wallpapers.warmPicker() } }
                 StudioButton { visible: Config.data.wallpaperFolder !== ""; text: "Clear"; onClicked: Wallpapers.clearFolder() }
             }
         }

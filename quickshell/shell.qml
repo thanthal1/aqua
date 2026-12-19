@@ -142,6 +142,7 @@ ShellRoot {
         function wallpaper(): void { Wallpapers.next(); Sound.play("swoosh") }
         function setWallpaper(name: string): void { Config.set("wallpaper", name) }
         function setAnimation(v: real): void { Config.set("animationIntensity", v) }
+        function warmApp(id: string): string { const e = Apps.byId(id); Apps.warm(e); return e && Apps.services[e.id] ? "warming " + e.id : "not warmable: " + id }
         function addWallpaper(path: string): void { Wallpapers.addFile(path) }
         function removeWallpaper(name: string): void { Wallpapers.remove(name) }
         function wallpaperFolder(path: string): void { if (path) Config.set("wallpaperFolder", path); else Wallpapers.clearFolder() }

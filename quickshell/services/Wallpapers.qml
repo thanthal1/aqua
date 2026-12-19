@@ -136,10 +136,22 @@ Singleton {
         gradeQueue = gradeQueue.filter(n => n !== name)
         if (Config.data.wallpaper === name) Config.set("wallpaper", defaultName)
     }
+    // Both pickers ask the desktop portal directly (scripts/pick.py) instead of
+    // through zenity, which spent a GTK startup of its own before the chooser
+    // even appeared. zenity stays as the fallback if there's no portal.
+    readonly property string pick: Quickshell.shellDir + "/scripts/pick.py"
+    function pickCommand(pyArgs, zenityArgs) {
+        return ["sh", "-c", 'python3 "$0" "$@"; c=$?; [ $c -eq 3 ] || exit $c; exec ' + zenityArgs,
+                pick].concat(pyArgs)
+    }
+    // the chooser is Files' (via the portal): hovering an add/choose button
+    // starts Files in the background so the dialog opens sooner
+    function warmPicker() { Apps.warm(Apps.byId("org.gnome.Nautilus")) }
     Process {
         id: picker
-        command: ["zenity", "--file-selection", "--title=AQUA · Choose a wallpaper",
-                  "--file-filter=Images | *.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG *.WEBP"]
+        command: w.pickCommand(["--title", "AQUA · Choose a wallpaper", "--filter", "Images",
+                                "*.jpg", "*.jpeg", "*.png", "*.webp", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"],
+                               "zenity --file-selection '--title=AQUA · Choose a wallpaper' '--file-filter=Images | *.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG *.WEBP'")
         stdout: StdioCollector { onStreamFinished: { const f = text.trim(); if (f) w.addFile(f) } }
     }
     Process {
@@ -176,7 +188,8 @@ Singleton {
     }
     Process {
         id: folderPicker
-        command: ["zenity", "--file-selection", "--directory", "--title=AQUA · Choose a wallpaper folder"]
+        command: w.pickCommand(["--directory", "--title", "AQUA · Choose a wallpaper folder"],
+                               "zenity --file-selection --directory '--title=AQUA · Choose a wallpaper folder'")
         stdout: StdioCollector { onStreamFinished: { const f = text.trim(); if (f) Config.set("wallpaperFolder", f) } }
     }
     Process {

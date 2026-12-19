@@ -42,6 +42,49 @@ Singleton {
     }
     signal launched(string id)
 
+    // ── warming ─────────────────────────────────────────────────────────
+    // When you're about to open an app (hovering it in the dock, or it's the
+    // highlighted launcher result), start it in the background so the window
+    // comes up sooner. Only apps that can run with no window qualify: the
+    // D-Bus-activatable ones (most GNOME/GTK apps, Files among them). Their
+    // service file says how; we run that command ourselves rather than poke
+    // D-Bus, so it gets the same Aqua look environment a real launch would —
+    // the click then opens its window in this already-styled process.
+    // Others (Firefox, kitty) can't start windowless, so they're left alone.
+    property var services: ({})     // app id → its D-Bus service Exec
+    property var warmedAt: ({})
+    function warm(entry) {
+        if (!entry || !entry.id) return
+        const exec = services[entry.id]
+        if (!exec) return
+        const now = Date.now()
+        if (now - (warmedAt[entry.id] || 0) < 8000) return
+        warmedAt[entry.id] = now
+        const look = WindowRules.lookForEntry(entry)
+        const env = {}
+        if (look) { env.GTK_THEME = look.theme; if (look.light) env.ADW_DEBUG_COLOR_SCHEME = "prefer-light" }
+        Quickshell.execDetached({ command: ["sh", "-c", exec], environment: env,
+                                  workingDirectory: Quickshell.env("HOME") })
+    }
+    Process {
+        running: true
+        // user services first, so an override (like AQUA's mako stub) wins
+        command: ["sh", "-c", 'for d in "${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services" /usr/share/dbus-1/services; do'
+            + ' for f in "$d"/*.service; do [ -f "$f" ] || continue;'
+            + ' n=$(sed -n "s/^Name=//p" "$f" | head -1); e=$(sed -n "s/^Exec=//p" "$f" | head -1);'
+            + ' [ -n "$n" ] && [ -n "$e" ] && printf "%s\t%s\n" "$n" "$e"; done; done']
+        stdout: StdioCollector { onStreamFinished: {
+            const m = {}
+            for (const line of text.split("\n")) {
+                const i = line.indexOf("\t")
+                if (i < 1) continue
+                const name = line.slice(0, i), exec = line.slice(i + 1)
+                if (!(name in m) && !exec.includes("/bin/false")) m[name] = exec
+            }
+            a.services = m
+        } }
+    }
+
     function score(e, q) {
         q = q.toLowerCase()
         const n = e.name.toLowerCase()

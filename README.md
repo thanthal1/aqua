@@ -814,6 +814,20 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    that's GTK's own startup on a slowed CPU. Keeping Nautilus resident would
    make it 0.3 s, but its background service quits after a few idle
    seconds, so that isn't done.
+22. **Starting apps before you click.** Settings opens in ~0.1 s, so it
+   needs nothing; the slow part is GTK apps (Files, and the file chooser,
+   which is Files' own). Two changes. Apps that can run without a window
+   (D-Bus-activatable: most GNOME/GTK apps) get *warmed*: resting on a dock
+   icon for 150 ms, or pausing on a launcher result, starts the app in the
+   background using the command from its D-Bus service file and the same
+   Aqua-look environment a real launch uses, so the click only opens a
+   window (`Apps.warm`, at most once per app per 8 s; Firefox or kitty
+   can't start windowless and are skipped). And the wallpaper pickers now ask
+   the portal directly (`scripts/pick.py`) instead of through zenity, which
+   paid for a GTK startup of its own first; zenity is the fallback when
+   there's no portal. Hovering *Add an image…* or *Choose…* warms the
+   chooser. Measured on the Performance profile: Files 0.8 → 0.5 s, the
+   picker 1.1 → 0.5 s; the saving grows on a slower (Power saver) CPU.
 
 ---
 

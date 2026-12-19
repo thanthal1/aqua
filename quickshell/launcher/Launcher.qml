@@ -62,6 +62,15 @@ PanelWindow {
     readonly property int cols: 6
 
     function close() { Ui.launcher = false }
+
+    // the highlighted result, once typing pauses, is likely the one you'll
+    // open: warm it (see Apps.warm)
+    onSelChanged: warmSel.restart()
+    onGridModelChanged: warmSel.restart()
+    Timer {
+        id: warmSel; interval: 350
+        onTriggered: if (Ui.launcher && w.mode === "apps" && w.query.length) Apps.warm(w.gridModel[w.sel])
+    }
     function activate(i) {
         if (mode === "calc") { if (calc) Quickshell.execDetached(["wl-copy", calc]); Sound.play("toggle"); close(); return }
         if (mode === "web") { Quickshell.execDetached(["xdg-open", "https://duckduckgo.com/?q=" + encodeURIComponent(query.slice(1).trim())]); Sound.play("launch"); close(); return }

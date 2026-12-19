@@ -188,6 +188,9 @@ PanelWindow {
                     id: ma
                     anchors.fill: parent
                     hoverEnabled: true
+                    // resting on an icon for a moment = probably about to open it
+                    onContainsMouseChanged: if (containsMouse) warmSoon.restart(); else warmSoon.stop()
+                    Timer { id: warmSoon; interval: 150; onTriggered: if (!cell.running) Apps.warm(cell.modelData.entry) }
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     onClicked: m => {
