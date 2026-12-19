@@ -52,6 +52,8 @@ var entries = [
     ["sound", 0, "inputVolume", "Microphone volume", "mic gain"],
     ["sound", 0, "sounds", "Desktop sounds", "effects bubbles chime ui sounds"],
     ["sound", 0, "soundVolume", "Desktop sound volume", "effects loud"],
+    ["sound", 0, "typingSounds", "Typing sounds", "keyboard keys click pop bubble type"],
+    ["sound", 0, "typingVolume", "Typing volume", "keyboard keys click loud quiet"],
     ["display", 0, "brightness", "Brightness", "screen backlight dim"],
     ["display", 0, "lockAfter", "Lock after", "idle timeout screen lock minutes"],
     ["display", 0, "lockNow", "Lock now", "lock screen"],

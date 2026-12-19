@@ -31,6 +31,9 @@ ShellRoot {
     property bool wsReady: false
     // keep the niri window-rules file in step with the settings
     readonly property string rulesFile: WindowRules.path
+    // singletons are made on first use; touch Sound now so the typing-sound
+    // player starts with the shell, not with the first desktop sound
+    readonly property bool typingSoundsOn: Sound.typingOn
     onFocusedWsChanged: if (wsReady && focusedWs) Sound.play("workspace", 0.5)
     Timer { running: true; interval: 3000; onTriggered: root.wsReady = true }
 

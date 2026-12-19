@@ -580,6 +580,21 @@ They're built from detuned sine partials with fast attacks, exponential
 decays, short pitch glides and a little stereo shimmer: bright, glassy,
 watery. Regenerate them with `python3 sounds/generate.py`.
 
+**Typing sounds** (`quickshell/scripts/aqua-keys.py`): a soft bubble pop for
+every key you type, in any app, like the iPhone keyboard's clicks but
+bubbly. Every pop is made fresh for its keystroke (~0.1 ms), so none
+repeat: typing keys follow a wandering pitch (a random walk across about an
+octave, pulled back toward the middle) with their own jitter and varied
+length, rise and splash, and now and then a tiny or a big bubble. Space is a
+bigger rounder bubble, enter two (sometimes three) rising after each other,
+and delete one that sinks, a little lower with each repeat. Shortcuts (anything with Ctrl, Alt or Super held) stay silent. It reads
+the keyboard devices directly (your account needs the `input` group), and
+only ever looks at what *kind* of key was pressed; nothing is recorded,
+printed or sent. One PipeWire stream is fed just ahead of real time, so a
+pop lands ~20 ms after the key; after two quiet seconds it stops feeding it.
+The shell runs it while Settings › Sound › Typing sounds is on, and it exits
+with the shell, even after a crash. `aqua-keys.py --demo` types a phrase.
+
 ### niri (`niri/aqua.kdl`)
 
 | Area | Setting |
@@ -648,6 +663,7 @@ control center.
 | `performance` | `"max"`, `"balanced"` or `"eco"` (ambient motion paused, slower wallpaper light) |
 | `ecoOnPowerSaver` | `true`: the Power saver profile switches AQUA to Eco |
 | `sounds`, `soundVolume` | |
+| `typingSounds`, `typingVolume` | bubble pops while typing, in any app; volume on top of `soundVolume` |
 | `use24h`, `units`, `weatherLocation` | `weatherLocation` empty = IP guess |
 | `lockAfterMinutes` | 0 disables auto-lock |
 | `pinned` | dock app ids |
@@ -828,6 +844,16 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    there's no portal. Hovering *Add an image…* or *Choose…* warms the
    chooser. Measured on the Performance profile: Files 0.8 → 0.5 s, the
    picker 1.1 → 0.5 s; the saving grows on a slower (Power saver) CPU.
+23. **Typing sounds.** Asked for: Apple-style key clicks, but bubbly. A
+   Wayland shell can't see other apps' keystrokes, so the player reads the
+   keyboard's input device instead, and only takes the kind of key from
+   it. Starting `pw-play` per keystroke would lag ~100 ms, so it keeps one
+   `pw-cat` stream and mixes the pops into 5 ms blocks kept 18 ms ahead of
+   real time. Two traps on the way: singletons in Quickshell are created on
+   first use, so the player only started with the first desktop sound (the
+   shell now touches `Sound` at startup); and a player started by a shell
+   that then died kept running, so a restart meant double pops (it now asks
+   the kernel to end it when its parent dies, and checks its parent too).
 
 ---
 

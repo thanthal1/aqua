@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.core
 
 // Fire-and-forget sound scheme playback through PipeWire.
@@ -19,4 +20,19 @@ Singleton {
         const v = (volume === undefined ? 1 : volume) * Config.data.soundVolume
         Quickshell.execDetached(["pw-play", "--volume", v.toFixed(2), s.dir + "/" + name + ".wav"])
     }
+
+    // Typing sounds: scripts/aqua-keys.py runs while they're on, and plays a
+    // bubble pop for each key typed anywhere (it reads its volume from the
+    // settings file itself, so moving the slider needs no restart).
+    readonly property string keys: Quickshell.shellDir + "/scripts/aqua-keys.py"
+    readonly property bool typingOn: typing.running
+    function demoTyping() { Quickshell.execDetached(["python3", s.keys, "--demo"]) }
+    Process {
+        id: typing
+        running: Config.data.sounds && Config.data.typingSounds
+        command: ["python3", s.keys]
+        // if it stops by itself (say PipeWire restarted), try again shortly
+        onExited: if (Config.data.sounds && Config.data.typingSounds) retry.start()
+    }
+    Timer { id: retry; interval: 5000; onTriggered: typing.running = Qt.binding(() => Config.data.sounds && Config.data.typingSounds) }
 }

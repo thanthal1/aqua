@@ -45,5 +45,12 @@ ColumnLayout {
             RowLayout { spacing: 8
                 ValueSlider { Layout.preferredWidth: 260; value: Config.data.soundVolume; fill: Theme.lime; onMoved: v => Config.set("soundVolume", v) }
                 StudioButton { glyph: "󰐊"; text: "Test"; onClicked: Sound.play("bubble") } } }
+        SettingRow { key: "typingSounds"; label: "Typing sounds"; visible: Config.data.sounds
+            description: "A soft bubble pop for every key you type, in any app (shortcuts stay quiet). Only the kind of key is used to pick a sound; nothing you type is recorded."
+            AquaSwitch { checked: Config.data.typingSounds; onToggled: Config.set("typingSounds", !checked) } }
+        SettingRow { key: "typingVolume"; label: "Typing volume"; visible: Config.data.sounds && Config.data.typingSounds
+            RowLayout { spacing: 8
+                ValueSlider { Layout.preferredWidth: 260; value: Config.data.typingVolume; fill: Theme.mint; onMoved: v => Config.set("typingVolume", v) }
+                StudioButton { glyph: "󰐊"; text: "Test"; onClicked: Sound.demoTyping() } } }
     }
 }
