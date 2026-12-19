@@ -21,6 +21,7 @@ var entries = [
     ["general", 0, "units", "Units", "metric imperial celsius fahrenheit temperature"],
     ["general", 0, "location", "Weather location", "city place forecast"],
     ["general", 0, "performance", "Performance", "battery eco max particles frame rate speed"],
+    ["general", 0, "ecoOnPowerSaver", "Eco in Power saver", "battery power saver profile eco slow cpu"],
     ["appearance", 0, "accent", "Accent colour", "colour color theme tint"],
     ["appearance", 0, "transparency", "Glass clarity", "transparency frosted blur opacity"],
     ["appearance", 0, "motion", "Animation", "motion movement reduce intensity"],

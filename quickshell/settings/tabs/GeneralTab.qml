@@ -20,7 +20,9 @@ ColumnLayout {
     }
     SettingsSection {
         title: "Performance"
-        SettingRow { key: "performance"; label: "Performance"; description: "Eco uses fewer particles and a lower frame rate on battery; Max is everything at full tilt."
+        SettingRow { key: "performance"; label: "Performance"; description: "Eco pauses the ambient motion (swimming, sheens, bubbles) and slows the wallpaper's light; opening, closing and hover animations stay. Max is everything at full tilt."
             Choice { options: [{ v: "eco", t: "Eco" }, { v: "balanced", t: "Balanced" }, { v: "max", t: "Max" }]; value: Config.data.performance; onPicked: v => Config.set("performance", v) } }
+        SettingRow { key: "ecoOnPowerSaver"; label: "Eco in Power saver"; description: Theme.powerSaver && Config.data.ecoOnPowerSaver !== false ? "On now: the laptop is in Power saver, so AQUA is in Eco whatever the choice above." : "When the laptop is in Power saver, AQUA switches to Eco by itself."
+            AquaSwitch { checked: Config.data.ecoOnPowerSaver !== false; onToggled: Config.set("ecoOnPowerSaver", !checked) } }
     }
 }

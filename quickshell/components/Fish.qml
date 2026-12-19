@@ -13,7 +13,7 @@ Item {
     width: 60; height: 34
 
     SequentialAnimation on wag {
-        running: Theme.animate; loops: Animation.Infinite
+        running: Theme.ambient; loops: Animation.Infinite
         NumberAnimation { to: 1; duration: 260; easing.type: Easing.InOutSine }
         NumberAnimation { to: -1; duration: 260; easing.type: Easing.InOutSine }
     }

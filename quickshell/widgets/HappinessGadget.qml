@@ -38,7 +38,7 @@ Gadget {
         Text {
             anchors.centerIn: parent; anchors.verticalCenterOffset: 6
             text: g.face; font.family: "Noto Color Emoji"; font.pixelSize: 54
-            SequentialAnimation on rotation { running: Theme.animate; loops: Animation.Infinite
+            SequentialAnimation on rotation { running: Theme.ambient; loops: Animation.Infinite
                 NumberAnimation { to: 6; duration: 1400; easing.type: Easing.InOutSine } NumberAnimation { to: -6; duration: 1400; easing.type: Easing.InOutSine } }
         }
     }

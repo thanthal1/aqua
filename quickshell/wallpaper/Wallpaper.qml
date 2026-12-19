@@ -36,7 +36,8 @@ PanelWindow {
     function zh(z) { return (z[3] - z[1]) * height }
 
     Timer {
-        interval: Math.round(1000 / Math.min(Theme.fps, 30))
+        // eco (and Power saver): the light drifts at 8 frames a second
+        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : Math.min(Theme.fps, 30)))
         running: Theme.animate
         repeat: true
         onTriggered: win.t += interval / 1000 * win.motion
@@ -142,13 +143,13 @@ PanelWindow {
             opacity: 0
             visible: Theme.animate
             SequentialAnimation on opacity {
-                running: Theme.animate; loops: Animation.Infinite
+                running: Theme.ambient; loops: Animation.Infinite
                 PauseAnimation { duration: 1500 + index * 1700 }
                 NumberAnimation { to: 1; duration: 450; easing.type: Easing.OutQuad }
                 NumberAnimation { to: 0; duration: 900; easing.type: Easing.InQuad }
                 PauseAnimation { duration: 3800 }
             }
-            RotationAnimation on rotation { running: Theme.animate; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
+            RotationAnimation on rotation { running: Theme.ambient; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
         }
     }
 
@@ -193,7 +194,7 @@ PanelWindow {
         color: "#E6FAFF"
         opacity: 0
         SequentialAnimation on opacity {
-            running: Weather.kind === "storm" && Config.data.weatherReactive && Theme.animate
+            running: Weather.kind === "storm" && Config.data.weatherReactive && Theme.ambient
             loops: Animation.Infinite
             PauseAnimation { duration: 14000 }
             NumberAnimation { to: 0.5; duration: 60 }

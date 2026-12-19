@@ -17,7 +17,7 @@ Gadget {
     glass: false
     property real t: 0
     property real userSpin: 0
-    NumberAnimation on t { from: 0; to: 100000; duration: 100000000; loops: Animation.Infinite; running: Theme.animate }
+    NumberAnimation on t { from: 0; to: 100000; duration: 100000000; loops: Animation.Infinite; running: Theme.ambient }
     readonly property real utcHours: Daylight.now.getUTCHours() + Daylight.now.getUTCMinutes() / 60
     readonly property real doy: Math.floor((Daylight.now - new Date(Daylight.now.getFullYear(), 0, 0)) / 86400000)
     // stand: base + stem

@@ -97,8 +97,11 @@ scaling on hover and press.
 **Motion is water, not marbles.** Things inflate with `OutBack` or
 `OutElastic`, drift on long sine loops, and settle. Nothing spins for no reason.
 Every duration goes through `Theme.ms()`, so the *Motion* setting scales or
-disables all of it at once. *Performance* mode lowers particle counts and
-frame rates.
+disables all of it at once. *Performance* › Eco pauses the ambient loops
+(swimming, sheens, bobbing, bubbles: anything gated on `Theme.ambient`) and
+drops the wallpaper's light to 8 frames a second; transitions and hovers still
+play. When the laptop is in Power saver, AQUA switches to Eco by itself
+(Settings › General › Eco in Power saver).
 
 **Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
 spectrum bars, a speed gauge and a sun-lit globe.
@@ -161,7 +164,9 @@ The shell lives in `quickshell/`, entry point `shell.qml`.
   supply) is the default.
 - **A wallpaper folder.** Settings › Appearance › Wallpaper folder points
   at any folder; its images (up to 200) join the thumbnails and Rotate all,
-  and new files show up within 30 seconds. They're used as they are, with
+  and new files show up within 30 seconds. Settings shows two rows and a
+  *Show all* card; thumbnails are small copies made once in the background
+  (`~/.cache/aqua/wallpaper-thumbs`). They're used as they are, with
   no time-of-day versions, since grading a whole folder would take hours.
 - **Light.** One additive shader (`wallpaper/shaders/light.frag`) draws
   caustics below the waterline, god rays, surface glitter and a slow sheen. It
@@ -284,7 +289,7 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 
 | Page | What's on it |
 |---|---|
-| General | 24-hour clock, units, weather location, performance |
+| General | 24-hour clock, units, weather location, performance, Eco in Power saver |
 | Appearance | accent colour, glass clarity, animation, wallpaper (rotate or pick one, interval, weather-reactive), time-of-day preview |
 | Windows | focused/unfocused opacity, corners, frost; **Aqua look** (every app, palette, strength); per-app rules: Aqua look and its palette, opacity, glass, float, border, dim (same as the control center) |
 | Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
@@ -640,7 +645,8 @@ control center.
 | `weatherReactive` | rain/snow/lightning on the desktop |
 | `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
 | `transparency` | 0 (frosted) … 1 (clear glass) |
-| `performance` | `"max"`, `"balanced"` or `"eco"` (fewer particles, lower frame rate) |
+| `performance` | `"max"`, `"balanced"` or `"eco"` (ambient motion paused, slower wallpaper light) |
+| `ecoOnPowerSaver` | `true`: the Power saver profile switches AQUA to Eco |
 | `sounds`, `soundVolume` | |
 | `use24h`, `units`, `weatherLocation` | `weatherLocation` empty = IP guess |
 | `lockAfterMinutes` | 0 disables auto-lock |
@@ -789,6 +795,25 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    wallpaper reload when it lands (a revision number on the image URL, since
    the file names don't change). The folder option lists a folder's images
    next to the collection.
+21. **A big wallpaper folder, and slow apps.** With a 54-image folder
+   (several 4000×3000), Settings decoded every full photo for its cards,
+   uncached, and the 30-second rescan replaced the list even when nothing
+   changed, rebuilding every card. Now: 320×200 thumbnails made once at low
+   priority, lists replaced only when they differ, two rows until *Show
+   all*. Files taking ~3 s to open led somewhere else. GTK 4 apps were
+   spending ~2.5 s of CPU starting up; on Balanced that's 0.8 s, so the
+   cause was Power saver holding the CPU near 750 MHz, with AQUA's ambient
+   animation (180%) taking 1.2 cores of it and niri half a core more to
+   composite. The fix is the real Eco above, on by itself in Power saver:
+   the shell drops from ~120% to ~38% CPU there. Also, Mesa's Intel Vulkan
+   driver (`vulkan-intel`) wasn't installed, so GTK drew on the software
+   renderer (llvmpipe). That's a system concern, not AQUA's: manifest-os
+   installs the software Vulkan driver as a fallback but never added the
+   GPU's own, so it was fixed there (per-GPU Vulkan driver in the desktop
+   baseline). Files still takes ~2.5 s in Power saver:
+   that's GTK's own startup on a slowed CPU. Keeping Nautilus resident would
+   make it 0.3 s, but its background service quits after a few idle
+   seconds, so that isn't done.
 
 ---
 

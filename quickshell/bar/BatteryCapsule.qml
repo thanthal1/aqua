@@ -42,7 +42,7 @@ Item {
                     width: 4; height: 4; radius: 2
                     color: Qt.rgba(1, 1, 1, 0.85)
                     x: 6 + index * (liquid.width - 12) / 4
-                    NumberAnimation on y { from: liquid.height; to: -4; duration: 1300 + index * 260; loops: Animation.Infinite }
+                    NumberAnimation on y { from: liquid.height; to: -4; duration: 1300 + index * 260; loops: Animation.Infinite; running: Theme.ambient }
                 }
             }
         }

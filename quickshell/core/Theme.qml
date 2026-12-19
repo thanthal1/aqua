@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 
 // AQUA design tokens. Every colour, radius, font and timing in the shell
 // comes from here so the whole desktop can be re-tinted from settings.json.
@@ -62,8 +63,15 @@ Singleton {
     readonly property int slow: ms(650)
     readonly property int lazy: ms(1400)
 
-    // perf: "max" | "balanced" | "eco"
-    readonly property string perf: Config.performance
+    // perf: "max" | "balanced" | "eco". Power saver switches to eco by itself
+    // (Settings › General can turn that off): at 180% animation the ambient
+    // motion alone kept 1.2 CPU cores busy, and on a power-saver-clocked CPU
+    // that made every app slow to start.
+    readonly property bool powerSaver: PowerProfiles.profile === PowerProfile.PowerSaver
+    readonly property string perf: powerSaver && Config.data.ecoOnPowerSaver !== false ? "eco" : Config.performance
+    // ambient = motion that loops forever on its own (sheens, swimming,
+    // bobbing, bubbles). Eco pauses it; transitions and hovers still animate.
+    readonly property bool ambient: animate && perf !== "eco"
     readonly property int fps: perf === "eco" ? 20 : perf === "balanced" ? 40 : 60
 
     // helpers

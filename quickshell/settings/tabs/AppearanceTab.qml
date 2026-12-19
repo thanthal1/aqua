@@ -7,7 +7,10 @@ import qs.components
 import qs.settings
 
 ColumnLayout {
+    id: page
     spacing: 18
+    readonly property int wallpaperRows: 6      // two rows of three before "Show all"
+    property bool showAllWallpapers: false
     SettingsSection {
         title: "Colour & glass"
         SettingRow { key: "accent"; label: "Accent colour"; stacked: true
@@ -25,9 +28,17 @@ ColumnLayout {
                 Flow {
                     Layout.preferredWidth: 600
                     spacing: 10
-                    // the collection, then the wallpaper folder's images
+                    // the collection, then the wallpaper folder's images: two
+                    // rows unless "Show all" is on (the selected one always shows)
                     Repeater {
-                        model: Wallpapers.all
+                        model: {
+                            const all = Wallpapers.all
+                            if (page.showAllWallpapers || all.length <= page.wallpaperRows) return all
+                            const some = all.slice(0, page.wallpaperRows)
+                            const cur = Wallpapers.current
+                            if (cur && !some.includes(cur)) some[some.length - 1] = cur
+                            return some
+                        }
                         Item {
                             id: card
                             required property string modelData
@@ -47,12 +58,32 @@ ColumnLayout {
                                     radius: frame.radius - anchors.margins
                                     color: "transparent"
                                     Image {
+                                        id: thumbImg
                                         anchors.fill: parent
                                         source: Wallpapers.thumb(card.modelData)
                                         sourceSize: Qt.size(320, 200)
                                         fillMode: Image.PreserveAspectCrop
                                         asynchronous: true
-                                        cache: false
+                                        opacity: status === Image.Ready ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                                    }
+                                    // until its thumbnail is made: a soft glass shimmer
+                                    Rectangle {
+                                        id: shim
+                                        anchors.fill: parent
+                                        visible: thumbImg.status !== Image.Ready
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.06) }
+                                            GradientStop { position: shim.shimmerPos; color: Qt.rgba(1, 1, 1, 0.22) }
+                                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.06) }
+                                        }
+                                        property real shimmerPos: 0.5
+                                        SequentialAnimation on shimmerPos {
+                                            running: thumbImg.status !== Image.Ready && Theme.lazy > 0; loops: Animation.Infinite
+                                            NumberAnimation { from: 0.05; to: 0.95; duration: 1100; easing.type: Easing.InOutSine }
+                                            NumberAnimation { from: 0.95; to: 0.05; duration: 1100; easing.type: Easing.InOutSine }
+                                        }
                                     }
                                     // while its time-of-day versions are being made
                                     Rectangle {
@@ -111,6 +142,27 @@ ColumnLayout {
                                 cursorShape: Qt.PointingHandCursor; onClicked: Wallpapers.add() }
                         }
                         Label { y: 99; text: Wallpapers.adding ? "Adding…" : "Add an image…"; size: 11; color: Theme.textDim }
+                    }
+                    // more than two rows: show them all, or fold them away again
+                    Item {
+                        width: 156; height: 116
+                        visible: Wallpapers.all.length > page.wallpaperRows
+                        Rectangle {
+                            width: 156; height: 96; radius: 16
+                            color: moreMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
+                            Column {
+                                anchors.centerIn: parent; spacing: 2
+                                Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: 26
+                                        text: page.showAllWallpapers ? "󰅃" : "󰅀" }
+                                Label { anchors.horizontalCenter: parent.horizontalCenter; size: 11
+                                        text: page.showAllWallpapers ? "fewer" : "+" + (Wallpapers.all.length - page.wallpaperRows) + " more" }
+                            }
+                            MouseArea { id: moreMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Sound.play("toggle"); page.showAllWallpapers = !page.showAllWallpapers } }
+                        }
+                        Label { y: 99; size: 11; color: Theme.textDim
+                                text: page.showAllWallpapers ? "Show fewer" : "Show all " + Wallpapers.all.length }
                     }
                 }
                 Label { visible: Wallpapers.addError !== ""; text: Wallpapers.addError; size: 12; color: Theme.coral

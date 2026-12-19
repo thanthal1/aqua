@@ -10,7 +10,7 @@ Item {
     width: 9; height: 9
     property real level: on ? 1 : 0.18
     SequentialAnimation on level {
-        running: led.on && led.blink && Theme.animate
+        running: led.on && led.blink && Theme.ambient
         loops: Animation.Infinite
         NumberAnimation { to: 0.25; duration: 650; easing.type: Easing.InOutSine }
         NumberAnimation { to: 1.0; duration: 650; easing.type: Easing.InOutSine }

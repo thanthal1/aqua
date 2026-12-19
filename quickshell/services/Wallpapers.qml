@@ -40,7 +40,47 @@ Singleton {
         if (current.startsWith("/")) return "file://" + current
         return "file://" + folder + "/" + phase + ".jpg" + (revision ? "?r=" + revision : "")
     }
-    function thumb(entry) { return entry.startsWith("/") ? "file://" + entry : "file://" + dir + "/" + entry + "/day.jpg" + (revision ? "?r=" + revision : "") }
+    // Thumbnails for Settings are small copies made once, in the background,
+    // into ~/.cache/aqua/wallpaper-thumbs (named by path, size and mtime, so a
+    // regraded or replaced image gets a fresh one). Decoding full-size photos
+    // for every card made a folder of big images clog the UI.
+    function source(entry) { return entry.startsWith("/") ? entry : dir + "/" + entry + "/day.jpg" }
+    function thumb(entry) { const t = thumbs[source(entry)]; return t ? "file://" + t : "" }
+    readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/aqua/wallpaper-thumbs"
+    property var thumbs: ({})       // source path → thumbnail path
+    property var thumbBatch: ({})
+    property bool thumbAgain: false
+    function makeThumbs() {
+        if (thumber.running) { thumbAgain = true; return }
+        const files = all.map(source)
+        if (!files.length) return
+        thumber.command = ["bash", "-c",
+            'out="$1"; shift; mkdir -p "$out"\n'
+            + 'for f; do [ -f "$f" ] || continue\n'
+            + '  k=$(printf "%s|%s" "$f" "$(stat -c %s-%Y "$f")" | md5sum | cut -c1-20); t="$out/$k.jpg"\n'
+            + '  [ -s "$t" ] || nice -n 15 magick -define jpeg:size=640x400 "$f[0]" -auto-orient -thumbnail "320x200^" -gravity center -extent 320x200 -quality 82 "$t" 2>/dev/null || continue\n'
+            + '  printf "%s\\t%s\\n" "$f" "$t"\n'
+            + 'done',
+            "sh", thumbDir].concat(files)
+        thumber.running = true
+    }
+    Process {
+        id: thumber
+        stdout: SplitParser { onRead: line => { const i = line.indexOf("\t"); if (i > 0) { w.thumbBatch[line.slice(0, i)] = line.slice(i + 1); if (!thumbFlush.running) thumbFlush.start() } } }
+        onExited: { thumbFlush.stop(); w.flushThumbs(); if (w.thumbAgain) { w.thumbAgain = false; w.makeThumbs() } }
+    }
+    // hand new thumbnails to the grid in batches, not one rebuild per image
+    function flushThumbs() {
+        if (Object.keys(thumbBatch).length === 0) return
+        thumbs = Object.assign({}, thumbs, thumbBatch); thumbBatch = ({})
+    }
+    Timer { id: thumbFlush; interval: 400; onTriggered: w.flushThumbs() }
+    onAllChanged: makeThumbs()
+    Component.onCompleted: makeThumbs()
+    onRevisionChanged: makeThumbs()
+    // a list only replaces the old one when it really changed: the 30 s rescan
+    // used to rebuild every thumbnail card each time
+    function same(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]) }
     function label(entry) { return entry.startsWith("/") ? entry.split("/").pop() : entry }
     function next() { rotation += 1 }
 
@@ -143,7 +183,7 @@ Singleton {
         id: folderScan
         command: ["sh", "-c", '[ -d "$1" ] || exit 0; find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort | head -200',
                   "sh", Config.data.wallpaperFolder || ""]
-        stdout: StdioCollector { onStreamFinished: w.folderImages = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : [] }
+        stdout: StdioCollector { onStreamFinished: { const l = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : []; if (!w.same(l, w.folderImages)) w.folderImages = l } }
     }
     readonly property string watchedFolder: Config.data.wallpaperFolder || ""
     onWatchedFolderChanged: { folderImages = []; folderScan.running = true }
@@ -156,7 +196,7 @@ Singleton {
     Process {
         id: scan
         command: ["sh", "-c", "for d in \"$1\"/*/; do case \"$d\" in *.tmp/) continue;; esac; [ -f \"$d/day.jpg\" ] && basename \"$d\"; done", "sh", w.dir]
-        stdout: StdioCollector { onStreamFinished: w.names = text.split("\n").filter(s => s.length) }
+        stdout: StdioCollector { onStreamFinished: { const l = text.split("\n").filter(s => s.length); if (!w.same(l, w.names)) w.names = l } }
     }
     FileView {
         path: w.folder ? w.folder + "/meta.json" : ""

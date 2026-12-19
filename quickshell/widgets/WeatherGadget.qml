@@ -28,7 +28,7 @@ Gadget {
         x: g.width * 0.80 - 6; y: -2; width: 16; height: 16
         color: Weather.kind === "sun" ? Theme.sunGold : Weather.rain > 0 ? Theme.accent : Weather.kind === "snow" ? "#FFFFFF" : Theme.sky
         sound: ""; halo: true; mouseArea.enabled: false
-        SequentialAnimation on opacity { running: Theme.animate; loops: Animation.Infinite
+        SequentialAnimation on opacity { running: Theme.ambient; loops: Animation.Infinite
             NumberAnimation { to: 0.55; duration: 1400 } NumberAnimation { to: 1; duration: 1400 } }
     }
     AeroBody {

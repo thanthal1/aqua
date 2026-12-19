@@ -141,6 +141,7 @@ ShellRoot {
         function phase(): void { Daylight.cyclePhase(); Sound.play("swoosh") }
         function wallpaper(): void { Wallpapers.next(); Sound.play("swoosh") }
         function setWallpaper(name: string): void { Config.set("wallpaper", name) }
+        function setAnimation(v: real): void { Config.set("animationIntensity", v) }
         function addWallpaper(path: string): void { Wallpapers.addFile(path) }
         function removeWallpaper(name: string): void { Wallpapers.remove(name) }
         function wallpaperFolder(path: string): void { if (path) Config.set("wallpaperFolder", path); else Wallpapers.clearFolder() }

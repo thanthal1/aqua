@@ -47,6 +47,7 @@ Singleton {
             property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal
             property real transparency: 0.5           // 0 = frosted, 1 = clear
             property string performance: "balanced"   // max | balanced | eco
+            property bool ecoOnPowerSaver: true       // Power saver profile → eco
             property bool sounds: true
             property real soundVolume: 0.55
             property bool use24h: false

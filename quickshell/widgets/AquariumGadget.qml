@@ -34,7 +34,7 @@ Gadget {
                 x: 30 + index * 70; y: -20; width: 26; height: tank.height + 40
                 rotation: 14
                 gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.22) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) } }
-                SequentialAnimation on opacity { running: Theme.animate; loops: Animation.Infinite
+                SequentialAnimation on opacity { running: Theme.ambient; loops: Animation.Infinite
                     NumberAnimation { to: 0.3; duration: 1800 + index * 400 } NumberAnimation { to: 1; duration: 1800 + index * 400 } }
             }
         }
@@ -49,7 +49,7 @@ Gadget {
                 width: 7; height: 40 + (index * 17) % 35; radius: 4
                 color: index % 2 ? Theme.mint : Theme.lime
                 transformOrigin: Item.Bottom
-                SequentialAnimation on rotation { running: Theme.animate; loops: Animation.Infinite
+                SequentialAnimation on rotation { running: Theme.ambient; loops: Animation.Infinite
                     NumberAnimation { to: 8; duration: 1500 + index * 300; easing.type: Easing.InOutSine }
                     NumberAnimation { to: -8; duration: 1500 + index * 300; easing.type: Easing.InOutSine } }
             }
@@ -115,7 +115,7 @@ Gadget {
                 required property int index
                 source: "../assets/bubble.svg"; width: 8 + index % 3 * 4; height: width; sourceSize: Qt.size(32, 32)
                 x: tank.width - 40 + (index % 2) * 10
-                NumberAnimation on y { from: tank.height; to: -10; duration: 3000 + index * 500; loops: Animation.Infinite }
+                NumberAnimation on y { from: tank.height; to: -10; duration: 3000 + index * 500; loops: Animation.Infinite; running: Theme.ambient }
             }
         }
     }

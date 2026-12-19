@@ -18,7 +18,7 @@ Gadget {
     glass: false
     readonly property real droop: (1 - Garden.health) * 22 + (Daylight.isNight ? 8 : 0)
     property real sway: 0
-    SequentialAnimation on sway { running: Theme.animate; loops: Animation.Infinite
+    SequentialAnimation on sway { running: Theme.ambient; loops: Animation.Infinite
         NumberAnimation { to: 3; duration: 2400; easing.type: Easing.InOutSine }
         NumberAnimation { to: -3; duration: 2400; easing.type: Easing.InOutSine } }
     // saucer
@@ -101,7 +101,7 @@ Gadget {
                 }
             }
             GlossOrb { x: 10; y: 10; width: 16; height: 16; color: Theme.sunGold; sound: ""; halo: false; mouseArea.enabled: false }
-            RotationAnimation on rotation { running: Theme.animate; loops: Animation.Infinite; from: 0; to: 360; duration: 30000 }
+            RotationAnimation on rotation { running: Theme.ambient; loops: Animation.Infinite; from: 0; to: 360; duration: 30000 }
         }
     }
     AeroButton {
@@ -109,7 +109,7 @@ Gadget {
         glyph: "󰖌"; glyphSize: 14; sound: "bubble"
         lit: Garden.thirst > 0.5
         onClicked: Garden.water()
-        SequentialAnimation on scale { running: Garden.thirst > 0.85 && Theme.animate; loops: Animation.Infinite
+        SequentialAnimation on scale { running: Garden.thirst > 0.85 && Theme.ambient; loops: Animation.Infinite
             NumberAnimation { to: 1.12; duration: 500 } NumberAnimation { to: 1; duration: 500 } }
     }
 }

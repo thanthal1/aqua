@@ -39,7 +39,7 @@ Item {
                     visible: cell.modelData.focused
                     opacity: 0.5
                     SequentialAnimation on opacity {
-                        running: cell.modelData.focused && Theme.animate; loops: Animation.Infinite
+                        running: cell.modelData.focused && Theme.ambient; loops: Animation.Infinite
                         NumberAnimation { to: 0.9; duration: 1600; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 0.4; duration: 1600; easing.type: Easing.InOutSine }
                     }

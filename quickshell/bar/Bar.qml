@@ -66,7 +66,7 @@ PanelWindow {
                 c.strokeStyle = g; c.lineWidth = 2.2
                 c.beginPath(); c.arc(width / 2, height / 2, r, 0, Math.PI * 2); c.stroke()
             }
-            NumberAnimation on a { from: 0; to: Math.PI * 2; duration: 6000; loops: Animation.Infinite; running: Theme.animate }
+            NumberAnimation on a { from: 0; to: Math.PI * 2; duration: 6000; loops: Animation.Infinite; running: Theme.ambient }
             onAChanged: requestPaint()
         }
         // the AQUA mark: a droplet/leaf
@@ -159,7 +159,7 @@ PanelWindow {
                     text: Weather.glyph; size: 18
                     color: Weather.kind === "sun" ? Theme.sunGold : Theme.ice
                     SequentialAnimation on rotation {
-                        running: Weather.kind === "sun" && Theme.animate; loops: Animation.Infinite
+                        running: Weather.kind === "sun" && Theme.ambient; loops: Animation.Infinite
                         NumberAnimation { from: 0; to: 360; duration: 24000 }
                     }
                 }

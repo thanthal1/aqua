@@ -21,7 +21,7 @@ Item {
     property int off: 0
     LcdText { id: t; text: mq.text; px: mq.px; level: mq.level; cell: mq.cell; col: -mq.off }
     SequentialAnimation {
-        running: mq.overflow > 0 && Theme.animate && mq.visible
+        running: mq.overflow > 0 && Theme.ambient && mq.visible
         loops: Animation.Infinite
         PauseAnimation { duration: 1600 }
         NumberAnimation { target: mq; property: "off"; from: 0; to: mq.overflow + 4; duration: (mq.overflow + 4) / mq.dotsPerSecond * 1000 }
