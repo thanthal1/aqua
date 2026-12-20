@@ -869,6 +869,15 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    service that watches the kernel log and, when the driver gives up,
    detaches the card from the PCI bus and re-attaches it, which is what the
    reboot was doing. NetworkManager reconnects by itself.
+25. **Mission Center crashed when sorting.** Clicking a column header to
+   sort (CPU, largest first) killed it every time. The crash was inside
+   GTK's drawing: an inset shadow with a negative blur radius, which GTK
+   4.24 refuses to build and then crashes on. AQUA's glass buttons animated
+   with a springy curve, `cubic-bezier(.2,1.4,.4,1)`, and the overshoot
+   carried the pressed header's shadow blur from 6px past zero on release.
+   GTK applies one curve to every animated property, so buttons now use a
+   quick ease-out with no overshoot. Found by reproducing it in a small
+   GTK program that presses and sorts a column view header in code.
 
 ---
 
