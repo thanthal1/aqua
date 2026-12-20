@@ -15,6 +15,11 @@ import qs.core
 //
 // settings.wallpaper is a collection name, an image path from the folder,
 // or "auto" to rotate through both every rotateHours.
+//
+// Wallpapers can move: a GIF, an animated WebP or a video (mp4, webm, mkv,
+// mov) plays silently and loops. Added to the collection, it keeps its
+// motion file (meta.json "motion") beside still frames for the lock screen,
+// the login screen and the thumbnails; it has no time-of-day versions.
 Singleton {
     id: w
     readonly property string dir: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/aqua/wallpapers"
@@ -49,15 +54,67 @@ Singleton {
     // pick changes, a binding calling image() can run before isFile catches up
     readonly property bool isFile: current.startsWith("/")
     readonly property string folder: current && !current.startsWith("/") ? dir + "/" + current : ""
+    // ── motion ───────────────────────────────────────────────────────────
+    readonly property var videoExt: ["mp4", "webm", "mkv", "mov", "m4v", "avi", "ogv"]
+    property var animatedFiles: []      // folder WebPs that are animated (found by the scan)
+    property var movingSets: []         // collection sets with a motion file
+    // "video", "animated" or "still", for a wallpaper entry (for the thumbnails)
+    function entryKind(entry) {
+        if (entry.startsWith("/")) return kindOf(entry)
+        return movingSets.includes(entry) ? "moving" : "still"
+    }
+    function ext(path) { const m = /\.([^./?]+)(\?.*)?$/.exec(path || ""); return m ? m[1].toLowerCase() : "" }
+    // "video", "animated" or "still", for a path or file:// url
+    function kindOf(path) {
+        const p = (path || "").toString().replace(/^file:\/\//, "").replace(/\?.*$/, "")
+        const e = ext(p)
+        if (videoExt.includes(e)) return "video"
+        if (e === "gif" || animatedFiles.includes(p)) return "animated"
+        if (e === "webp" && p.endsWith("/motion.webp")) return "animated"
+        return "still"
+    }
+    readonly property bool moving: kindOf(image("day")) !== "still"
+    // stills of folder animations and videos, for the lock screen and login
+    property var stills: ({})           // path → still jpg
+
     function image(phase) {
         if (!current) return ""
+        if (!Config.data.wallpaperDaylight) phase = "day"
         if (current.startsWith("/")) return "file://" + current
+        if (meta.motion && meta._folder === folder) return "file://" + folder + "/" + meta.motion
         return "file://" + folder + "/" + phase + ".jpg" + (revision ? "?r=" + revision : "")
     }
     // Thumbnails for Settings are small copies made once, in the background,
     // into ~/.cache/aqua/wallpaper-thumbs (named by path, size and mtime, so a
     // regraded or replaced image gets a fresh one). Decoding full-size photos
     // for every card made a folder of big images clog the UI.
+    // how a wallpaper sits on screen (see components/WallpaperImage.qml)
+    readonly property var layout: layoutOf(current)
+    function layoutOf(entry) {
+        const l = (Config.data.wallpaperLayouts || {})[entry] || {}
+        return { fit: l.fit || "fill", x: l.x === undefined ? 0.5 : l.x, y: l.y === undefined ? 0.5 : l.y, zoom: l.zoom || 1 }
+    }
+    function setLayout(entry, l) {
+        if (!entry) return
+        const all = Object.assign({}, Config.data.wallpaperLayouts || {})
+        const clean = { fit: l.fit || "fill",
+                        x: Math.round(Math.max(0, Math.min(1, l.x)) * 1000) / 1000,
+                        y: Math.round(Math.max(0, Math.min(1, l.y)) * 1000) / 1000,
+                        zoom: Math.round(Math.max(1, Math.min(4, l.zoom || 1)) * 100) / 100 }
+        if (clean.fit === "fill" && clean.x === 0.5 && clean.y === 0.5 && clean.zoom === 1) delete all[entry]
+        else all[entry] = clean
+        Config.set("wallpaperLayouts", all)
+    }
+    // a still picture of what's showing: the wallpaper itself, or a frame of it
+    function still(phase) {
+        if (!current) return ""
+        if (!Config.data.wallpaperDaylight) phase = "day"
+        if (current.startsWith("/")) {
+            if (kindOf(current) === "still") return "file://" + current
+            return stills[current] ? "file://" + stills[current] : ""
+        }
+        return "file://" + folder + "/" + phase + ".jpg" + (revision ? "?r=" + revision : "")
+    }
     function source(entry) { return entry.startsWith("/") ? entry : dir + "/" + entry + "/day.jpg" }
     function thumb(entry) { const t = thumbs[source(entry)]; return t ? "file://" + t : "" }
     readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/aqua/wallpaper-thumbs"
@@ -71,16 +128,30 @@ Singleton {
         thumber.command = ["bash", "-c",
             'out="$1"; shift; mkdir -p "$out"\n'
             + 'for f; do [ -f "$f" ] || continue\n'
-            + '  k=$(printf "%s|%s" "$f" "$(stat -c %s-%Y "$f")" | md5sum | cut -c1-20); t="$out/$k.jpg"\n'
-            + '  [ -s "$t" ] || nice -n 15 magick -define jpeg:size=640x400 "$f[0]" -auto-orient -thumbnail "320x200^" -gravity center -extent 320x200 -quality 82 "$t" 2>/dev/null || continue\n'
-            + '  printf "%s\\t%s\\n" "$f" "$t"\n'
+            + '  k=$(printf "%s|%s" "$f" "$(stat -c %s-%Y "$f")" | md5sum | cut -c1-20); t="$out/$k.jpg"; s=""\n'
+            + '  case "${f,,}" in\n'
+            // a video: a representative frame; a GIF or WebP: its first. Both
+            // also get a screen-sized still for the lock and login screens.
+            + '    *.mp4|*.webm|*.mkv|*.mov|*.m4v|*.avi|*.ogv) s="$out/$k-still.jpg"\n'
+            + '      [ -s "$s" ] || nice -n 15 ffmpeg -v error -nostdin -i "$f" -vf "thumbnail=40,scale=1600:-2" -frames:v 1 -y "$s" 2>/dev/null || continue ;;\n'
+            + '    *.gif|*.webp) s="$out/$k-still.jpg"\n'
+            + '      [ -s "$s" ] || nice -n 15 magick "$f[0]" -auto-orient -resize "1600x1600>" -quality 88 "$s" 2>/dev/null || continue ;;\n'
+            + '  esac\n'
+            + '  [ -s "$t" ] || nice -n 15 magick -define jpeg:size=640x400 "${s:-$f}[0]" -auto-orient -thumbnail "320x200^" -gravity center -extent 320x200 -quality 82 "$t" 2>/dev/null || continue\n'
+            + '  printf "%s\\t%s\\t%s\\n" "$f" "$t" "$s"\n'
             + 'done',
             "sh", thumbDir].concat(files)
         thumber.running = true
     }
     Process {
         id: thumber
-        stdout: SplitParser { onRead: line => { const i = line.indexOf("\t"); if (i > 0) { w.thumbBatch[line.slice(0, i)] = line.slice(i + 1); if (!thumbFlush.running) thumbFlush.start() } } }
+        stdout: SplitParser { onRead: line => {
+            const f = line.split("\t")
+            if (f.length < 2 || !f[0]) return
+            w.thumbBatch[f[0]] = f[1]
+            if (f[2] && w.stills[f[0]] !== f[2]) { const s = Object.assign({}, w.stills); s[f[0]] = f[2]; w.stills = s }
+            if (!thumbFlush.running) thumbFlush.start()
+        } }
         onExited: { thumbFlush.stop(); w.flushThumbs(); if (w.thumbAgain) { w.thumbAgain = false; w.makeThumbs() } }
     }
     // hand new thumbnails to the grid in batches, not one rebuild per image
@@ -117,13 +188,31 @@ Singleton {
         while (names.includes(name)) name = base + "-" + i++
         adding = true; addError = ""
         prep.name = name
+        prep.motion = false
+        // a GIF, animated WebP or video keeps its motion file; a frame of it
+        // fills the time-of-day slots (prints "motion" so it isn't graded)
         prep.command = ["bash", "-c",
-            'set -e; src="$1"; name="$2"; dir="$3"\n'
-            + 'mkdir -p "$dir/src" "$dir/$name.tmp"\n'
-            + 'cp -f "$src" "$dir/src/$name.${src##*.}"\n'
-            + 'magick "$src" -auto-orient -resize "2880x1800^" -gravity center -extent 2880x1800 -quality 92 "$dir/$name.tmp/day.jpg"\n'
-            + 'for p in dawn golden dusk night; do cp "$dir/$name.tmp/day.jpg" "$dir/$name.tmp/$p.jpg"; done\n'
-            + 'mv "$dir/$name.tmp" "$dir/$name"',
+            'set -e; src="$1"; name="$2"; dir="$3"; ext="${src##*.}"; ext="${ext,,}"; t="$dir/$name.tmp"\n'
+            + 'rm -rf "$t"; mkdir -p "$dir/src" "$t"\n'
+            + 'motion=""\n'
+            + 'case "$ext" in\n'
+            + '  mp4|webm|mkv|mov|m4v|avi|ogv) motion=video ;;\n'
+            + '  gif) motion=animated ;;\n'
+            + '  webp) head -c 64 "$src" | grep -qa ANIM && motion=animated || true ;;\n'
+            + 'esac\n'
+            + 'if [ -n "$motion" ]; then\n'
+            + '  cp -f "$src" "$t/motion.$ext"\n'
+            + '  if [ "$motion" = video ]; then ffmpeg -v error -nostdin -i "$src" -vf thumbnail=40 -frames:v 1 -y "$t/frame.png"; else magick "$src[0]" "$t/frame.png"; fi\n'
+            + '  frame="$t/frame.png"\n'
+            + '  printf \'{"motion": "motion.%s"}\\n\' "$ext" > "$t/meta.json"\n'
+            + 'else\n'
+            + '  cp -f "$src" "$dir/src/$name.$ext"; frame="$src"\n'
+            + 'fi\n'
+            + 'magick "$frame" -auto-orient -resize "2880x1800^" -gravity center -extent 2880x1800 -quality 92 "$t/day.jpg"\n'
+            + 'rm -f "$t/frame.png"\n'
+            + 'for p in dawn golden dusk night; do cp "$t/day.jpg" "$t/$p.jpg"; done\n'
+            + 'mv "$t" "$dir/$name"\n'
+            + '[ -n "$motion" ] && echo motion || true',
             "sh", file, name, dir]
         prep.running = true
     }
@@ -136,6 +225,7 @@ Singleton {
         // the wallpaper never reads a half-written file
         grade.command = ["bash", "-c",
             'set -e; name="$1"; dir="$2"; proc="$3"; tmp=$(mktemp -d); trap \'rm -rf "$tmp"\' EXIT\n'
+            + 'grep -qs \'"motion"\' "$dir/$name/meta.json" && exit 0\n'      // it moves: nothing to grade
             + 'src=$(ls "$dir/src/$name".* | head -1)\n'
             + 'XDG_DATA_HOME="$tmp" bash "$proc" "$src" "$name" >/dev/null\n'
             + '[ -d "$dir/$name" ] && cp -f "$tmp/aqua/wallpapers/$name/"*.jpg "$dir/$name/"',
@@ -161,22 +251,28 @@ Singleton {
     // the chooser is Files' (via the portal): hovering an add/choose button
     // starts Files in the background so the dialog opens sooner
     function warmPicker() { Apps.warm(Apps.byId("org.gnome.Nautilus")) }
+    readonly property var pickPatterns: {
+        const e = ["jpg", "jpeg", "png", "webp", "gif"].concat(videoExt)
+        return e.map(x => "*." + x).concat(e.map(x => "*." + x.toUpperCase()))
+    }
     Process {
         id: picker
-        command: w.pickCommand(["--title", "AQUA · Choose a wallpaper", "--filter", "Images",
-                                "*.jpg", "*.jpeg", "*.png", "*.webp", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"],
-                               "zenity --file-selection '--title=AQUA · Choose a wallpaper' '--file-filter=Images | *.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG *.WEBP'")
+        command: w.pickCommand(["--title", "AQUA · Choose a wallpaper", "--filter", "Pictures, animations and videos"].concat(w.pickPatterns),
+                               "zenity --file-selection '--title=AQUA · Choose a wallpaper' '--file-filter=Pictures, animations and videos | " + w.pickPatterns.join(" ") + "'")
         stdout: StdioCollector { onStreamFinished: { const f = text.trim(); if (f) w.addFile(f) } }
     }
     Process {
         id: prep
         property string name: ""
+        property bool motion: false
+        stdout: StdioCollector { onStreamFinished: prep.motion = text.indexOf("motion") >= 0 }
         stderr: StdioCollector { id: prepErr }
         onExited: code => {
             w.adding = false
             if (code === 0) {
                 w.pendingPick = prep.name
-                w.gradeQueue = w.gradeQueue.concat([prep.name]); w.gradeNext()
+                // a moving wallpaper has no time-of-day versions to grade
+                if (!prep.motion) { w.gradeQueue = w.gradeQueue.concat([prep.name]); w.gradeNext() }
                 scan.running = true
             } else {
                 w.addError = "Couldn't use that image: " + (prepErr.text.trim().split("\n").pop() || "it couldn't be read")
@@ -208,9 +304,18 @@ Singleton {
     }
     Process {
         id: folderScan
-        command: ["sh", "-c", '[ -d "$1" ] || exit 0; find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort | head -200',
+        // pictures, GIFs and videos; an animated WebP is marked (its ANIM chunk)
+        command: ["sh", "-c", '[ -d "$1" ] || exit 0; find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.gif"'
+                  + w.videoExt.map(x => ' -o -iname "*.' + x + '"').join("") + ' \\) | sort | head -200 | while IFS= read -r f; do '
+                  + 'case "$f" in *.[wW][eE][bB][pP]) head -c 64 "$f" | grep -qa ANIM && { printf "%s\\tA\\n" "$f"; continue; } ;; esac; printf "%s\\n" "$f"; done',
                   "sh", Config.data.wallpaperFolder || ""]
-        stdout: StdioCollector { onStreamFinished: { const l = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : []; if (!w.same(l, w.folderImages)) w.folderImages = l } }
+        stdout: StdioCollector { onStreamFinished: {
+            const rows = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : []
+            const l = rows.map(r => r.split("\t")[0])
+            const a = rows.filter(r => r.endsWith("\tA")).map(r => r.split("\t")[0])
+            if (!w.same(a, w.animatedFiles)) w.animatedFiles = a
+            if (!w.same(l, w.folderImages)) w.folderImages = l
+        } }
     }
     // choosing a style brings its own wallpaper, if you let it
     Connections {
@@ -247,15 +352,24 @@ Singleton {
 
     Process {
         id: scan
-        command: ["sh", "-c", "for d in \"$1\"/*/; do case \"$d\" in *.tmp/) continue;; esac; [ -f \"$d/day.jpg\" ] && basename \"$d\"; done", "sh", w.dir]
-        stdout: StdioCollector { onStreamFinished: { const l = text.split("\n").filter(s => s.length); if (!w.same(l, w.names)) w.names = l } }
+        // each set's name, and "<name>\tM" for one that moves
+        command: ["sh", "-c", "for d in \"$1\"/*/; do case \"$d\" in *.tmp/) continue;; esac; [ -f \"$d/day.jpg\" ] || continue; "
+                  + "if grep -qs '\"motion\"' \"$d/meta.json\"; then printf '%s\\tM\\n' \"$(basename \"$d\")\"; else basename \"$d\"; fi; done", "sh", w.dir]
+        stdout: StdioCollector { onStreamFinished: {
+            const rows = text.split("\n").filter(s => s.length)
+            const l = rows.map(r => r.split("\t")[0])
+            const m = rows.filter(r => r.endsWith("\tM")).map(r => r.split("\t")[0])
+            if (!w.same(m, w.movingSets)) w.movingSets = m
+            if (!w.same(l, w.names)) w.names = l
+        } }
     }
     FileView {
         path: w.folder ? w.folder + "/meta.json" : ""
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
-        onLoaded: { try { w.meta = Object.assign({}, w.defaultMeta, JSON.parse(text())) } catch (e) {} }
+        // rewritten when the set is graded again (wallpapers/styles.sh): show the new pictures
+        onFileChanged: { reload(); w.revision += 1 }
+        onLoaded: { try { w.meta = Object.assign({}, w.defaultMeta, JSON.parse(text()), { _folder: w.folder }) } catch (e) {} }
     }
     Timer { interval: 30000; running: true; repeat: true; triggeredOnStart: true
             onTriggered: { scan.running = true; if (w.watchedFolder) folderScan.running = true } }

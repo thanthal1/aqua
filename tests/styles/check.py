@@ -65,9 +65,10 @@ def check(path):
     if p.get("sounds", "") not in VOICES: errs.append(f"sounds: {p.get('sounds')!r} is not one of {sorted(VOICES)}")
     if not isinstance(p.get("wallpapers", []), list): errs.append("wallpapers: want a list of collection names")
     for k, v in p.get("grade", {}).items():
-        if k not in ("tint", "tintPct", "vignette", "night", "glow"): errs.append(f"grade: unknown {k!r}")
-        elif k == "tintPct" and not (isinstance(v, (int, float)) and 0 <= v <= 100): errs.append("grade.tintPct: want 0..100")
-        elif k != "tintPct" and not (isinstance(v, str) and HEX.fullmatch(v)): errs.append(f"grade.{k}: want #RRGGBB")
+        if k not in ("tint", "tintPct", "vignette", "night", "glow", "dark"): errs.append(f"grade: unknown {k!r}")
+        elif k in ("tintPct", "dark"):
+            if not (isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 100): errs.append(f"grade.{k}: want a whole number 0..100")
+        elif not (isinstance(v, str) and HEX.fullmatch(v)): errs.append(f"grade.{k}: want #RRGGBB")
     if FONTS is not None:
         for k, f in p.get("type", {}).items():
             if f not in FONTS: warns.append(f"type.{k}: font {f!r} isn't installed")

@@ -23,7 +23,7 @@ for pack in "$here"/../quickshell/styles/*.json; do
   eval "$(python3 -I - "$pack" <<'PY'
 import json, sys, shlex
 g = json.load(open(sys.argv[1])).get("grade", {})
-for k, env in (("tint", "TINT"), ("tintPct", "TINT_PCT"), ("vignette", "VIGNETTE"), ("night", "NIGHT"), ("glow", "GLOW")):
+for k, env in (("tint", "TINT"), ("tintPct", "TINT_PCT"), ("vignette", "VIGNETTE"), ("night", "NIGHT"), ("glow", "GLOW"), ("dark", "DARK")):
     if k in g: print(f"export {env}={shlex.quote(str(g[k]))}")
 PY
 )"
@@ -45,5 +45,5 @@ m.update(title=name.replace("-", " ").title(), source=credit, style=style)
 json.dump(m, open(path, "w"), indent=2, ensure_ascii=False)
 PY
   done
-  unset TINT TINT_PCT VIGNETTE NIGHT GLOW
+  unset TINT TINT_PCT VIGNETTE NIGHT GLOW DARK
 done

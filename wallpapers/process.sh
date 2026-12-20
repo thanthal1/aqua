@@ -18,11 +18,13 @@
 #   TINT=#00BFEA TINT_PCT=22   the day colour wash (soft light)
 #   VIGNETTE=#3a6a95           the edge darkening
 #   NIGHT=#1A3A8A GLOW=#00BFEA the night relight, and its glowing highlights
+#   DARK=0                     0–100: pull dawn, day, golden and dusk toward night
+#                              (a dark style, like Dark Aero, on a sunny photo)
 # A panorama far wider than the screen is fitted, not cropped: it sits on a
 # blurred, darkened copy of itself.
 set -euo pipefail
 TINT=${TINT:-#00BFEA}; TINT_PCT=${TINT_PCT:-22}; VIGNETTE=${VIGNETTE:-#3a6a95}
-NIGHT=${NIGHT:-#1A3A8A}; GLOW=${GLOW:-#00BFEA}
+NIGHT=${NIGHT:-#1A3A8A}; GLOW=${GLOW:-#00BFEA}; DARK=${DARK:-0}
 src=${1:?image}; name=${2:?name}; size=${3:-2880x1800}; xoff=${4:-center}
 out=${XDG_DATA_HOME:-$HOME/.local/share}/aqua/wallpapers/$name
 mkdir -p "$out"
@@ -87,6 +89,13 @@ magick "$tmp/n1.png" "$tmp/stars.png" -compose screen -composite "$tmp/n2.png"
 blend "$tmp/n2.png" "$tmp/n3.png" screen 55 "$tmp/base.png" -colorspace gray -level 90%,100% -blur 0x$(( W / 140 )) -colorspace sRGB -fill "$GLOW" -tint 100
 magick "$tmp/n3.png" -quality 93 "$out/night.jpg"
 
-# 4. a small preview strip
+# 4. a dark style: the daytime versions take on the night one
+if [ "$DARK" -gt 0 ]; then
+  for v in dawn day golden dusk; do
+    magick "$out/$v.jpg" "$out/night.jpg" -compose dissolve -define compose:args="$DARK" -composite -quality 93 "$out/$v.jpg"
+  done
+fi
+
+# 5. a small preview strip
 magick "$out"/{dawn,day,golden,dusk,night}.jpg -resize 360x +append "$out/preview.jpg"
 echo "wrote $out"

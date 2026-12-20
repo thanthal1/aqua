@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.core
 import qs.services
@@ -75,7 +76,7 @@ ColumnLayout {
     }
     SettingsSection {
         title: "Wallpaper"
-        SettingRow { key: "wallpaper"; label: "Wallpaper"; description: "Pick one, rotate them all, or add any image. AQUA's own follow the sun with dawn, day, dusk and night versions; an image you add gets those too, made in the background."; stacked: true
+        SettingRow { key: "wallpaper"; label: "Wallpaper"; description: "Pick one, rotate them all, or add any image, GIF or video. AQUA's own follow the sun with dawn, day, dusk and night versions; an image you add gets those too, made in the background. GIFs and videos play silently on a loop, and pause when the screen is locked or in Eco."; stacked: true
             ColumnLayout {
                 spacing: 8
                 Flow {
@@ -119,6 +120,20 @@ ColumnLayout {
                                         asynchronous: true
                                         opacity: status === Image.Ready ? 1 : 0
                                         Behavior on opacity { NumberAnimation { duration: 250 } }
+                                    }
+                                    // it moves: say so
+                                    Rectangle {
+                                        readonly property string k: Wallpapers.entryKind(card.modelData)
+                                        visible: k !== "still"
+                                        anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
+                                        width: badge.implicitWidth + 12; height: 20; radius: Theme.r(10)
+                                        color: Qt.rgba(0, 0, 0, 0.55)
+                                        Text {
+                                            id: badge
+                                            anchors.centerIn: parent
+                                            text: parent.k === "animated" ? "GIF" : "󰐊 " + (parent.k === "video" ? "Video" : "Moving")
+                                            color: "white"; font.pixelSize: 10; font.bold: true
+                                        }
                                     }
                                     // until its thumbnail is made: a soft glass shimmer
                                     Rectangle {
@@ -223,6 +238,131 @@ ColumnLayout {
                         wrapMode: Text.Wrap; Layout.preferredWidth: 600 }
             }
         }
+        SettingRow { key: "wallpaperLayout"; label: "Fit and framing"; stacked: true
+            description: Wallpapers.current
+                ? "How " + (Config.data.wallpaper === "auto" ? "the wallpaper showing now (" + Wallpapers.label(Wallpapers.current) + ")" : "this wallpaper") + " sits on the screen. In Fill, drag the picture to choose what stays in view and scroll to zoom. Each wallpaper keeps its own."
+                : "Pick a wallpaper first."
+            ColumnLayout {
+                id: framing
+                spacing: 10
+                enabled: Wallpapers.current !== ""
+                // what you're editing: applied to the screen a moment after you stop
+                property string entry: Wallpapers.current
+                property var edit: Wallpapers.layoutOf(entry)
+                onEntryChanged: edit = Wallpapers.layoutOf(entry)
+                function change(k, v) {
+                    const e = Object.assign({}, edit); e[k] = v; edit = e
+                    commit.restart()
+                }
+                Timer { id: commit; interval: 350; onTriggered: Wallpapers.setLayout(framing.entry, framing.edit) }
+                Connections {      // edited elsewhere (or reset): follow
+                    target: Config.data
+                    function onWallpaperLayoutsChanged() { if (!commit.running && !pan.active) framing.edit = Wallpapers.layoutOf(framing.entry) }
+                }
+                readonly property var scr: Quickshell.screens.length ? Quickshell.screens[0] : null
+                readonly property real sw: scr ? scr.width : 1920
+                readonly property real sh: scr ? scr.height : 1080
+
+                Row {
+                    spacing: 6
+                    Repeater {
+                        model: [
+                            { id: "fill", g: "󰩨", t: "Fill" }, { id: "fit", g: "󰁌", t: "Fit" },
+                            { id: "stretch", g: "󰘖", t: "Stretch" }, { id: "center", g: "󰘞", t: "Center" },
+                            { id: "tile", g: "󰕰", t: "Tile" }
+                        ]
+                        StudioButton {
+                            required property var modelData
+                            glyph: modelData.g; text: modelData.t
+                            primary: framing.edit.fit === modelData.id
+                            onClicked: framing.change("fit", modelData.id)
+                        }
+                    }
+                }
+                // the screen, shrunk: the same component the desktop draws with
+                Rectangle {
+                    id: box
+                    width: 520; height: Math.round(width * framing.sh / framing.sw)
+                    radius: Theme.r(12)
+                    color: "black"
+                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.55)
+                    clip: true
+                    readonly property real k: width / framing.sw
+                    WallpaperImage {
+                        id: shot
+                        width: framing.sw; height: framing.sh
+                        scale: box.k; transformOrigin: Item.TopLeft
+                        source: Wallpapers.image(Daylight.shownPhase)
+                        kind: Wallpapers.kindOf(source)
+                        playing: page.visible
+                        layout: framing.edit
+                        decodeMax: 1800
+                    }
+                    // drag moves the picture: x/y say where it sits in the room it has
+                    DragHandler {
+                        id: pan
+                        target: null
+                        enabled: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
+                        cursorShape: active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        property var from: null
+                        onActiveChanged: if (active) from = { x: framing.edit.x, y: framing.edit.y }
+                        onTranslationChanged: {
+                            if (!active || !from) return
+                            const sx = (framing.sw - shot.natural.width * shot.scaleTo) * box.k
+                            const sy = (framing.sh - shot.natural.height * shot.scaleTo) * box.k
+                            const e = Object.assign({}, framing.edit)
+                            if (Math.abs(sx) > 1) e.x = Math.max(0, Math.min(1, from.x + translation.x / sx))
+                            if (Math.abs(sy) > 1) e.y = Math.max(0, Math.min(1, from.y + translation.y / sy))
+                            framing.edit = e
+                            commit.restart()
+                        }
+                    }
+                    WheelHandler {
+                        enabled: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
+                        onWheel: ev => framing.change("zoom", Math.max(1, Math.min(4, framing.edit.zoom * (ev.angleDelta.y > 0 ? 1.08 : 1 / 1.08))))
+                    }
+                    // thirds, while you drag
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            required property int index
+                            readonly property bool across: index < 2
+                            x: across ? 0 : box.width * (index - 1) / 3
+                            y: across ? box.height * (index + 1) / 3 : 0
+                            width: across ? box.width : 1; height: across ? 1 : box.height
+                            color: Qt.rgba(1, 1, 1, 0.5)
+                            opacity: pan.active ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                        }
+                    }
+                    Rectangle {
+                        anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
+                        visible: pan.enabled
+                        width: hint.implicitWidth + 16; height: 24; radius: Theme.r(12)
+                        color: Qt.rgba(0, 0, 0, 0.45)
+                        Text { id: hint; anchors.centerIn: parent; text: "Drag to move · scroll to zoom"; color: "white"; font.pixelSize: 11 }
+                    }
+                }
+                RowLayout {
+                    spacing: 8
+                    ValueSlider {
+                        width: 300; from: 1; to: 4; step: 0.05; glyph: "󰍉"
+                        enabled: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
+                        value: framing.edit.zoom; fill: Theme.sky
+                        format: v => Math.round(v * 100) + "%"
+                        onMoved: v => framing.change("zoom", v)
+                    }
+                    StudioButton {
+                        text: "Centre"; glyph: "󰘞"
+                        onClicked: { const e = Object.assign({}, framing.edit); e.x = 0.5; e.y = 0.5; framing.edit = e; commit.restart() }
+                    }
+                    StudioButton {
+                        text: "Reset"; glyph: "󰑓"
+                        onClicked: { framing.edit = { fit: "fill", x: 0.5, y: 0.5, zoom: 1 }; commit.restart() }
+                    }
+                }
+            }
+        }
         SettingRow { key: "wallpaperFolder"; label: "Wallpaper folder"
             description: Config.data.wallpaperFolder
                 ? Config.data.wallpaperFolder + "  ·  " + Wallpapers.folderImages.length + " image" + (Wallpapers.folderImages.length === 1 ? "" : "s") + ", used as they are"
@@ -239,7 +379,10 @@ ColumnLayout {
                 format: v => v < 1 ? Math.round(v * 60) + " min" : v + " h"; onMoved: v => Config.set("rotateHours", v) } }
         SettingRow { key: "weatherReactive"; label: "Wallpaper follows the weather"; description: "Rain on the glass when it rains, snow when it snows."
             AquaSwitch { checked: Config.data.weatherReactive; onToggled: Config.set("weatherReactive", !checked) } }
-        SettingRow { key: "phase"; label: "Time of day"; description: "The light follows the real sun. Preview another time (middle-click the desktop does the same)."
+        SettingRow { key: "wallpaperDaylight"; label: "Change with the time of day"
+            description: "AQUA's wallpapers have dawn, day, golden hour, dusk and night versions that follow the sun. Off: always the daytime one."
+            AquaSwitch { checked: Config.data.wallpaperDaylight; onToggled: Config.set("wallpaperDaylight", !checked) } }
+        SettingRow { key: "phase"; label: "Time of day"; visible: Config.data.wallpaperDaylight; description: "The light follows the real sun. Preview another time (middle-click the desktop does the same)."
             RowLayout {
                 spacing: 6
                 Label { text: Daylight.shownPhase + (Daylight.phaseOverride ? " (preview)" : ""); size: 12; Layout.preferredWidth: 110 }

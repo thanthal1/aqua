@@ -46,6 +46,10 @@ Singleton {
             property string wallpaper: "globe-ocean"
             property real rotateHours: 3
             property string wallpaperFolder: ""    // its images join the wallpapers, used as they are
+            // how each wallpaper sits on screen, by its name or path:
+            // { fit: fill|fit|stretch|center|tile, x, y (0–1), zoom }. Missing = fill, centred.
+            property var wallpaperLayouts: ({})
+            property bool wallpaperDaylight: true  // dawn/day/dusk/night versions; off = always day
             property bool weatherReactive: true
             property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal
             property real transparency: 0.5           // 0 = frosted, 1 = clear

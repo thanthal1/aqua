@@ -6,7 +6,7 @@
 #   settings.json  (clock format, colours, weather place, sounds on/off)
 #   sounds         (the unlock and error sounds)
 #   wallpaper.jpg  (the picture showing now, shrunk: it's blurred anyway)
-#   greeter.json   (who logs in, and the session to start)
+#   greeter.json   (who logs in, the session to start, how the wallpaper sits)
 #
 #   aqua-greeter-sync.sh [WALLPAPER_FILE]
 # The shell runs it at start and when the wallpaper or settings change. Does
@@ -33,10 +33,16 @@ if [ -n "$wall" ] && [ -r "$wall" ]; then
   fi
 fi
 
-python3 - "$SNAP/greeter.json" "$USER" "$([ -f "$SNAP/wallpaper.jpg" ] && echo wallpaper.jpg)" <<'PY'
+python3 - "$SNAP/greeter.json" "$USER" "$([ -f "$SNAP/wallpaper.jpg" ] && echo wallpaper.jpg)" "${2:-}" <<'PY'
 import json, os, sys
-path, user, wall = sys.argv[1:4]
+path, user, wall, layout = sys.argv[1:5]
 new = {"user": user, "session": ["niri-session"], "wallpaper": wall}
+try:
+    lay = json.loads(layout) if layout else None
+    if isinstance(lay, dict) and lay.get("fit", "fill") in ("fill", "fit", "stretch", "center", "tile"):
+        new["layout"] = {k: lay[k] for k in ("fit", "x", "y", "zoom") if k in lay}
+except ValueError:
+    pass
 try:
     old = json.load(open(path))
 except Exception:

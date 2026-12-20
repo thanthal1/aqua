@@ -34,6 +34,7 @@ ShellRoot {
     // the lock face's owner
     readonly property bool greeter: true
     readonly property string background: info.wallpaper ? g.dir + "/" + info.wallpaper : ""
+    readonly property var backgroundLayout: info.layout || ({})
     property string password: ""
     property bool busy: false
     property bool failed: false
@@ -47,7 +48,10 @@ ShellRoot {
         path: g.dir + "/greeter.json"
         blockLoading: true
         printErrors: false
-        onLoaded: { try { g.info = JSON.parse(text()) } catch (e) { g.info = {} } }
+        onLoaded: {
+            try { g.info = JSON.parse(text()) } catch (e) { g.info = {} }
+            if (g.info.user) UserInfo.login = g.info.user      // not `greeter`
+        }
     }
 
     function tryUnlock() {

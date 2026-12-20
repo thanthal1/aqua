@@ -94,12 +94,14 @@ Scope {
 
     // the login screen (greeter.qml) can't read your home: keep its copy of
     // your look current (does nothing unless it's installed)
-    readonly property string shownWallpaper: Wallpapers.image(Daylight.shownPhase)
+    readonly property string shownWallpaper: Wallpapers.still(Daylight.shownPhase)     // a frame, if it moves
+    readonly property string shownLayout: JSON.stringify(Wallpapers.layout)
     onShownWallpaperChanged: greeterSync.restart()
+    onShownLayoutChanged: greeterSync.restart()
     Timer {
         id: greeterSync
         interval: 5000; running: true
-        onTriggered: Quickshell.execDetached([Quickshell.shellDir + "/scripts/aqua-greeter-sync.sh", root.shownWallpaper])
+        onTriggered: Quickshell.execDetached([Quickshell.shellDir + "/scripts/aqua-greeter-sync.sh", root.shownWallpaper, root.shownLayout])
     }
     FileView {
         path: Config.dir + "/settings.json"

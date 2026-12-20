@@ -55,6 +55,6 @@
     "tintPct": 14,
     "vignette": "#081420",
     "night": "#0A1424",
-    "glow": "#22E3FF"
+    "glow": "#22E3FF", "dark": 72
   }
 }

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import qs.components
 
 // The living wallpaper. The photograph (graded per time of day by
 // wallpapers/process.sh) is the art; on top of it go live layers placed
@@ -48,20 +49,26 @@ PanelWindow {
     property bool flip: false
     onSrcChanged: {
         if (!src) return
-        if (flip) imgA.source = src; else imgB.source = src
+        // each photo keeps the layout of the wallpaper it shows, so a
+        // cross-fade between two differently framed ones stays right
+        const into = flip ? imgA : imgB
+        into.entry = Wallpapers.current
+        into.source = src
         flip = !flip
     }
-    component Photo: Image {
+    component Photo: WallpaperImage {
+        property string entry: ""
+        property bool front: false
         anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        smooth: true
-        sourceSize: Qt.size(win.width * 1.75, win.height * 1.75)
+        layout: Wallpapers.layoutOf(entry)
+        kind: Wallpapers.kindOf(source)
+        // a GIF or video moves only while it's the one showing, the screen
+        // isn't locked, and motion is on (Eco or 0% animation pauses it)
+        playing: front && Theme.ambient && !Session.locked
         Behavior on opacity { NumberAnimation { duration: Math.max(1, Theme.lazy * 2); easing.type: Easing.InOutSine } }
     }
-    Photo { id: imgA; opacity: win.flip ? 0 : 1 }
-    Photo { id: imgB; opacity: win.flip ? 1 : 0 }
+    Photo { id: imgA; front: !win.flip; opacity: win.flip ? 0 : 1 }
+    Photo { id: imgB; front: win.flip; opacity: win.flip ? 1 : 0 }
 
     // ---- additive light (half resolution — it's soft light anyway) -------
     Item {

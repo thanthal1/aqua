@@ -19,14 +19,18 @@ Item {
                                     // (the login screen, greeter.qml, is an owner too: it adds
                                     //  greeter: true and background: a picture file)
     readonly property bool greeter: owner.greeter === true
+    // the face sits on a darkened wallpaper whatever the style, so its text
+    // stays light even when a light style (Zen, DORFic) makes Theme.text dark
+    readonly property color ink: "white"
+    readonly property color inkDim: Qt.rgba(1, 1, 1, 0.72)
     // background: the current wallpaper, softly blurred and darkened
-    Image {
+    WallpaperImage {
         id: bg
         anchors.fill: parent
-        source: surface.owner.background ? "file://" + surface.owner.background : Wallpapers.image(Daylight.shownPhase)
-        fillMode: Image.PreserveAspectCrop
+        source: surface.owner.background ? "file://" + surface.owner.background : Wallpapers.still(Daylight.shownPhase)
+        layout: surface.owner.background ? (surface.owner.backgroundLayout || {}) : Wallpapers.layout
         visible: false
-        sourceSize: Qt.size(1600, 1000)
+        decodeMax: 1600      // it's blurred
     }
     MultiEffect {
         anchors.fill: parent
@@ -82,6 +86,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             text: Qt.formatDate(clock.date, "dddd, d MMMM")
             display: true; size: 30
+            color: surface.ink
         }
         Row {
             Layout.alignment: Qt.AlignHCenter
@@ -89,7 +94,7 @@ Item {
             visible: Weather.ready
             spacing: 10
             Glyph { text: Weather.glyph; size: 20; color: Theme.ice; anchors.verticalCenter: parent.verticalCenter }
-            Label { text: Weather.temp + "  ·  " + Weather.description; size: 18; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: Weather.temp + "  ·  " + Weather.description; size: 18; color: surface.inkDim; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
@@ -146,6 +151,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: avatar.bottom; anchors.topMargin: 18
             text: UserInfo.name
+            color: surface.ink
             display: true; size: 22; font.weight: Font.Bold
         }
         Rectangle {
@@ -182,7 +188,7 @@ Item {
                 anchors.centerIn: parent
                 visible: owner.password.length === 0
                 text: owner.busy ? "Checking…" : "Password"
-                size: 15; color: Theme.textDim
+                size: 15; color: surface.inkDim
             }
             GlossOrb {
                 anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
@@ -209,7 +215,7 @@ Item {
             anchors.top: field.bottom; anchors.topMargin: 10
             anchors.horizontalCenter: parent.horizontalCenter
             text: owner.message
-            size: 13; color: owner.failed ? "#FFD0C8" : Theme.textDim
+            size: 13; color: owner.failed ? "#FFD0C8" : surface.inkDim
         }
     }
 
@@ -238,7 +244,7 @@ Item {
                     sound: ""; halo: false
                     onClicked: Quickshell.execDetached(["systemctl", parent.modelData.cmd])
                 }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.t; size: 12; color: Theme.textDim }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.t; size: 12; color: surface.inkDim }
             }
         }
     }
@@ -250,6 +256,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round((UPower.displayDevice ? UPower.displayDevice.percentage : 0) * 100) + "%"
             display: true; size: 22; font.weight: Font.Bold
+            color: surface.ink
         }
         GlossOrb {
             width: 56; height: 56

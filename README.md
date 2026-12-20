@@ -211,6 +211,33 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   *Show all* card; thumbnails are small copies made once in the background
   (`~/.cache/aqua/wallpaper-thumbs`). They're used as they are, with
   no time-of-day versions, since grading a whole folder would take hours.
+- **Fit and framing.** Settings › Appearance › Fit and framing lays out the
+  wallpaper showing now, and each wallpaper keeps its own layout:
+  - *Fill* (the default) covers the screen. Drag the picture in the preview
+    to choose what stays in view, and scroll or use the slider to zoom.
+  - *Fit* shows the whole picture (a panorama stays a panorama) on a blurred
+    copy of itself.
+  - *Stretch* squeezes it to the screen's shape.
+  - *Center* shows it at its own size, also on a blurred copy of itself.
+  - *Tile* repeats it at its own size.
+
+  The preview is the screen shrunk, drawn by the same component as the
+  desktop (`components/WallpaperImage.qml`), so it matches exactly. The lock
+  and login screens use the layout too.
+- **Time of day off.** *Change with the time of day* off keeps the daytime
+  version all day.
+- **GIFs and videos.** A GIF, an animated WebP or a video (mp4, webm, mkv,
+  mov) can be the wallpaper, from **Add an image…** or the wallpaper folder.
+  It plays silently on a loop, with the particles on top, and the fit and
+  framing options apply (Tile fills for a video).
+  - It pauses while the screen is locked and in Eco, and only the wallpaper
+    showing plays during a cross-fade.
+  - Added to the collection, it keeps its file as `motion.<ext>` (named in
+    `meta.json`) beside still frames, and isn't graded: there are no
+    time-of-day versions.
+  - The lock and login screens show a still frame: the set's own, or for a
+    folder file one made with the thumbnails (ffmpeg for videos).
+  - Settings marks them on their thumbnails.
 - **Light.** One additive shader (`wallpaper/shaders/light.frag`) draws
   caustics below the waterline, god rays, surface glitter and a slow sheen. It
   is capped so it never washes the photo out.
@@ -551,9 +578,10 @@ greetd → /usr/local/bin/aqua-greeter → niri -c /etc/aqua-greeter/niri.kdl �
   - the code is a root-owned copy in `/usr/local/share/aqua/quickshell`, and
   - your shell keeps a copy of your look in `/var/lib/aqua-greeter/home`
     (`scripts/aqua-greeter-sync.sh`): settings, sounds, the wallpaper that's
-    showing (shrunk; it's blurred anyway) and who logs in. Only you can write
-    it, and only you and the greeter can read it. It updates when the
-    wallpaper or settings change.
+    showing (shrunk; it's blurred anyway) and how it's laid out, and who
+    logs in. Only you can write it, and only you and the greeter can read
+    it. It updates when the wallpaper or settings change.
+  - it shows your name, from your account, not its own user's.
 - **Never locked out:** if AQUA's login screen can't start (niri or
   quickshell missing, a broken file, no snapshot yet), the previous login
   screen runs instead (`/etc/aqua-greeter/fallback`, the old tuigreet line).
@@ -822,6 +850,9 @@ control center.
 |---|---|
 | `accent`, `accentSecondary` | any colour |
 | `wallpaper` | `"auto"` or a collection name |
+| `wallpaperLayouts` | `{ "<wallpaper>": { "fit": "fill"\|"fit"\|"stretch"\|"center"\|"tile", "x", "y" (0–1), "zoom" (1–4) } }`; missing = fill, centred |
+| `wallpaperDaylight` | `false`: always the daytime version |
+| `style`, `styleWallpaper` | the style's id; `true` lets a style change the wallpaper |
 | `rotateHours` | how often `auto` changes collection |
 | `weatherReactive` | rain/snow/lightning on the desktop |
 | `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
