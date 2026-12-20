@@ -55,6 +55,7 @@ Singleton {
             property string recordAudio: "system" // screen recordings: off | system | mic
             property bool recordCountdown: true   // 3-2-1 before a recording starts
             property string recordFolder: ""      // "" = ~/Videos/Recordings
+            property string shotFolder: ""        // "" = ~/Pictures/Screenshots
             property bool use24h: false
             property string weatherLocation: ""        // "" = guess from IP, or "Paris", "48.85,2.35"
             property string units: "metric"           // metric | imperial

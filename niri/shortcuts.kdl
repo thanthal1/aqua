@@ -1,0 +1,102 @@
+// Keyboard shortcuts: AQUA's and niri's, all in one place.
+//
+// Edit them here or in AQUA Settings › Shortcuts (which rewrites this file,
+// after checking it with `niri validate`). niri picks changes up on save.
+//
+//   Mod is the Super (Windows) key. Key names are XKB names: Return, Escape,
+//   Page_Down, Slash, Print, XF86AudioMute… A line starting /- is switched off.
+//   `// ── name ──` starts a group. hotkey-overlay-title names a shortcut in
+//   niri's own list (Mod+Shift+/) as well as in Settings.
+
+binds {
+    // ── AQUA shell ──
+    Mod+D                  hotkey-overlay-title="AQUA launcher" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "launcher"; }
+    Mod+Space              hotkey-overlay-title="AQUA launcher" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "launcher"; }
+    Mod+A                  hotkey-overlay-title="Control Center" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "control"; }
+    Mod+G                  hotkey-overlay-title="Show/hide gadgets" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "gadgets"; }
+    Mod+I                  hotkey-overlay-title="AQUA Settings" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "settings" ""; }
+    Mod+Shift+G            hotkey-overlay-title="Gadget Studio" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "studio"; }
+    Mod+Shift+A            hotkey-overlay-title="Aqua look for this app" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "aquaLook" ""; }
+    Mod+N                  hotkey-overlay-title="Do not disturb" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "dnd"; }
+    Mod+W                  hotkey-overlay-title="Wallpaper: next time of day" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "phase"; }
+    Mod+Shift+W            hotkey-overlay-title="Wallpaper: next picture" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "wallpaper"; }
+    Mod+Escape             hotkey-overlay-title="Lock" { spawn "qs" "-c" "aqua" "ipc" "call" "lock" "lock"; }
+    Mod+Alt+L              hotkey-overlay-title="Lock" { spawn "qs" "-c" "aqua" "ipc" "call" "lock" "lock"; }
+    Mod+Shift+Escape       hotkey-overlay-title="Fallback lock (swaylock)" { spawn "swaylock" "-f"; }
+
+    // ── apps ──
+    Mod+Return             hotkey-overlay-title="Terminal (kitty)" { spawn "kitty"; }
+    Mod+Shift+Return       hotkey-overlay-title="Terminal (foot)" { spawn "foot"; }
+    Mod+E                  hotkey-overlay-title="Files" { spawn "dolphin"; }
+    Mod+B                  hotkey-overlay-title="Browser" { spawn "firefox"; }
+    Mod+Shift+D            hotkey-overlay-title="Fuzzel (fallback launcher)" { spawn "fuzzel"; }
+    Mod+Q                  { close-window; }
+
+    // ── focus ──
+    Mod+Left               { focus-column-left; }
+    Mod+Right              { focus-column-right; }
+    Mod+Up                 { focus-window-up; }
+    Mod+Down               { focus-window-down; }
+    Mod+H                  { focus-column-left; }
+    Mod+L                  { focus-column-right; }
+    Mod+J                  { focus-window-down; }
+    Mod+K                  { focus-window-up; }
+    Mod+Shift+Left         { move-column-left; }
+    Mod+Shift+Right        { move-column-right; }
+    Mod+Shift+Up           { move-window-up; }
+    Mod+Shift+Down         { move-window-down; }
+
+    // ── workspaces (each switch plays the bubble sound via the shell) ──
+    Mod+1                  { focus-workspace 1; }
+    Mod+2                  { focus-workspace 2; }
+    Mod+3                  { focus-workspace 3; }
+    Mod+4                  { focus-workspace 4; }
+    Mod+5                  { focus-workspace 5; }
+    Mod+6                  { focus-workspace 6; }
+    Mod+Shift+1            { move-column-to-workspace 1; }
+    Mod+Shift+2            { move-column-to-workspace 2; }
+    Mod+Shift+3            { move-column-to-workspace 3; }
+    Mod+Shift+4            { move-column-to-workspace 4; }
+    Mod+Shift+5            { move-column-to-workspace 5; }
+    Mod+Shift+6            { move-column-to-workspace 6; }
+    Mod+Page_Down          { focus-workspace-down; }
+    Mod+Page_Up            { focus-workspace-up; }
+    Mod+WheelScrollDown    cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp      cooldown-ms=150 { focus-workspace-up; }
+    Mod+Tab                { toggle-overview; }
+
+    // ── layout ──
+    Mod+F                  { fullscreen-window; }
+    Mod+M                  { maximize-column; }
+    Mod+C                  { center-column; }
+    Mod+R                  { switch-preset-column-width; }
+    Mod+V                  { toggle-window-floating; }
+    Mod+T                  { toggle-column-tabbed-display; }
+    Mod+Minus              { set-column-width "-10%"; }
+    Mod+Equal              { set-column-width "+10%"; }
+    Mod+Comma              { consume-window-into-column; }
+    Mod+Period             { expel-window-from-column; }
+
+    // ── screenshots (AQUA's capture bar: Tab switches to recording) ──
+    Print                  hotkey-overlay-title="Screenshot" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "capture"; }
+    Mod+Shift+S            hotkey-overlay-title="Screenshot" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "capture"; }
+    Mod+Print              hotkey-overlay-title="Screenshot the window" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "screenshotWindow"; }
+
+    // ── screen recording (press again to stop) ──
+    Mod+Shift+R            hotkey-overlay-title="Record the screen" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
+    Ctrl+Print             hotkey-overlay-title="Record the screen" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
+
+    // ── hardware keys: routed through the shell for the glass OSD + sounds ──
+    XF86AudioRaiseVolume   allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "volume" "0.05"; }
+    XF86AudioLowerVolume   allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "volume" "-0.05"; }
+    XF86AudioMute          allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "mute"; }
+    XF86MonBrightnessUp    allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "brightness" "0.05"; }
+    XF86MonBrightnessDown  allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "brightness" "-0.05"; }
+    XF86AudioPlay          allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext          allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev          allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    // ── session ──
+    Mod+Shift+Slash        { show-hotkey-overlay; }
+    Mod+Shift+E            { quit; }
+}

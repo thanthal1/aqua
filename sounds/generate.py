@@ -138,6 +138,13 @@ write("close", reverb(mixdown([(0, _click), (0.003, bubble(1500, 480, 0.12)), (0
 # volume tick: a droplet
 write("drop", reverb(bubble(700, 1600, 0.07), 0.2), 0.45)
 
+# shutter: a screenshot. Two soft clicks of filtered noise (the blades
+# opening and closing) and a little glint of glass between them
+def _blade(sec=0.022, cut=5200):
+    n = lowpass(np.random.default_rng(int(cut)).standard_normal(int(SR * sec)), cut)
+    return n * env(len(n), 0.0006, sec, 6.0)
+write("shutter", reverb(mixdown([(0, _blade()), (0.012, glass(2637, 0.35) * 0.18), (0.075, _blade(0.03, 3600) * 0.8)], 0.5), 0.22), 0.5)
+
 # error: two soft descending glass tones
 write("error", reverb(mixdown([(0, glass(659, 0.5)), (0.14, glass(494, 0.7))], 0.9), 0.3), 0.5)
 

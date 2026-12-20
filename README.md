@@ -403,23 +403,45 @@ and written to `~/.config/niri/aqua-rules.kdl`. niri applies it to every
 window that app opens, so closing and reopening an app, or rebooting,
 keeps it.
 
-### Screen recorder (`recorder/`, `services/Recorder.qml`)
+### Capture bar: screenshots and recording (`recorder/`, `services/Recorder.qml`)
 
-niri's own screenshot UI does stills (Print, or the Screenshot tile in the
-control center). Recording is AQUA's:
+Screenshots and screen recording share one bar:
 
-- **Start it** with Mod+Shift+R, Ctrl+Print, the **Record screen** tile in
-  the control center, or `qs -c aqua ipc call aqua record`.
-- **The picker** dims the screen under deep-water glass. Drag out an area
-  (its real pixel size shows under it) or keep the whole screen, choose the
-  sound (None / What's playing / Microphone), and press **Record** or Enter.
-  Esc cancels.
-- A glossy **3-2-1 bubble** counts in over what's being recorded. The
-  overlay is gone before the first frame.
-- While recording, the bar shows a **red light and the time**. Click it, or
-  press the keybind again, to stop.
-- It saves to `~/Videos/Recordings` as H.264 + AAC `.mp4`. A **"Recording
-  saved"** bubble with a thumbnail offers Open / Show in Files.
+```
+ [ Screenshot | Record ]  ·  Area  Screen  Window  ·  (Sound)  ·  Cancel  [ Capture area ]
+```
+
+- **Open it** on Screenshot with Print, Mod+Shift+S or the **Screenshot**
+  tile in the control center. Open it on Record with Mod+Shift+R, Ctrl+Print
+  or the **Record screen** tile. **Tab** switches sides. A glossy bead slides
+  across: aqua for Screenshot, red for Record.
+- **Aim:**
+  - **Area:** drag anywhere, from any aim. The real pixel size shows under
+    the area.
+  - **Screen:** the screen glows at its edge. Click it, or press the button.
+  - **Window** (screenshots only): a row of the windows on this screen, by
+    icon and title. Click one. niri draws the window by itself, even if
+    something covers it.
+  - Keys: A, S and W pick the aim, Enter takes it, Esc cancels.
+- **Screenshots** freeze the screen while you choose (a still from `grim`,
+  about 70 ms), so menus and tooltips stay put. The shot comes from that
+  still. When you press:
+  - a shutter sounds, a white flash goes off, and the picture floats off
+    to the corner;
+  - it's saved to `~/Pictures/Screenshots` and copied to the clipboard;
+  - a bubble with the picture offers Open / Show in Files.
+- **Recording:** choose the sound (None / What's playing / Microphone) and
+  press **Record**. A glossy **3-2-1 bubble** counts in over what's being
+  recorded, and the bar is gone before the first frame.
+  - While recording, the top bar shows a **red light and the time**. Click it,
+    or press the Record key again, to stop. Screenshots still work meanwhile.
+  - It saves to `~/Videos/Recordings` as H.264 + AAC `.mp4`. A **"Recording
+    saved"** bubble with a thumbnail offers Open / Show in Files.
+- **Without the bar:** Mod+Print shoots the focused window straight away.
+
+`scripts/aqua-shot.sh` takes the screenshots (`freeze`, `area`, `screen`,
+`window`). It works from a terminal too, and crops the still with
+ImageMagick.
 
 `scripts/aqua-record.sh` does the recording and works from a terminal too
 (`start`, `stop`, `status`):
@@ -432,8 +454,12 @@ control center). Recording is AQUA's:
   switches a Bluetooth headset into its call-quality mode. Recording a
   headset's own microphone does.
 
-IPC: `record` (picker, or stop), `recordScreen` (focused screen, no picker),
-`recordStop`, `recordState`.
+IPC:
+- **The bar:** `capture` (open on Screenshot, or close), `record` (open on
+  Record, or stop a recording), `captureMode shot|record`,
+  `captureAim area|screen|window`, `captureGo` (= Enter).
+- **Straight away:** `screenshotScreen`, `screenshotWindow`, `recordScreen`.
+- **Recording:** `recordStop`, `recordState`.
 
 ### OSD (`osd/`)
 
@@ -604,6 +630,7 @@ All sounds are synthesized with numpy, so there are no licensing questions:
 | toggle | switches |
 | launch / drop | app launch, dock drops |
 | close | any app's window closing: a pop in time with niri's bubble-pop close animation |
+| shutter | a screenshot: two soft clicks of filtered noise with a glint of glass between |
 | error | wrong password |
 | lock / unlock | locking and unlocking |
 | startup chime | login (once per session) |
@@ -657,6 +684,36 @@ XCursor theme with `xcursorgen` at 24–96px.
 
 ## Keybinds
 
+Every shortcut, AQUA's and niri's, lives in one file:
+`~/.config/niri/shortcuts.kdl`. It's a plain niri `binds { }` block in
+groups (`// ── name ──`), included from `config.kdl`, so it's fine to edit by
+hand. **Settings › Shortcuts** shows and edits the same file:
+
+- **Find:** search by keys, name or action.
+- **Change:** click a shortcut. Press the new keys (or toggle Super/Ctrl/Alt/Shift:
+  niri keeps the Super combos it already uses, so they don't reach the page),
+  choose what it does (an AQUA action, a window or workspace action, open an
+  app, or run a command), and name it.
+- **Clashes:** shown as you type. Saving can take the keys from the other
+  shortcut.
+- **Options:** group, works on the lock screen, switch off (`/-` in the file),
+  remove.
+- **Add shortcut** makes a new one. **Reset to AQUA's** puts the defaults
+  (`niri/shortcuts.kdl` in this repo) back and keeps the old file.
+
+`scripts/aqua-shortcuts.py` does the file work (`list`, `save`, `reset`):
+
+- The first time, it moves `config.kdl`'s own `binds` block into
+  `shortcuts.kdl`, comments and all, and keeps `config.kdl.pre-shortcuts`.
+- Every save is checked first: the whole niri config goes through
+  `niri validate` in a scratch folder with the new file in place. If niri
+  says no, nothing changes and its error shows on the page.
+- niri reloads the file as soon as it's saved.
+- One caution: a Manifest OS manifest with `keybindings` writes its own
+  `config.kdl`, and its binds would then sit there instead.
+
+The defaults:
+
 | Keys | Action |
 |---|---|
 | Mod+Space / Mod+D | Launcher |
@@ -666,7 +723,9 @@ XCursor theme with `xcursorgen` at 24–96px.
 | Mod+I | Settings |
 | Mod+Shift+A | Aqua look on/off for the focused app |
 | Mod+N | Do not disturb |
-| Mod+Shift+R / Ctrl+Print | Record the screen (again to stop) |
+| Print / Mod+Shift+S | Capture bar: screenshot (Tab for recording) |
+| Mod+Print | Screenshot the focused window |
+| Mod+Shift+R / Ctrl+Print | Capture bar: record (again to stop) |
 | Mod+W / Mod+Shift+W | Preview time of day / next wallpaper |
 | Mod+Escape | Lock |
 | Mod+Shift+Escape | swaylock fallback |
@@ -924,6 +983,34 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
      laptop. The script encodes a test frame instead.
    - Bash makes background jobs ignore SIGINT, so the recorder is stopped
      with SIGTERM.
+27. **A shortcut manager.** Asked for: one human-readable place for AQUA's
+   and niri's shortcuts, and a way to change them and make new ones in
+   Settings. niri can `include` files and accepts a key defined again in a
+   later file, so the binds moved out of `config.kdl` into `shortcuts.kdl`
+   unchanged: 73 binds, every comment and group kept. A check confirmed
+   they mean exactly what the old block did. A small KDL reader turns the
+   file into groups for the page, and writing it back runs `niri validate`
+   on a scratch copy first: a clash or an unknown action is refused before
+   it can break the config. A catalogue names every action in plain words
+   (all 73 of the existing ones got a name). The page was tested end to end
+   in a throwaway window on a scratch copy of the config: an edit, a clash
+   caught, a new shortcut added.
+28. **One capture bar.** Asked for: make the screen recorder and the
+   screenshotter one UI. niri's own screenshot UI was swapped for AQUA's:
+   the recorder's picker became a bar with a Screenshot | Record switch and
+   Area / Screen / Window aims, and screenshots got their own helper
+   (`aqua-shot.sh`) and a new synthesized shutter sound.
+   - Screenshot mode freezes the screen first, like niri's tool does. The
+     shot is cut from that still, so the flash and the floating picture can
+     show the instant you press, while the PNG is still being written.
+   - niri tells the shell each window's id, workspace and screen but not
+     where it is on screen, so Window is a list of the windows you can see,
+     not hover-to-pick. niri's `screenshot-window --id` then draws the window
+     by itself. Recording a window isn't offered for the same reason.
+   - Tested here: the bar on both sides, instant screen and window shots, a
+     screen shot and a recording through the bar's button (via IPC), and the
+     flash. Area cropping was tested in the helper; dragging an area wasn't
+     tried with a real mouse.
 
 ---
 

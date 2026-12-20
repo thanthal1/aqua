@@ -51,7 +51,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; Osd {} }
     Variants { model: Quickshell.screens; Pets {} }
     Variants { model: Quickshell.screens; Robot {} }
-    Variants { model: Quickshell.screens; RecordPicker {} }
+    Variants { model: Quickshell.screens; CapturePicker {} }
     Lock {}
     GadgetStudio {}
     Settings {}
@@ -148,12 +148,20 @@ ShellRoot {
         function setWallpaper(name: string): void { Config.set("wallpaper", name) }
         function setAnimation(v: real): void { Config.set("animationIntensity", v) }
         function warmApp(id: string): string { const e = Apps.byId(id); Apps.warm(e); return e && Apps.services[e.id] ? "warming " + e.id : "not warmable: " + id }
-        // screen recording: open the picker (or stop a recording), record the
-        // focused screen straight away, stop, and what it's doing
+        // the capture bar: screenshots and screen recording in one. capture
+        // opens it on Screenshot, record on Record (or stops a recording);
+        // recordScreen records the focused screen straight away
+        function capture(): string { Recorder.capture(); return Recorder.ui }
+        function screenshot(): string { Recorder.capture(); return Recorder.ui }
         function record(): string { Recorder.toggle(); return Recorder.state }
+        function captureMode(mode: string): string { Recorder.setMode(mode); return Recorder.mode }      // shot | record
+        function captureGo(): string { Recorder.goRequested(Ui.focusedScreen ? Ui.focusedScreen.name : ""); return Recorder.ui }  // = Enter
+        function captureAim(aim: string): string { if (Recorder.ui === "picking") Recorder.aim = aim; return Recorder.aim } // area | screen | window
+        function screenshotScreen(): string { Recorder.shootNow({ screen: Ui.focusedScreen ? Ui.focusedScreen.name : "" }); return Recorder.ui }
+        function screenshotWindow(): string { if (Niri.focusedWindow) Recorder.shootNow({ window: Niri.focusedWindow.id }); return Recorder.ui }
         function recordScreen(): string { if (Recorder.state === "idle") Recorder.begin({ output: Ui.focusedScreen ? Ui.focusedScreen.name : "" }); return Recorder.state }
         function recordStop(): string { Recorder.stop(); return Recorder.state }
-        function recordState(): string { return JSON.stringify({ state: Recorder.state, elapsed: Recorder.elapsed, file: Recorder.file, folder: Recorder.folder }) }
+        function recordState(): string { return JSON.stringify({ state: Recorder.state, ui: Recorder.ui, mode: Recorder.mode, aim: Recorder.aim, elapsed: Recorder.elapsed, file: Recorder.file, folder: Recorder.folder, lastShot: Recorder.lastShot }) }
         function addWallpaper(path: string): void { Wallpapers.addFile(path) }
         function removeWallpaper(name: string): void { Wallpapers.remove(name) }
         function wallpaperFolder(path: string): void { if (path) Config.set("wallpaperFolder", path); else Wallpapers.clearFolder() }

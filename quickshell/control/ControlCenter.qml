@@ -197,9 +197,9 @@ PanelWindow {
                     AquaToggle {
                         Layout.fillWidth: true
                         glyph: Recorder.gCamera; label: "Screenshot"
-                        sublabel: "Pick an area"
+                        sublabel: "An area, a screen or a window"
                         checked: false; onColor: Theme.sky
-                        onToggled: { Ui.control = false; Recorder.screenshot() }
+                        onToggled: { Ui.control = false; Recorder.pick("shot", 380) }
                     }
                     AquaToggle {
                         Layout.fillWidth: true
@@ -209,7 +209,7 @@ PanelWindow {
                         checked: Recorder.active; onColor: Theme.coral
                         onToggled: {
                             if (Recorder.state === "recording") Recorder.stop()
-                            else if (Recorder.state === "idle") { Ui.control = false; Recorder.pick() }
+                            else if (Recorder.state === "idle") { Ui.control = false; Recorder.pick("record", 300) }
                         }
                     }
                 }

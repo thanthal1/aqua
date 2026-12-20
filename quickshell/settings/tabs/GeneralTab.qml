@@ -20,12 +20,15 @@ ColumnLayout {
                 onFocusedChanged: if (!focused && text.trim() !== Config.data.weatherLocation) Config.set("weatherLocation", text.trim()) } }
     }
     SettingsSection {
-        title: "Screen recording"
-        SettingRow { key: "recordAudio"; label: "Sound"; description: "\u201cWhat's playing\u201d records what you hear and leaves your headphones alone. A Bluetooth headset's own microphone switches it to call quality while recording."
+        title: "Screenshots and recording"
+        description: "Print or Mod+Shift+S opens the capture bar on Screenshot; Ctrl+Print or Mod+Shift+R opens it on Record (and stops a recording). Tab switches between them."
+        SettingRow { key: "shotFolder"; label: "Screenshots saved to"; description: Recorder.shotFolder.replace(Quickshell.env("HOME"), "~") + "  ·  each one is also copied, ready to paste"
+            Pill { text: "Open folder"; onClicked: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Recorder.shotFolder]) } }
+        SettingRow { key: "recordAudio"; label: "Recording sound"; description: "\u201cWhat's playing\u201d records what you hear and leaves your headphones alone. A Bluetooth headset's own microphone switches it to call quality while recording."
             Choice { options: [{ v: "off", t: "None" }, { v: "system", t: "What's playing" }, { v: "mic", t: "Microphone" }]; value: Config.data.recordAudio || "system"; onPicked: v => Config.set("recordAudio", v) } }
-        SettingRow { key: "recordCountdown"; label: "Count in"; description: "A 3-2-1 bubble before the recording starts."
+        SettingRow { key: "recordCountdown"; label: "Count in before recording"; description: "A 3-2-1 bubble before the recording starts."
             AquaSwitch { checked: Config.data.recordCountdown !== false; onToggled: Config.set("recordCountdown", !checked) } }
-        SettingRow { key: "recordFolder"; label: "Saved to"; description: Recorder.folder.replace(Quickshell.env("HOME"), "~") + "  ·  Mod+Shift+R or Ctrl+Print starts and stops a recording"
+        SettingRow { key: "recordFolder"; label: "Recordings saved to"; description: Recorder.folder.replace(Quickshell.env("HOME"), "~")
             Pill { text: "Open folder"; onClicked: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Recorder.folder]) } }
     }
     SettingsSection {
