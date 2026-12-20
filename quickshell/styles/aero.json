@@ -1,0 +1,25 @@
+{
+  "id": "aero",
+  "name": "Aero",
+  "description": "Frosted, tinted window glass with a soft sheen.",
+  "order": 2,
+  "palette": {
+    "aqua": "#3FA9F5", "ocean": "#1F5FA8", "mint": "#8FD4E8", "lime": "#8FD0FF",
+    "ice": "#EEF6FF", "teal": "#2A6D9E", "sky": "#B6CCF2",
+    "abyss": "#0E1E33", "deep": "#1B3A5C", "sunGold": "#FFE9A8", "coral": "#E8483A",
+    "textShadow": [0.0, 0.06, 0.16, 0.7]
+  },
+  "accent": "#4AA8FF", "accent2": "#9FD8FF",
+  "glass": {
+    "tint": [0.80, 0.88, 0.97], "alpha": 0.34,
+    "deep": [0.06, 0.14, 0.26], "deepAlpha": 0.58,
+    "inner": [0.25, 0.55, 0.95, 0.30],
+    "stroke": [1, 1, 1, 0.8], "strokeDim": [1, 1, 1, 0.35],
+    "shadow": [0.0, 0.04, 0.12, 0.5],
+    "gloss": 0.7, "glow": 0.5, "rim": 1.6, "gradient": 0.6
+  },
+  "shape": { "radius": 0.6 },
+  "particles": { "kind": "motes" },
+  "windows": "pearl",
+  "wallpapers": ["aero-ribbons", "aero-bokeh"]
+}

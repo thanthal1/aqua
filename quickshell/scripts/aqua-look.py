@@ -55,6 +55,7 @@ PALETTES = {
     "leaf":   {"shift": -95, "sat": 0.9,  "light": 0.0,  "tint": ("#B4F27E", "#3CC79A")},
     "aurora": {"shift": 32,  "sat": 0.95, "light": 0.0,  "tint": ("#86B4FF", "#9CF2D8")},
     "pearl":  {"shift": 4,   "sat": 0.4,  "light": 0.05, "tint": ("#F2FCFF", "#93DAFF")},
+    "ember":  {"shift": 174, "sat": 1.1,  "light": 0.0,  "tint": ("#FF8A5C", "#FF3B2F")},
 }
 
 changed = []

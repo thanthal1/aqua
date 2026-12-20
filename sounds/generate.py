@@ -168,3 +168,46 @@ parts = [(0, pad * 0.5)] + [(at, glass(f, 2.6) * 0.32) for at, f in arp]
 parts += [(1.9 + i * 0.11, bubble(500 + 120 * i, 1500 + 200 * i, 0.12) * 0.12) for i in range(6)]
 start = reverb(mixdown(parts, sec), 0.55, 2.0)
 write("startup", np.stack([start, np.roll(start, 240)], axis=1), 0.7)
+
+
+# ── voices ──────────────────────────────────────────────────────────────
+# A style can ask for a voice: the same sounds, transformed, in wav/<voice>/.
+# A name missing from a voice falls back to the original (core/Sound.qml).
+def read(path):
+    with wave.open(str(path), "rb") as w:
+        data = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32767
+    return data.reshape(-1, 2)
+
+
+def repitch(sig, ratio):
+    # tape-style: ratio < 1 is lower and longer
+    n = int(len(sig) / ratio)
+    src = np.arange(n) * ratio
+    return np.stack([np.interp(src, np.arange(len(sig)), sig[:, c]) for c in range(2)], axis=1)
+
+
+def voice_deep(sig):
+    # Dark Aero: a fourth lower, rounder, in a bigger darker room
+    s = repitch(sig, 0.75)
+    s = np.stack([lowpass(s[:, c], 2600) for c in range(2)], axis=1)
+    return np.stack([reverb(s[:, c], 0.35, 1.6) for c in range(2)], axis=1)
+
+
+def voice_ember(sig):
+    # Frutiger Evil: lower, detuned against itself and driven warm
+    a, b = repitch(sig, 0.84), repitch(sig, 0.82)
+    n = min(len(a), len(b))
+    s = a[:n] + 0.6 * b[:n]
+    s = np.tanh(s / (np.max(np.abs(s)) or 1) * 2.2)
+    return np.stack([lowpass(s[:, c], 4200) for c in range(2)], axis=1)
+
+
+base = OUT
+for voice, fx in (("deep", voice_deep), ("ember", voice_ember)):
+    OUT = base / voice
+    OUT.mkdir(exist_ok=True)
+    for f in sorted(base.glob("*.wav")):
+        src = read(f)
+        # keep each sound as loud as its original (saturation reads louder, so a bit under)
+        write(f.stem, fx(src), float(np.max(np.abs(src))) * (0.8 if voice == "ember" else 1.0))
+OUT = base

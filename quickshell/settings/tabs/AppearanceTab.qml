@@ -12,6 +12,57 @@ ColumnLayout {
     readonly property int wallpaperRows: 6      // two rows of three before "Show all"
     property bool showAllWallpapers: false
     SettingsSection {
+        title: "Style"
+        SettingRow { key: "style"; label: "Style"; description: "One choice sets colours, glass, corners, fonts, motion, the wallpaper's particles and sounds. Each style remembers the accent and wallpaper you pick while you're in it."; stacked: true
+            ColumnLayout {
+                Flow {
+                    Layout.preferredWidth: 600
+                    spacing: 10
+                    Repeater {
+                        model: Style.list
+                        Item {
+                            id: sc
+                            required property var modelData
+                            readonly property bool on: Style.id === modelData.id
+                            readonly property var sw: modelData.swatch || []
+                            width: 156; height: 122
+                            Rectangle {
+                                id: sframe
+                                width: 156; height: 96; radius: 16
+                                border.width: sc.on ? 3 : 1
+                                border.color: sc.on ? Theme.lime : Qt.rgba(1, 1, 1, sma.containsMouse ? 0.8 : 0.4)
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: sc.sw[2] || "#00BFEA" }
+                                    GradientStop { position: 0.55; color: sc.sw[1] || "#007ACD" }
+                                    GradientStop { position: 1.0; color: sc.sw[0] || "#04263F" }
+                                }
+                                // a little pane of the style's glass, lit by its accent
+                                Rectangle {
+                                    x: 18; y: 20; width: 86; height: 44; radius: 10
+                                    color: Qt.rgba(1, 1, 1, 0.18)
+                                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.6)
+                                    Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 } height: 18; radius: 8; color: Qt.rgba(1, 1, 1, 0.35) }
+                                }
+                                Rectangle { x: 116; y: 26; width: 22; height: 22; radius: 11; color: sc.modelData.accent || Theme.accent; border.width: 1; border.color: "white" }
+                                Rectangle { x: 116; y: 54; width: 22; height: 22; radius: 11; color: sc.sw[3] || Theme.lime; border.width: 1; border.color: "white" }
+                            }
+                            Text {
+                                anchors { top: sframe.bottom; topMargin: 6; horizontalCenter: sframe.horizontalCenter }
+                                text: sc.modelData.name
+                                color: Theme.text; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: sc.on ? Font.DemiBold : Font.Normal
+                            }
+                            MouseArea {
+                                id: sma
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: if (!sc.on && Style.apply(sc.modelData.id)) Sound.play("swoosh")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SettingsSection {
         title: "Colour & glass"
         SettingRow { key: "accent"; label: "Accent colour"; stacked: true
             Swatches { value: Config.data.accent; onPicked: c => Config.set("accent", c) } }

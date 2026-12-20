@@ -26,7 +26,7 @@ Item {
         blur: 28
         spread: -2
         offset: Qt.vector2d(0, 8)
-        color: Qt.rgba(0.0, 0.12, 0.25, 0.45)
+        color: Theme.glassShadow
     }
 
     Rectangle {
@@ -34,7 +34,7 @@ Item {
         anchors.fill: parent
         radius: g.radius
         gradient: Gradient {
-            GradientStop { position: 0.0; color: g.deep ? Theme.alpha(Theme.deep, 0.55) : Qt.lighter(g.tint, 1.25) }
+            GradientStop { position: 0.0; color: g.deep ? Theme.alpha(Theme.deep, 0.55) : Qt.lighter(g.tint, 1 + 0.25 * Theme.glassGradient) }
             GradientStop { position: 0.5; color: g.deep ? Theme.alpha(Theme.abyss, 0.62) : g.tint }
             GradientStop { position: 1.0; color: g.deep ? Theme.alpha(Theme.abyss, 0.72) : g.tintBottom }
         }
@@ -48,7 +48,7 @@ Item {
             radius: g.radius
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 1.0; color: Theme.alpha(Theme.accent, g.deep ? 0.22 : 0.30) }
+                GradientStop { position: 1.0; color: Theme.alpha(Theme.accent, (g.deep ? 0.22 : 0.30) * Theme.glassGlow) }
             }
         }
         // the gloss: a bright reflection over the top half
@@ -56,7 +56,8 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
             height: Math.min(parent.height * 0.5, 120)
             radius: Math.max(0, g.radius - 2)
-            opacity: g.glossStrength
+            opacity: g.glossStrength * Theme.glassGloss
+            visible: opacity > 0
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, g.deep ? 0.22 : 0.55) }
                 GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, g.deep ? 0.06 : 0.14) }
@@ -70,7 +71,7 @@ Item {
             radius: Math.max(0, g.radius - 1)
             color: "transparent"
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
+            border.color: Qt.rgba(1, 1, 1, 0.18 * Theme.glassRim)
         }
     }
 

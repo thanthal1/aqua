@@ -1,0 +1,23 @@
+{
+  "id": "eco",
+  "name": "Frutiger Eco",
+  "description": "Leaves, sunlight and clean energy behind green glass.",
+  "order": 4,
+  "palette": {
+    "aqua": "#4CC3E8", "ocean": "#2C8C5A", "mint": "#8EE07A", "lime": "#B5EB55",
+    "ice": "#F2FFE8", "teal": "#2F7A3E", "sky": "#A8D8F0",
+    "abyss": "#0D2A16", "deep": "#1B4D2A", "sunGold": "#FFE680", "coral": "#FF9A6A",
+    "textShadow": [0.02, 0.16, 0.05, 0.65]
+  },
+  "accent": "#7ED957", "accent2": "#4CC3E8",
+  "glass": {
+    "tint": [0.88, 0.97, 0.86], "alpha": 0.30,
+    "deep": [0.05, 0.20, 0.10], "deepAlpha": 0.55,
+    "inner": [0.25, 0.60, 0.20, 0.35],
+    "shadow": [0.0, 0.12, 0.04, 0.42]
+  },
+  "type": { "ui": "Open Sans", "display": "Nunito" },
+  "particles": { "kind": "leaves" },
+  "windows": "leaf",
+  "wallpapers": ["eco-globe", "eco-turbines", "eco-leaves"]
+}

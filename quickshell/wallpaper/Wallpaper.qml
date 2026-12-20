@@ -93,24 +93,36 @@ PanelWindow {
         x: win.zx(win.meta.bubbleZone); y: win.zy(win.meta.bubbleZone)
         width: win.zw(win.meta.bubbleZone); height: win.zh(win.meta.bubbleZone)
     }
+    // the style's particles: bubbles rising in the underwater zone (AQUA),
+    // embers rising off the whole screen, leaves drifting down, or slow motes
+    readonly property string pkind: Theme.particles
+    readonly property bool falling: pkind === "leaves"
+    readonly property bool inZone: pkind === "bubbles"
     Emitter {
         system: ps; group: "bubble"
-        x: bubbleZone.x; width: bubbleZone.width
-        y: bubbleZone.y + bubbleZone.height - 20; height: 20
-        emitRate: 5 * win.motion
-        lifeSpan: bubbleZone.height / 55 * 1000; lifeSpanVariation: 1500
-        size: 10; sizeVariation: 16; endSize: 26
-        velocity: AngleDirection { angle: 270; angleVariation: 8; magnitude: 55; magnitudeVariation: 25 }
+        x: win.inZone ? bubbleZone.x : 0; width: win.inZone ? bubbleZone.width : win.width
+        y: win.falling ? -40 : win.inZone ? bubbleZone.y + bubbleZone.height - 20 : win.height - 20; height: 20
+        emitRate: ({ bubbles: 5, embers: 6, leaves: 1.2, motes: 2.5 }[win.pkind] || 0) * win.motion
+        lifeSpan: win.inZone ? bubbleZone.height / 55 * 1000 : win.falling ? win.height / 38 * 1000 : win.height / 70 * 1000
+        lifeSpanVariation: 1500
+        size: win.falling ? 26 : win.pkind === "embers" ? 8 : 10
+        sizeVariation: win.falling ? 14 : win.pkind === "embers" ? 10 : 16
+        endSize: win.falling ? 22 : win.pkind === "embers" ? 2 : win.pkind === "motes" ? 18 : 26
+        velocity: AngleDirection { angle: win.falling ? 95 : 270; angleVariation: win.falling ? 25 : 8
+                                   magnitude: win.falling ? 38 : win.pkind === "bubbles" ? 55 : win.pkind === "embers" ? 85 : 30
+                                   magnitudeVariation: win.falling ? 15 : 25 }
     }
-    Wander { system: ps; groups: ["bubble"]; anchors.fill: parent; xVariance: 30; pace: 30 }
+    Wander { system: ps; groups: ["bubble"]; anchors.fill: parent; xVariance: win.falling ? 90 : win.pkind === "embers" ? 45 : 30; pace: win.falling ? 60 : 30 }
     // the bubbles pop when they reach the surface
-    Age { system: ps; groups: ["bubble"]; x: 0; width: win.width; y: bubbleZone.y - 6; height: 12; lifeLeft: 0 }
+    Age { system: ps; groups: ["bubble"]; enabled: win.inZone; x: 0; width: win.width; y: bubbleZone.y - 6; height: 12; lifeLeft: 0 }
     ImageParticle {
         system: ps; groups: ["bubble", "burst", "drop"]
-        source: "../assets/bubble.svg"
-        alpha: 0.85; alphaVariation: 0.15
-        rotationVariation: 30
-        entryEffect: ImageParticle.Scale
+        source: ({ embers: "../assets/ember.svg", leaves: "../assets/leaf.svg", motes: "../assets/mote.svg" }[win.pkind]) || "../assets/bubble.svg"
+        color: win.pkind === "motes" ? Theme.accent : "white"
+        alpha: win.pkind === "motes" ? 0.55 : 0.85; alphaVariation: 0.15
+        rotationVariation: win.falling ? 180 : 30
+        rotationVelocityVariation: win.falling ? 60 : 0
+        entryEffect: win.inZone ? ImageParticle.Scale : ImageParticle.Fade
     }
 
     // droplets splashing from spouts (the water pouring out of the globe)

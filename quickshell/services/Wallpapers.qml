@@ -198,6 +198,16 @@ Singleton {
                   "sh", Config.data.wallpaperFolder || ""]
         stdout: StdioCollector { onStreamFinished: { const l = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : []; if (!w.same(l, w.folderImages)) w.folderImages = l } }
     }
+    // choosing a style brings its first wallpaper that's installed
+    Connections {
+        target: Style
+        function onApplied(id, fresh) {
+            if (!fresh) return          // the style remembered a wallpaper
+            const p = Style.info(id)
+            const pick = p ? (p.wallpapers || []).find(n => w.names.includes(n)) : null
+            if (pick) Config.set("wallpaper", pick)
+        }
+    }
     readonly property string watchedFolder: Config.data.wallpaperFolder || ""
     onWatchedFolderChanged: { folderImages = []; folderScan.running = true }
 

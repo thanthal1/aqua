@@ -1,0 +1,25 @@
+{
+  "id": "evil",
+  "name": "Frutiger Evil",
+  "description": "The same glossy future, on fire.",
+  "order": 5,
+  "palette": {
+    "aqua": "#FF3B2F", "ocean": "#8C0F0F", "mint": "#FF8A3D", "lime": "#FFB23D",
+    "ice": "#FFE3D8", "teal": "#5A1410", "sky": "#C46A8A",
+    "abyss": "#120406", "deep": "#2A0A0A", "sunGold": "#FFB648", "coral": "#E0182D",
+    "textDim": [1.0, 0.86, 0.82, 0.7], "textShadow": [0.2, 0.0, 0.0, 0.7]
+  },
+  "accent": "#FF3B2F", "accent2": "#FFB23D",
+  "glass": {
+    "tint": [0.25, 0.06, 0.05], "alpha": 0.45,
+    "deep": [0.08, 0.01, 0.01], "deepAlpha": 0.70,
+    "inner": [0.80, 0.15, 0.05, 0.35],
+    "stroke": [1.0, 0.75, 0.65, 0.5], "strokeDim": [1.0, 0.75, 0.65, 0.22],
+    "shadow": [0.10, 0.0, 0.0, 0.6],
+    "gloss": 0.6, "glow": 1.0, "rim": 0.7, "gradient": 0.8
+  },
+  "particles": { "kind": "embers" },
+  "sounds": "ember",
+  "windows": "ember",
+  "wallpapers": ["evil-laptop", "evil-lava", "evil-smoke"]
+}

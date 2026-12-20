@@ -1,0 +1,29 @@
+{
+  "id": "aqua",
+  "name": "Frutiger Aqua",
+  "description": "Water and gel glass: AQUA's own look.",
+  "order": 0,
+  "palette": {
+    "aqua": "#00BFEA", "ocean": "#007ACD", "mint": "#79D9B0", "lime": "#B9ED73",
+    "ice": "#E6FAFF", "glass": "#FFFFFF", "teal": "#147F91", "sky": "#A4B9F4",
+    "abyss": "#04263F", "deep": "#0A3D62", "sunGold": "#FFE38A", "coral": "#FF8A7A",
+    "text": "#FFFFFF", "textDim": [1, 1, 1, 0.72], "textDark": "#063A5A",
+    "textShadow": [0.0, 0.18, 0.35, 0.65]
+  },
+  "accent": "#00BFEA", "accent2": "#79D9B0",
+  "glass": {
+    "tint": [0.86, 0.96, 1.0], "alpha": 0.30,
+    "deep": [0.02, 0.20, 0.33], "deepAlpha": 0.55,
+    "inner": [0.0, 0.48, 0.80, 0.35],
+    "stroke": [1, 1, 1, 0.65], "strokeDim": [1, 1, 1, 0.28],
+    "shadow": [0.0, 0.12, 0.25, 0.45],
+    "gloss": 1.0, "glow": 1.0, "rim": 1.0, "gradient": 1.0
+  },
+  "shape": { "radius": 1.0 },
+  "type": { "ui": "Open Sans", "display": "Nunito" },
+  "motion": { "speed": 1.0 },
+  "particles": { "kind": "bubbles" },
+  "sounds": "",
+  "windows": "sky",
+  "wallpapers": ["globe-ocean"]
+}

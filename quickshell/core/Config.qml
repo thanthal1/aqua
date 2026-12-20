@@ -24,6 +24,7 @@ Singleton {
 
     function set(key, value) { adapter[key] = value; file.writeAdapter() }
     function setIn(group, key, value) { adapter[group][key] = value; file.writeAdapter() }
+    function save() { file.writeAdapter() }
 
     FileView {
         id: file
@@ -35,6 +36,7 @@ Singleton {
 
         JsonAdapter {
             id: adapter
+            property string style: "aqua"            // a pack in quickshell/styles or ~/.config/aqua/styles
             property string accent: "#00BFEA"
             property string accentSecondary: "#79D9B0"
             // a folder name in ~/.local/share/aqua/wallpapers, or "auto" to rotate

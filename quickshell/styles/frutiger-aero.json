@@ -1,0 +1,22 @@
+{
+  "id": "frutiger-aero",
+  "name": "Frutiger Aero",
+  "description": "Green hills, blue sky, glossy glass in daylight.",
+  "order": 1,
+  "palette": {
+    "aqua": "#2FB8F0", "ocean": "#1A73D0", "mint": "#6FDC8C", "lime": "#9BE34A",
+    "ice": "#F0FFF4", "teal": "#1E8C6E", "sky": "#9CC8FF",
+    "abyss": "#0A3350", "deep": "#134A6E", "sunGold": "#FFE066", "coral": "#FF8A7A",
+    "textShadow": [0.02, 0.20, 0.25, 0.65]
+  },
+  "accent": "#6FDC5C", "accent2": "#2FB8F0",
+  "glass": {
+    "tint": [0.90, 0.98, 0.93], "alpha": 0.30,
+    "deep": [0.04, 0.24, 0.30], "deepAlpha": 0.55,
+    "inner": [0.20, 0.62, 0.30, 0.32],
+    "shadow": [0.0, 0.14, 0.18, 0.42]
+  },
+  "particles": { "kind": "bubbles" },
+  "windows": "leaf",
+  "wallpapers": ["aero-hills", "aero-aurora", "aero-dew"]
+}

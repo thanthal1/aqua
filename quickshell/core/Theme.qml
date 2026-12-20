@@ -4,60 +4,81 @@ import Quickshell
 import Quickshell.Services.UPower
 
 // AQUA design tokens. Every colour, radius, font and timing in the shell
-// comes from here so the whole desktop can be re-tinted from settings.json.
+// comes from here, and here comes from the active style pack (Style.qml),
+// so the whole desktop can change style from settings.json.
 Singleton {
     id: t
 
-    // ---- the core palette (Project AQUA spec) ----
-    readonly property color aqua:  "#00BFEA"
-    readonly property color ocean: "#007ACD"
-    readonly property color mint:  "#79D9B0"
-    readonly property color lime:  "#B9ED73"
-    readonly property color ice:   "#E6FAFF"
-    readonly property color glass: "#FFFFFF"
-    readonly property color teal:  "#147F91"
-    readonly property color sky:   "#A4B9F4"
+    // Every value below comes from the active style pack (core/Style.qml).
+    readonly property var pack: Style.pack
+    // a colour from a pack: "#RRGGBB" / "#AARRGGBB", or [r, g, b(, a)] in 0..1
+    function col(v) { return Array.isArray(v) ? Qt.rgba(v[0], v[1], v[2], v.length > 3 ? v[3] : 1) : v }
+    readonly property var pal: pack.palette
+    readonly property var mat: pack.glass
+
+    // ---- the palette ----
+    readonly property color aqua:  col(pal.aqua)
+    readonly property color ocean: col(pal.ocean)
+    readonly property color mint:  col(pal.mint)
+    readonly property color lime:  col(pal.lime)
+    readonly property color ice:   col(pal.ice)
+    readonly property color glass: col(pal.glass)
+    readonly property color teal:  col(pal.teal)
+    readonly property color sky:   col(pal.sky)
 
     // deeper supporting tones
-    readonly property color abyss:   "#04263F"
-    readonly property color deep:    "#0A3D62"
-    readonly property color sunGold: "#FFE38A"
-    readonly property color coral:   "#FF8A7A"
+    readonly property color abyss:   col(pal.abyss)
+    readonly property color deep:    col(pal.deep)
+    readonly property color sunGold: col(pal.sunGold)
+    readonly property color coral:   col(pal.coral)
 
-    // accent is configurable (settings.json "accent")
+    // accent is configurable (settings.json "accent"); choosing a style sets it
     readonly property color accent: Config.accent
     readonly property color accent2: Config.accentSecondary
 
     // ---- glass ----
     // transparency 0..1 from settings; 1 = most see-through
     readonly property real clarity: Config.transparency
-    readonly property color glassFill:      Qt.rgba(0.86, 0.96, 1.0, 0.30 - clarity * 0.16)
-    readonly property color glassFillDeep:  Qt.rgba(0.02, 0.20, 0.33, 0.55 - clarity * 0.20)
-    readonly property color glassStroke:    Qt.rgba(1, 1, 1, 0.65)
-    readonly property color glassStrokeDim: Qt.rgba(1, 1, 1, 0.28)
-    readonly property color glassInner:     Qt.rgba(0.0, 0.48, 0.80, 0.35)
-    readonly property color text:      "#FFFFFF"
-    readonly property color textDim:   Qt.rgba(1, 1, 1, 0.72)
-    readonly property color textDark:  "#063A5A"
-    readonly property color textShadow: Qt.rgba(0.0, 0.18, 0.35, 0.65)
+    readonly property color glassFill:      Qt.rgba(mat.tint[0], mat.tint[1], mat.tint[2], mat.alpha - clarity * 0.16)
+    readonly property color glassFillDeep:  Qt.rgba(mat.deep[0], mat.deep[1], mat.deep[2], mat.deepAlpha - clarity * 0.20)
+    readonly property color glassStroke:    col(mat.stroke)
+    readonly property color glassStrokeDim: col(mat.strokeDim)
+    readonly property color glassInner:     col(mat.inner)
+    readonly property color glassShadow:    col(mat.shadow)
+    readonly property real glassGloss: mat.gloss        // 0 = no reflection
+    readonly property real glassGlow: mat.glow          // 0 = no accent light at the bottom
+    readonly property real glassRim: mat.rim
+    readonly property real glassGradient: mat.gradient  // 0 = flat colour
+    readonly property color text:      col(pal.text)
+    readonly property color textDim:   col(pal.textDim)
+    readonly property color textDark:  col(pal.textDark)
+    readonly property color textShadow: col(pal.textShadow)
 
     // ---- shape ----
-    readonly property int radiusS: 10
-    readonly property int radiusM: 18
-    readonly property int radiusL: 28
-    readonly property int radiusXL: 40
+    readonly property real radiusScale: pack.shape.radius
+    function r(base) { return Math.round(base * radiusScale) }
+    readonly property int radiusS: r(10)
+    readonly property int radiusM: r(18)
+    readonly property int radiusL: r(28)
+    readonly property int radiusXL: r(40)
 
     // ---- type ----
-    readonly property string fontUi: "Open Sans"
-    readonly property string fontDisplay: "Nunito"
+    readonly property string fontUi: pack.type.ui
+    readonly property string fontDisplay: pack.type.display
     readonly property string fontMono: "JetBrainsMono Nerd Font"
     readonly property string fontIcon: "JetBrainsMono Nerd Font Propo"
+
+    // ---- the wallpaper's particles, the sound voice ----
+    readonly property string particles: pack.particles.kind
+    readonly property string soundVoice: pack.sounds || ""
 
     // ---- motion ----
     // animation intensity 0 (off) .. 2 (maximal), from settings
     readonly property real motion: Config.animationIntensity
     readonly property bool animate: motion > 0
-    function ms(base) { return motion <= 0 ? 0 : Math.round(base / Math.max(0.5, Math.min(motion, 1.5))) }
+    // the pack's speed: 1 = AQUA's own, below 1 is slower and calmer
+    readonly property real speed: pack.motion.speed
+    function ms(base) { return motion <= 0 ? 0 : Math.round(base / speed / Math.max(0.5, Math.min(motion, 1.5))) }
     readonly property int fast: ms(160)
     readonly property int normal: ms(320)
     readonly property int slow: ms(650)
