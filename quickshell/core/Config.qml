@@ -52,6 +52,9 @@ Singleton {
             property real soundVolume: 0.55
             property bool typingSounds: true      // a bubble pop per key typed, in any app
             property real typingVolume: 0.6       // on top of soundVolume
+            property string recordAudio: "system" // screen recordings: off | system | mic
+            property bool recordCountdown: true   // 3-2-1 before a recording starts
+            property string recordFolder: ""      // "" = ~/Videos/Recordings
             property bool use24h: false
             property string weatherLocation: ""        // "" = guess from IP, or "Paris", "48.85,2.35"
             property string units: "metric"           // metric | imperial

@@ -241,8 +241,8 @@ them too.
 A right-side glass panel with:
 
 - user, uptime, battery, lock and power;
-- toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power profile and
-  Gadgets. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
+- toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power profile,
+  Gadgets, Screenshot and Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
   works too; `qs -c aqua ipc call aqua wifi` / `bluetooth` open them):
   - **Wi-Fi:** nearby networks, the one you're on highlighted, saved ones
     marked. A new secured network opens a password field in its row. The
@@ -402,6 +402,38 @@ floating, borders) is saved by app-id in `~/.config/aqua/settings.json`
 and written to `~/.config/niri/aqua-rules.kdl`. niri applies it to every
 window that app opens, so closing and reopening an app, or rebooting,
 keeps it.
+
+### Screen recorder (`recorder/`, `services/Recorder.qml`)
+
+niri's own screenshot UI does stills (Print, or the Screenshot tile in the
+control center). Recording is AQUA's:
+
+- **Start it** with Mod+Shift+R, Ctrl+Print, the **Record screen** tile in
+  the control center, or `qs -c aqua ipc call aqua record`.
+- **The picker** dims the screen under deep-water glass. Drag out an area
+  (its real pixel size shows under it) or keep the whole screen, choose the
+  sound (None / What's playing / Microphone), and press **Record** or Enter.
+  Esc cancels.
+- A glossy **3-2-1 bubble** counts in over what's being recorded. The
+  overlay is gone before the first frame.
+- While recording, the bar shows a **red light and the time**. Click it, or
+  press the keybind again, to stop.
+- It saves to `~/Videos/Recordings` as H.264 + AAC `.mp4`. A **"Recording
+  saved"** bubble with a thumbnail offers Open / Show in Files.
+
+`scripts/aqua-record.sh` does the recording and works from a terminal too
+(`start`, `stop`, `status`):
+
+- Video comes from `wf-recorder`, through niri's screen-copy protocol.
+- It uses hardware H.264 when the GPU really can (it encodes one test frame
+  per boot to find out), and `libx264` on the CPU otherwise.
+- Sound is a separate `pw-record` stream joined to the video when you stop.
+  "What's playing" listens to the default output's monitor, so it never
+  switches a Bluetooth headset into its call-quality mode. Recording a
+  headset's own microphone does.
+
+IPC: `record` (picker, or stop), `recordScreen` (focused screen, no picker),
+`recordStop`, `recordState`.
 
 ### OSD (`osd/`)
 
@@ -634,6 +666,7 @@ XCursor theme with `xcursorgen` at 24–96px.
 | Mod+I | Settings |
 | Mod+Shift+A | Aqua look on/off for the focused app |
 | Mod+N | Do not disturb |
+| Mod+Shift+R / Ctrl+Print | Record the screen (again to stop) |
 | Mod+W / Mod+Shift+W | Preview time of day / next wallpaper |
 | Mod+Escape | Lock |
 | Mod+Shift+Escape | swaylock fallback |
@@ -664,6 +697,7 @@ control center.
 | `ecoOnPowerSaver` | `true`: the Power saver profile switches AQUA to Eco |
 | `sounds`, `soundVolume` | |
 | `typingSounds`, `typingVolume` | bubble pops while typing, in any app; volume on top of `soundVolume` |
+| `recordAudio`, `recordCountdown`, `recordFolder` | screen recordings: `"off"`, `"system"` or `"mic"`; the 3-2-1; `""` = `~/Videos/Recordings` |
 | `use24h`, `units`, `weatherLocation` | `weatherLocation` empty = IP guess |
 | `lockAfterMinutes` | 0 disables auto-lock |
 | `pinned` | dock app ids |
@@ -878,6 +912,18 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
    GTK applies one curve to every animated property, so buttons now use a
    quick ease-out with no overshoot. Found by reproducing it in a small
    GTK program that presses and sorts a column view header in code.
+26. **A screen recorder.** Asked for: record the screen, not just screenshot
+   it. Built with `wf-recorder` (video) and `pw-record` (sound), joined by
+   ffmpeg when you stop, with an AQUA picker, a 3-2-1 bubble, a red light in
+   the bar and a "Recording saved" bubble. Three things learned the hard
+   way:
+   - Recording sound through `wf-recorder` itself, from the default
+     microphone, switched the Bluetooth headphones into headset mode and
+     dropped their audio. "What's playing" now uses the output's monitor.
+   - A VA-API driver file proves nothing: Mesa ships AMD's on this Intel
+     laptop. The script encodes a test frame instead.
+   - Bash makes background jobs ignore SIGINT, so the recorder is stopped
+     with SIGTERM.
 
 ---
 

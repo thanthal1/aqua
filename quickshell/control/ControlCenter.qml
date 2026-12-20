@@ -194,6 +194,24 @@ PanelWindow {
                         checked: Ui.gadgets; onColor: Theme.aqua
                         onToggled: Ui.gadgets = !Ui.gadgets
                     }
+                    AquaToggle {
+                        Layout.fillWidth: true
+                        glyph: Recorder.gCamera; label: "Screenshot"
+                        sublabel: "Pick an area"
+                        checked: false; onColor: Theme.sky
+                        onToggled: { Ui.control = false; Recorder.screenshot() }
+                    }
+                    AquaToggle {
+                        Layout.fillWidth: true
+                        glyph: Recorder.active ? Recorder.gRecord : Recorder.gVideo; label: "Record screen"
+                        sublabel: Recorder.state === "recording" ? Recorder.fmt(Recorder.elapsed) + " · tap to stop"
+                                : Recorder.state === "saving" ? "Saving…" : "An area or everything"
+                        checked: Recorder.active; onColor: Theme.coral
+                        onToggled: {
+                            if (Recorder.state === "recording") Recorder.stop()
+                            else if (Recorder.state === "idle") { Ui.control = false; Recorder.pick() }
+                        }
+                    }
                 }
 
                 // wifi picker (the › on the Wi-Fi tile)

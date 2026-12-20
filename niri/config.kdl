@@ -91,6 +91,9 @@ binds {
     Print { screenshot; }
     Mod+Shift+S { screenshot; }
     Mod+Print { screenshot-window; }
+    // ── screen recording (press again to stop) ──
+    Mod+Shift+R  hotkey-overlay-title="Record the screen"    { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
+    Ctrl+Print   hotkey-overlay-title="Record the screen"    { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
 
     // ── hardware keys: routed through the shell for the glass OSD + sounds ──
     XF86AudioRaiseVolume allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "volume" "0.05"; }

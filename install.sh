@@ -44,7 +44,7 @@ PKGS=(
   niri noctalia-qs xdg-desktop-portal-gnome
   qt6-declarative qt6-multimedia qt6-shadertools qt6-5compat
   pipewire wireplumber sof-firmware brightnessctl playerctl networkmanager bluez bluez-utils
-  upower power-profiles-daemon libnotify wl-clipboard grim
+  upower power-profiles-daemon libnotify wl-clipboard grim wf-recorder ffmpeg
   imagemagick python-numpy xorg-xcursorgen librsvg
   kitty foot fuzzel swaylock cava mpv
   papirus-icon-theme qt6ct kvantum

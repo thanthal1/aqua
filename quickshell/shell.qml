@@ -22,6 +22,7 @@ import qs.lock
 import qs.widgets
 import qs.pets
 import qs.settings
+import qs.recorder
 import "settings/Pages.js" as SettingsIndex
 
 // Project AQUA — a Frutiger Aero desktop shell for niri.
@@ -50,6 +51,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; Osd {} }
     Variants { model: Quickshell.screens; Pets {} }
     Variants { model: Quickshell.screens; Robot {} }
+    Variants { model: Quickshell.screens; RecordPicker {} }
     Lock {}
     GadgetStudio {}
     Settings {}
@@ -146,6 +148,12 @@ ShellRoot {
         function setWallpaper(name: string): void { Config.set("wallpaper", name) }
         function setAnimation(v: real): void { Config.set("animationIntensity", v) }
         function warmApp(id: string): string { const e = Apps.byId(id); Apps.warm(e); return e && Apps.services[e.id] ? "warming " + e.id : "not warmable: " + id }
+        // screen recording: open the picker (or stop a recording), record the
+        // focused screen straight away, stop, and what it's doing
+        function record(): string { Recorder.toggle(); return Recorder.state }
+        function recordScreen(): string { if (Recorder.state === "idle") Recorder.begin({ output: Ui.focusedScreen ? Ui.focusedScreen.name : "" }); return Recorder.state }
+        function recordStop(): string { Recorder.stop(); return Recorder.state }
+        function recordState(): string { return JSON.stringify({ state: Recorder.state, elapsed: Recorder.elapsed, file: Recorder.file, folder: Recorder.folder }) }
         function addWallpaper(path: string): void { Wallpapers.addFile(path) }
         function removeWallpaper(name: string): void { Wallpapers.remove(name) }
         function wallpaperFolder(path: string): void { if (path) Config.set("wallpaperFolder", path); else Wallpapers.clearFolder() }

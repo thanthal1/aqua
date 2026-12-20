@@ -249,6 +249,56 @@ PanelWindow {
             }
         }
 
+        // screen recording: a blinking light and the time; click to stop
+        Rectangle {
+            id: recPill
+            visible: Recorder.active
+            Layout.preferredHeight: 30
+            Layout.preferredWidth: recRow.implicitWidth + 24
+            radius: 15
+            gradient: Gradient {
+                GradientStop { position: 0; color: recMa.containsMouse ? "#FF9C8C" : "#FF7A66" }
+                GradientStop { position: 0.5; color: "#E8483A" }
+                GradientStop { position: 1; color: "#A82A22" }
+            }
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75)
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
+                height: parent.height * 0.45; radius: 13
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.55) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.04) }
+                }
+            }
+            Row {
+                id: recRow
+                anchors.centerIn: parent
+                spacing: 7
+                Rectangle {
+                    width: 10; height: 10; radius: 5; color: "white"
+                    anchors.verticalCenter: parent.verticalCenter
+                    // it says "recording", so it blinks even in Eco
+                    SequentialAnimation on opacity {
+                        running: Recorder.state === "recording"; loops: Animation.Infinite
+                        NumberAnimation { to: 0.25; duration: 650 }
+                        NumberAnimation { to: 1; duration: 650 }
+                    }
+                }
+                Label {
+                    text: Recorder.state === "saving" ? "Saving…" : Recorder.fmt(Recorder.elapsed)
+                    size: 13; font.weight: Font.DemiBold; color: "white"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            MouseArea {
+                id: recMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Recorder.stop()
+            }
+        }
+
         Item { Layout.preferredWidth: 4 }
 
         StatusOrb { glyph: Net.glyph; tip: Net.connected ? Net.ssid : "Offline"; onClicked: Ui.control = !Ui.control }
