@@ -1,0 +1,66 @@
+{
+  "id": "dorfic",
+  "name": "DORFic",
+  "description": "White, hard-edged and orange: the future as a 2000s console.",
+  "order": 8,
+  "light": true,
+  "palette": {
+    "aqua": "#FF6A13",
+    "ocean": "#D9D9D4",
+    "mint": "#FF9A4D",
+    "lime": "#FFB37A",
+    "ice": "#FFFFFF",
+    "glass": "#FFFFFF",
+    "teal": "#8A8A85",
+    "sky": "#C9D6DE",
+    "abyss": "#E4E4E0",
+    "deep": "#EFEFEC",
+    "sunGold": "#FFB000",
+    "coral": "#E0182D",
+    "text": "#1E1E1E",
+    "textDim": [0.12, 0.12, 0.12, 0.62],
+    "textDark": "#1E1E1E",
+    "textShadow": [1, 1, 1, 0],
+    "onAccent": "#FFFFFF"
+  },
+  "accent": "#FF6A13",
+  "accent2": "#FFB000",
+  "glass": {
+    "tint": [0.97, 0.97, 0.96],
+    "alpha": 0.88,
+    "deep": [0.94, 0.94, 0.93],
+    "deepAlpha": 0.92,
+    "inner": [1, 0.42, 0.07, 0.18],
+    "stroke": [1, 1, 1, 0.9],
+    "strokeDim": [0, 0, 0, 0.12],
+    "shadow": [0, 0, 0, 0.25],
+    "clarity": 0.05,
+    "gloss": 0.15,
+    "glow": 0.5,
+    "rim": 0.3,
+    "gradient": 0.25
+  },
+  "shape": {
+    "radius": 0.1
+  },
+  "type": {
+    "ui": "Open Sans",
+    "display": "Ubuntu Condensed"
+  },
+  "motion": {
+    "speed": 1.4
+  },
+  "particles": {
+    "kind": "facets"
+  },
+  "sounds": "beep",
+  "windows": "amber",
+  "wallpapers": ["dorfic-wall", "dorfic-second"],
+  "grade": {
+    "tint": "#FF8A3D",
+    "tintPct": 12,
+    "vignette": "#8A8A85",
+    "night": "#1A1A22",
+    "glow": "#FF6A13"
+  }
+}

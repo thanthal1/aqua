@@ -39,7 +39,7 @@ Gadget {
     // dial
     Rectangle {
         id: face
-        width: 154; height: 154; radius: 77
+        width: 154; height: 154; radius: Theme.r(77)
         x: g.cx - 77; y: g.cy - 77
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.9)
         gradient: Gradient {
@@ -48,7 +48,7 @@ Gadget {
             GradientStop { position: 1; color: "#BFE3F7" }
         }
         // recess shadow under the rim
-        Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 5; border.color: Qt.rgba(0, 0.2, 0.45, 0.16) }
+        Rectangle { anchors.fill: parent; radius: Theme.r(width / 2); color: "transparent"; border.width: 5; border.color: Qt.rgba(0, 0.2, 0.45, 0.16) }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.64
             text: "AQUA"; font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 9; font.letterSpacing: 3
@@ -61,7 +61,7 @@ Gadget {
             required property int index
             readonly property bool major: index % 5 === 0
             x: g.cx - width / 2; y: g.cy - 70
-            width: major ? 3.5 : 1.4; height: major ? 10 : 5; radius: 1.5
+            width: major ? 3.5 : 1.4; height: major ? 10 : 5; radius: Theme.r(1.5)
             color: major ? "#0B4A9A" : Theme.alpha("#0B4A9A", 0.45)
             transform: Rotation { origin.x: width / 2; origin.y: 70; angle: index * 6 }
         }
@@ -85,7 +85,7 @@ Gadget {
         property real len: 60
         property real tail: 10
         x: g.cx - width / 2; y: g.cy - len
-        height: len + tail; radius: width / 2
+        height: len + tail; radius: Theme.r(width / 2)
         antialiasing: true
         transform: Rotation { origin.x: hand.width / 2; origin.y: hand.len; angle: hand.angle
             Behavior on angle { SpringAnimation { spring: 3; damping: 0.22; modulus: 360 } } }
@@ -101,10 +101,10 @@ Gadget {
     // domed crystal over the dial
     Rectangle {
         x: g.cx - 62; y: g.cy - 74
-        width: 124; height: 66; radius: 33
+        width: 124; height: 66; radius: Theme.r(33)
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.55) }
-            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.55) * Theme.glassGloss) }
+            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.0) * Theme.glassGloss) }
         }
     }
 }

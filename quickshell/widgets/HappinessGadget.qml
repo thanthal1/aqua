@@ -50,7 +50,7 @@ Gadget {
         AeroLcd {
             id: lcd
             x: 12; y: 10; width: parent.width - 24; height: 52
-            bezel: 5; radius: 10; cell: 1.4; pad: 5
+            bezel: 5; radius: Theme.r(10); cell: 1.4; pad: 5
             LcdText { col: 1; row: 0; text: Math.round(g.score * 100) + "% HAPPY" }
             LcdMarquee { col: 1; row: 11; cols: lcd.cols - 2; level: 0.7; text: g.why }
         }

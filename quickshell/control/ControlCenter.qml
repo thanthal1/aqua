@@ -30,7 +30,7 @@ PanelWindow {
     color: "transparent"
 
     BackgroundEffect.blurRegion: Region {
-        x: panel.x; y: panel.y; width: panel.width; height: panel.height; radius: 32
+        x: panel.x; y: panel.y; width: panel.width; height: panel.height; radius: Theme.r(32)
     }
 
 
@@ -45,7 +45,7 @@ PanelWindow {
         Behavior on height { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         x: Ui.control ? w.width - width - 12 : w.width + 30
         Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.9 } }
-        radius: 32
+        radius: Theme.r(32)
         tint: Qt.rgba(0.78, 0.94, 1.0, 0.22 - Theme.clarity * 0.1)
         tintBottom: Theme.alpha(Theme.ocean, 0.5)
 
@@ -88,7 +88,10 @@ PanelWindow {
                 width: 6
                 policy: flick.scrolls ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
             }
-            layer.enabled: true
+            // the fade at the scroll edges. Its layer turns translucent white
+            // into translucent grey, which dark glass wears well but light glass
+            // (Zen, DORFic) doesn't: there, tiles must stay light under dark text
+            layer.enabled: !Theme.lightGlass
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: fadeMask
@@ -253,7 +256,7 @@ PanelWindow {
                             implicitHeight: 38 + (asking ? 46 : 0)
                             Behavior on implicitHeight { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                             clip: true
-                            radius: 19
+                            radius: Theme.r(19)
                             color: active ? Theme.alpha(Theme.accent, 0.45) : rowMa.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(1, 1, 1, 0.1)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                             RowLayout {
@@ -333,7 +336,7 @@ PanelWindow {
                 GlassPanel {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 104
-                    radius: 22; shadow: false; deep: true
+                    radius: Theme.r(22); shadow: false; deep: true
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 14
                         AquaSlider {
@@ -378,7 +381,7 @@ PanelWindow {
                         required property var modelData
                         Layout.fillWidth: true
                         implicitHeight: nrow.implicitHeight + 20
-                        radius: 18
+                        radius: Theme.r(18)
                         color: Qt.rgba(1, 1, 1, 0.12)
                         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                         RowLayout {

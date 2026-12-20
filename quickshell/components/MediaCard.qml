@@ -8,7 +8,7 @@ import qs.services
 // its reflection, a live spectrum, glossy transport orbs.
 GlassPanel {
     id: card
-    radius: 24
+    radius: Theme.r(24)
     shadow: false
     deep: true
     implicitHeight: 150
@@ -21,7 +21,7 @@ GlassPanel {
             Layout.preferredWidth: 96; Layout.preferredHeight: 120
             Rectangle {
                 id: artFrame
-                width: 96; height: 96; radius: 16
+                width: 96; height: 96; radius: Theme.r(16)
                 clip: true
                 gradient: Gradient {
                     GradientStop { position: 0; color: Theme.accent }
@@ -43,14 +43,14 @@ GlassPanel {
                     visible: Media.art.length > 0
                 }
                 Item { id: artMask; anchors.fill: parent; layer.enabled: true; visible: false
-                    Rectangle { anchors.fill: parent; radius: 15 } }
+                    Rectangle { anchors.fill: parent; radius: Theme.r(15) } }
                 Glyph { anchors.centerIn: parent; text: "󰝚"; size: 40; visible: !Media.art }
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
-                    height: parent.height * 0.45; radius: 14
+                    height: parent.height * 0.45; radius: Theme.r(14)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.5) }
-                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) }
+                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.5) * Theme.glassGloss) }
+                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) }
                     }
                 }
             }

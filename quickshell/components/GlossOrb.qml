@@ -26,7 +26,7 @@ Item {
     // halo
     Rectangle {
         anchors.centerIn: parent
-        width: parent.width * 1.55; height: width; radius: width / 2
+        width: parent.width * 1.55; height: width; radius: Theme.r(width / 2)
         visible: orb.halo
         opacity: (orb.hovered ? 0.9 : orb.active ? 0.6 : 0)
         gradient: Gradient {
@@ -36,7 +36,7 @@ Item {
         }
         layer.enabled: true
         layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 24 }
-        Rectangle { anchors.centerIn: parent; width: parent.width * 0.7; height: width; radius: width / 2; color: Theme.alpha(orb.color, 0.75) }
+        Rectangle { anchors.centerIn: parent; width: parent.width * 0.7; height: width; radius: Theme.r(width / 2); color: Theme.alpha(orb.color, 0.75) }
         Behavior on opacity { NumberAnimation { duration: Theme.normal } }
     }
 
@@ -50,7 +50,7 @@ Item {
         Rectangle {
             id: body
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.r(width / 2)
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.lighter(orb.color, 1.35) }
                 GradientStop { position: 0.45; color: orb.color }
@@ -63,7 +63,7 @@ Item {
         // reaches the rim instead of floating as a pill inside it
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.r(width / 2)
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "transparent" }
                 GradientStop { position: 0.5; color: "transparent" }
@@ -86,11 +86,11 @@ Item {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.025
-            width: parent.width * 0.9; height: parent.height * 0.62; radius: width / 2
+            width: parent.width * 0.9; height: parent.height * 0.62; radius: Theme.r(width / 2)
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.9) }
-                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.22) }
-                GradientStop { position: 0.8; color: Qt.rgba(1, 1, 1, 0.0) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, (0.9) * Theme.glassGloss) }
+                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, (0.22) * Theme.glassGloss) }
+                GradientStop { position: 0.8; color: Qt.rgba(1, 1, 1, (0.0) * Theme.glassGloss) }
             }
         }
     }

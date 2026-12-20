@@ -19,7 +19,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; left: true; right: true; bottom: true }
     color: "transparent"
-    BackgroundEffect.blurRegion: Region { x: sheet.x; y: sheet.y; width: sheet.width; height: sheet.height; radius: 30 }
+    BackgroundEffect.blurRegion: Region { x: sheet.x; y: sheet.y; width: sheet.width; height: sheet.height; radius: Theme.r(30) }
 
     property date shown: new Date()
     readonly property date today: new Date()
@@ -43,7 +43,7 @@ PanelWindow {
         opacity: Ui.calendar ? 1 : 0
         Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-        radius: 30
+        radius: Theme.r(30)
         MouseArea { anchors.fill: parent }
 
         RowLayout {

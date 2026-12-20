@@ -37,6 +37,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property string style: "aqua"            // a pack in quickshell/styles or ~/.config/aqua/styles
+            property bool styleWallpaper: false     // choosing a style also changes the wallpaper
             property string accent: "#00BFEA"
             property string accentSecondary: "#79D9B0"
             // a folder name in ~/.local/share/aqua/wallpapers, or "auto" to rotate

@@ -23,11 +23,12 @@ Singleton {
     // step with styles/aqua.json (tests/styles checks they match).
     readonly property var defaults: ({
         name: "Frutiger Aqua",
+        light: false,      // light glass and dark text
         palette: {
             aqua: "#00BFEA", ocean: "#007ACD", mint: "#79D9B0", lime: "#B9ED73",
             ice: "#E6FAFF", glass: "#FFFFFF", teal: "#147F91", sky: "#A4B9F4",
             abyss: "#04263F", deep: "#0A3D62", sunGold: "#FFE38A", coral: "#FF8A7A",
-            text: "#FFFFFF", textDim: [1, 1, 1, 0.72], textDark: "#063A5A",
+            text: "#FFFFFF", textDim: [1, 1, 1, 0.72], textDark: "#063A5A", onAccent: "#FFFFFF",
             textShadow: [0.0, 0.18, 0.35, 0.65]
         },
         accent: "#00BFEA", accent2: "#79D9B0",
@@ -37,6 +38,7 @@ Singleton {
             inner: [0.0, 0.48, 0.80, 0.35],
             stroke: [1, 1, 1, 0.65], strokeDim: [1, 1, 1, 0.28],
             shadow: [0.0, 0.12, 0.25, 0.45],
+            clarity: 0.16,   // how much the glass-clarity slider thins it
             gloss: 1.0,      // the bright reflection over the top half
             glow: 1.0,       // the accent light rising from the bottom edge
             rim: 1.0,        // the faint inner rim
@@ -45,10 +47,11 @@ Singleton {
         shape: { radius: 1.0 },
         type: { ui: "Open Sans", display: "Nunito" },
         motion: { speed: 1.0 },
-        particles: { kind: "bubbles" },   // bubbles | embers | leaves | motes | none
+        particles: { kind: "bubbles" },   // bubbles | embers | leaves | petals | motes | facets | none
         sounds: "",                       // a voice folder in the sounds dir; "" = the original set
-        windows: "sky",                   // the window-glass palette (WindowRules: sky, lagoon, leaf, aurora, pearl, ember)
-        wallpapers: ["globe-ocean"]
+        windows: "sky",                   // the window-glass palette (WindowRules: sky … ember, graphite, amber)
+        wallpapers: ["globe-ocean", "aqua-wall", "aqua-second"],   // sets made by wallpapers/styles.sh
+        grade: {}                        // how styles.sh colours them (default: AQUA cyan)
     })
 
     // the active pack, as read from its file (merged over the defaults)
@@ -60,7 +63,7 @@ Singleton {
     property var list: []
 
     // emitted by apply(), so services can follow (wallpaper, window tint)
-    signal applied(string id, bool fresh)
+    signal applied(string id, bool wantsWallpaper)
 
     function merge(a, b) {
         const out = {}
@@ -75,34 +78,47 @@ Singleton {
 
     function info(id) { return list.find(p => p.id === id) || null }
 
-    // Switch style. Each style remembers your accent, wallpaper and window
-    // palette, so coming back to one brings back what you chose there; a
-    // style you haven't used yet starts from its pack. Services hear
-    // `applied` (fresh = no memory yet) and bring their part along.
+    // Switch style. Each style remembers your accent and window palette, so
+    // coming back to one brings back what you chose there; a style you
+    // haven't used yet starts from its pack. The wallpaper is only touched
+    // when you let styles change it (settings: styleWallpaper): then a style
+    // also remembers the wallpaper you had in it. Services hear
+    // `applied(id, wantsWallpaper)`: true = pick this style's own set.
     function apply(id) {
         const p = info(id)
         if (!p || patcher.running) return false
         const d = Config.data
         const mem = Object.assign({}, st.memory)
-        mem[st.id] = { accent: d.accent, accentSecondary: d.accentSecondary,
-                       wallpaper: d.wallpaper, aquaStyle: d.windows.aquaStyle }
+        const was = mem[st.id] || {}
+        mem[st.id] = { accent: d.accent, accentSecondary: d.accentSecondary, aquaStyle: d.windows.aquaStyle,
+                       wallpaper: d.styleWallpaper ? d.wallpaper : was.wallpaper }
         const back = p.id === st.id ? null : mem[p.id]
         const patch = { style: p.id, windows: {} }
         if (back) {
             patch.accent = back.accent; patch.accentSecondary = back.accentSecondary
             if (back.aquaStyle) patch.windows.aquaStyle = back.aquaStyle
-            if (back.wallpaper) patch.wallpaper = back.wallpaper
         } else {
             if (p.accent) patch.accent = p.accent
             if (p.accent2) patch.accentSecondary = p.accent2
             if (typeof p.windows === "string") patch.windows.aquaStyle = p.windows
         }
+        let wants = false
+        if (d.styleWallpaper) {
+            if (back && back.wallpaper) patch.wallpaper = back.wallpaper
+            else wants = true
+        }
         st.memory = mem
         memFile.setText(JSON.stringify(mem, null, 1) + "\n")
-        // One write to settings.json: setting the keys one by one on the
-        // live settings races the file's own save-and-reload, and loses some.
-        patcher.fresh = !back
-        patcher.target = p.id
+        return write(patch, p.id, wants)
+    }
+
+    // Change several settings at once, as one write to settings.json:
+    // setting keys one by one on the live settings races the file's own
+    // save-and-reload, and loses some. With `id`, `applied` follows.
+    function write(patch, id, wants) {
+        if (patcher.running) return false
+        patcher.wants = !!wants
+        patcher.target = id || ""
         patcher.command = ["python3", "-I", "-c", `
 import json, sys
 path, patch = sys.argv[1], json.loads(sys.argv[2])
@@ -116,14 +132,19 @@ with open(path, "r+") as f:
         patcher.running = true
         return true
     }
+    function remember(key, value) {
+        const mem = Object.assign({}, st.memory); mem[key] = value
+        st.memory = mem
+        memFile.setText(JSON.stringify(mem, null, 1) + "\n")
+    }
     Process {
         id: patcher
-        property bool fresh: false
+        property bool wants: false
         property string target: ""
         // once the settings have reloaded with the new style, services follow
-        onExited: code => { if (code === 0) follow.restart() }
+        onExited: code => { if (code === 0 && patcher.target) follow.restart() }
     }
-    Timer { id: follow; interval: 400; onTriggered: st.applied(patcher.target, patcher.fresh) }
+    Timer { id: follow; interval: 400; onTriggered: st.applied(patcher.target, patcher.wants) }
 
     readonly property string path: {
         const p = info(id)

@@ -29,7 +29,7 @@ Gadget {
             id: lcd
             x: parent.width * 0.11; y: parent.height * 0.15
             width: parent.width * 0.78; height: parent.height * 0.70
-            cushion: 0.35; radius: 16; cell: 1.9; pad: 8
+            cushion: 0.35; radius: Theme.r(16); cell: 1.9; pad: 8
             LcdText { col: 1; row: 1; px: 3
                 text: (g.hr < 10 && !g.h24 ? " " : "") + (g.h24 ? g.two(g.hr) : g.hr) + (g.t.getSeconds() % 2 ? " " : ":") + g.two(g.t.getMinutes()) }
             LcdText { col: lcd.cols - dotsWide - 1; row: 2; visible: !g.h24; text: g.t.getHours() < 12 ? "AM" : "PM" }

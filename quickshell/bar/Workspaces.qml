@@ -34,7 +34,7 @@ Item {
                 // glow
                 Rectangle {
                     anchors.centerIn: parent
-                    width: parent.width + 12; height: parent.height + 12; radius: height / 2
+                    width: parent.width + 12; height: parent.height + 12; radius: Theme.r(height / 2)
                     color: Theme.alpha(Theme.accent, 0.35)
                     visible: cell.modelData.focused
                     opacity: 0.5
@@ -47,7 +47,7 @@ Item {
                 Rectangle {
                     id: sphere
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: Theme.r(height / 2)
                     border.width: 1
                     border.color: Qt.rgba(1, 1, 1, cell.modelData.focused ? 0.95 : 0.6)
                     gradient: Gradient {
@@ -59,10 +59,10 @@ Item {
                     }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 2; width: parent.width - 8; height: parent.height * 0.45; radius: height / 2
+                        y: 2; width: parent.width - 8; height: parent.height * 0.45; radius: Theme.r(height / 2)
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.9) }
-                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.05) }
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.9) * Theme.glassGloss) }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.05) * Theme.glassGloss) }
                         }
                     }
                     Label {

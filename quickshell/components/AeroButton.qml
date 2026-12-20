@@ -21,7 +21,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.margins: -4
-        radius: b.round ? width / 2 : height / 2
+        radius: Theme.r(b.round ? width / 2 : height / 2)
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(0, 0.12, 0.35, 0.55) }
             GradientStop { position: 1.0; color: Qt.rgba(0.75, 0.93, 1, 0.55) }
@@ -35,7 +35,7 @@ Item {
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0.1, 0.35, 0.6); shadowBlur: 0.35; shadowVerticalOffset: b.down ? 0.5 : 2 }
         Rectangle {
             anchors.fill: parent
-            radius: b.round ? width / 2 : height / 2
+            radius: Theme.r(b.round ? width / 2 : height / 2)
             border.width: 1; border.color: Qt.rgba(0.45, 0.70, 0.90, 0.9)
             gradient: Gradient {
                 GradientStop { position: 0.0; color: b.down ? "#D8ECFA" : "#FFFFFF" }
@@ -47,7 +47,7 @@ Item {
         // hover sheen
         Rectangle {
             anchors.fill: parent
-            radius: b.round ? width / 2 : height / 2
+            radius: Theme.r(b.round ? width / 2 : height / 2)
             color: Theme.accent
             opacity: ma.containsMouse && !b.down ? 0.16 : 0
             Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -56,10 +56,10 @@ Item {
         Rectangle {
             x: parent.width * 0.14; y: parent.height * 0.06
             width: parent.width * 0.72; height: parent.height * 0.42
-            radius: height / 2
+            radius: Theme.r(height / 2)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.95) }
-                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.95) * Theme.glassGloss) }
+                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.1) * Theme.glassGloss) }
             }
         }
         Glyph {

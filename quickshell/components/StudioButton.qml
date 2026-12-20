@@ -12,7 +12,7 @@ Rectangle {
     signal clicked()
     implicitWidth: row.implicitWidth + 28
     implicitHeight: 34
-    radius: height / 2
+    radius: Theme.r(height / 2)
     opacity: enabled ? 1 : 0.45
     readonly property bool hot: ma.containsMouse && enabled
     gradient: Gradient {
@@ -25,17 +25,17 @@ Rectangle {
     Behavior on scale { NumberAnimation { duration: 90 } }
     // top gloss
     Rectangle {
-        x: 3; y: 2; width: parent.width - 6; height: parent.height * 0.45; radius: height / 2
-        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.45) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.02) } }
+        x: 3; y: 2; width: parent.width - 6; height: parent.height * 0.45; radius: Theme.r(height / 2)
+        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.45) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.02) * Theme.glassGloss) } }
     }
     Row {
         id: row
         anchors.centerIn: parent
         spacing: 7
         Glyph { visible: b.glyph !== ""; text: b.glyph; size: 14; anchors.verticalCenter: parent.verticalCenter
-            color: b.danger ? Theme.coral : "white" }
+            color: b.danger ? Theme.coral : Theme.text }
         Label { text: b.text; size: 12; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
-            color: b.danger ? Theme.coral : "white" }
+            color: b.danger ? Theme.coral : Theme.text }
     }
     MouseArea {
         id: ma

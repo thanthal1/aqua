@@ -16,7 +16,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: body.implicitHeight + 20
-        radius: 20
+        radius: Theme.r(20)
         color: Qt.rgba(1, 1, 1, 0.09)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.24)
         ColumnLayout {

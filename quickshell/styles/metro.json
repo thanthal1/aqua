@@ -1,0 +1,61 @@
+{
+  "id": "metro",
+  "name": "Frutiger Metro",
+  "description": "Flat black, square tiles and one bold colour.",
+  "order": 7,
+  "palette": {
+    "aqua": "#1BA1E2",
+    "ocean": "#1A1A1A",
+    "mint": "#00ABA9",
+    "lime": "#A4C400",
+    "ice": "#FFFFFF",
+    "glass": "#FFFFFF",
+    "teal": "#00ABA9",
+    "sky": "#1BA1E2",
+    "abyss": "#000000",
+    "deep": "#111111",
+    "sunGold": "#F0A30A",
+    "coral": "#E51400",
+    "textDim": [1, 1, 1, 0.65],
+    "textShadow": [0, 0, 0, 0]
+  },
+  "accent": "#A4C400",
+  "accent2": "#1BA1E2",
+  "glass": {
+    "tint": [0.07, 0.07, 0.07],
+    "alpha": 0.88,
+    "deep": [0.04, 0.04, 0.04],
+    "deepAlpha": 0.92,
+    "inner": [0, 0, 0, 0],
+    "stroke": [1, 1, 1, 0.12],
+    "strokeDim": [1, 1, 1, 0.06],
+    "shadow": [0, 0, 0, 0.35],
+    "gloss": 0,
+    "glow": 0,
+    "rim": 0,
+    "gradient": 0
+  },
+  "shape": {
+    "radius": 0
+  },
+  "type": {
+    "ui": "Open Sans",
+    "display": "Open Sans Light"
+  },
+  "motion": {
+    "speed": 1.5
+  },
+  "particles": {
+    "kind": "none"
+  },
+  "sounds": "click",
+  "windows": "graphite",
+  "wallpapers": ["metro-wall", "metro-second"],
+  "grade": {
+    "tint": "#A4C400",
+    "tintPct": 6,
+    "vignette": "#222222",
+    "night": "#101820",
+    "glow": "#1BA1E2"
+  }
+}

@@ -17,7 +17,7 @@ Gadget {
     property real t: 0
     NumberAnimation on t { from: 0; to: 1000; duration: 1000000; loops: Animation.Infinite; running: Theme.ambient }
     // cap
-    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 50; height: 26; radius: 10
+    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 50; height: 26; radius: Theme.r(10)
         gradient: Gradient { GradientStop { position: 0; color: "#E0F0F8" } GradientStop { position: 1; color: "#7AA0B8" } } }
     Item {
         id: lamp
@@ -40,9 +40,9 @@ Gadget {
                 PathQuad { x: 78; y: 150; controlX: 82; controlY: 70 }
                 PathQuad { x: 2; y: 150; controlX: 40; controlY: 176 }
                 PathQuad { x: 24; y: 0; controlX: -2; controlY: 70 } } } }
-    Rectangle { x: lamp.x + 18; y: lamp.y + 12; width: 8; height: 110; radius: 4; color: Qt.rgba(1, 1, 1, 0.4) }
+    Rectangle { x: lamp.x + 18; y: lamp.y + 12; width: 8; height: 110; radius: Theme.r(4); color: Qt.rgba(1, 1, 1, 0.4) }
     // base
-    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: 76; height: 60; radius: 16
+    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: 76; height: 60; radius: Theme.r(16)
         gradient: Gradient { GradientStop { position: 0; color: "#E0F0F8" } GradientStop { position: 0.5; color: "#8FB4CC" } GradientStop { position: 1; color: "#4F7590" } }
-        Rectangle { x: 8; y: 6; width: parent.width - 16; height: 12; radius: 6; color: Qt.rgba(1, 1, 1, 0.5) } }
+        Rectangle { x: 8; y: 6; width: parent.width - 16; height: 12; radius: Theme.r(6); color: Qt.rgba(1, 1, 1, 0.5) } }
 }

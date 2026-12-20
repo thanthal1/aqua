@@ -119,7 +119,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             Rectangle {
                 anchors.centerIn: parent
-                width: 118; height: 118; radius: 59
+                width: 118; height: 118; radius: Theme.r(59)
                 id: authRing
                 color: "transparent"
                 border.width: 4
@@ -152,10 +152,10 @@ Item {
             id: field
             anchors.top: who.bottom; anchors.topMargin: 14
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 340; height: 50; radius: 25
+            width: 340; height: 50; radius: Theme.r(25)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.42) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.16) }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.42) * Theme.glassGloss) }
+                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, (0.16) * Theme.glassGloss) }
                 GradientStop { position: 1; color: Theme.alpha(Theme.accent, 0.35) }
             }
             border.width: 1.5
@@ -167,7 +167,7 @@ Item {
                 Repeater {
                     model: Math.min(owner.password.length, 18)
                     Rectangle {
-                        width: 12; height: 12; radius: 6
+                        width: 12; height: 12; radius: Theme.r(6)
                         gradient: Gradient {
                             GradientStop { position: 0; color: "white" }
                             GradientStop { position: 1; color: Theme.accent }

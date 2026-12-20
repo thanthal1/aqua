@@ -123,17 +123,17 @@ PanelWindow {
     Rectangle {
         visible: pk.cut && Recorder.ui !== "flash"
         x: pk.selX - 2; y: pk.selY - 2; width: pk.selW + 4; height: pk.selH + 4
-        color: "transparent"; radius: 4
+        color: "transparent"; radius: Theme.r(4)
         border.width: 2; border.color: "white"
         Rectangle {
-            anchors.fill: parent; anchors.margins: -4; radius: 8; color: "transparent"
+            anchors.fill: parent; anchors.margins: -4; radius: Theme.r(8); color: "transparent"
             border.width: 4; border.color: Theme.alpha(pk.shot ? Theme.aqua : Theme.coral, 0.55)
         }
         Repeater {
             model: 4
             Rectangle {
                 required property int index
-                width: 12; height: 12; radius: 6
+                width: 12; height: 12; radius: Theme.r(6)
                 x: (index % 2 ? parent.width : 0) - 6; y: (index > 1 ? parent.height : 0) - 6
                 gradient: Gradient {
                     GradientStop { position: 0; color: "white" }
@@ -145,7 +145,7 @@ PanelWindow {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height + 10 > pk.height - 190 ? -height - 10 : parent.height + 10
-            width: sizeLabel.implicitWidth + 20; height: 26; radius: 13
+            width: sizeLabel.implicitWidth + 20; height: 26; radius: Theme.r(13)
             color: Theme.alpha(Theme.ocean, 0.85); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
             Label {
                 id: sizeLabel
@@ -184,7 +184,7 @@ PanelWindow {
         visible: pk.picking && !pk.dragging
         anchors.horizontalCenter: parent.horizontalCenter
         y: 80
-        width: hint.implicitWidth + 40; height: 40; radius: 20
+        width: hint.implicitWidth + 40; height: 40; radius: Theme.r(20)
         Label {
             id: hint
             anchors.centerIn: parent
@@ -203,7 +203,7 @@ PanelWindow {
         visible: pk.picking && !pk.dragging && Recorder.aim === "window"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: bar.top; anchors.bottomMargin: 14
-        width: Math.min(pk.width - 80, winRow.implicitWidth + 28); height: 60; radius: 22
+        width: Math.min(pk.width - 80, winRow.implicitWidth + 28); height: 60; radius: Theme.r(22)
         clip: true
         Row {
             id: winRow
@@ -216,7 +216,7 @@ PanelWindow {
                     id: chip
                     required property var modelData
                     required property int index
-                    width: Math.min(260, chipRow.implicitWidth + 24); height: 42; radius: 14
+                    width: Math.min(260, chipRow.implicitWidth + 24); height: 42; radius: Theme.r(14)
                     color: chipMa.containsMouse ? Theme.alpha(Theme.aqua, 0.45) : index === 0 ? Theme.alpha(Theme.aqua, 0.22) : Qt.rgba(1, 1, 1, 0.12)
                     border.width: 1; border.color: chipMa.containsMouse || index === 0 ? Theme.aqua : Qt.rgba(1, 1, 1, 0.4)
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -254,7 +254,7 @@ PanelWindow {
         visible: pk.picking && !pk.dragging
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: 110
-        width: row.implicitWidth + 28; height: 66; radius: 33
+        width: row.implicitWidth + 28; height: 66; radius: Theme.r(33)
         Row {
             id: row
             anchors.centerIn: parent
@@ -264,10 +264,10 @@ PanelWindow {
             Rectangle {
                 id: seg
                 anchors.verticalCenter: parent.verticalCenter
-                width: segRow.implicitWidth + 8; height: 46; radius: 23
+                width: segRow.implicitWidth + 8; height: 46; radius: Theme.r(23)
                 color: Qt.rgba(0, 0.12, 0.24, 0.35); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                 Rectangle {
-                    y: 4; height: parent.height - 8; radius: height / 2
+                    y: 4; height: parent.height - 8; radius: Theme.r(height / 2)
                     x: pk.shot ? 4 : shotSeg.width + 4
                     width: pk.shot ? shotSeg.width : recSeg.width
                     Behavior on x { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
@@ -280,10 +280,10 @@ PanelWindow {
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.85)
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
-                        height: parent.height * 0.45; radius: height / 2
+                        height: parent.height * 0.45; radius: Theme.r(height / 2)
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.7) }
-                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.05) }
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.7) * Theme.glassGloss) }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.05) * Theme.glassGloss) }
                         }
                     }
                 }
@@ -341,7 +341,7 @@ PanelWindow {
                 opacity: pk.ready ? 1 : 0.5
                 Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                 Rectangle {
-                    anchors.fill: parent; radius: 23
+                    anchors.fill: parent; radius: Theme.r(23)
                     scale: goMa.pressed && pk.ready ? 0.95 : 1
                     Behavior on scale { NumberAnimation { duration: Theme.fast } }
                     gradient: Gradient {
@@ -352,22 +352,22 @@ PanelWindow {
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.85)
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
-                        height: parent.height * 0.46; radius: 21
+                        height: parent.height * 0.46; radius: Theme.r(21)
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.6) }
-                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.04) }
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.6) * Theme.glassGloss) }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.04) * Theme.glassGloss) }
                         }
                     }
                     Row {
                         anchors.centerIn: parent
                         spacing: 8
-                        Label { visible: pk.shot; text: Recorder.gCamera; size: 17; color: "white"; anchors.verticalCenter: parent.verticalCenter }
-                        Rectangle { visible: !pk.shot; width: 14; height: 14; radius: 7; color: "white"; anchors.verticalCenter: parent.verticalCenter }
+                        Label { visible: pk.shot; text: Recorder.gCamera; size: 17; color: Theme.onAccent; anchors.verticalCenter: parent.verticalCenter }
+                        Rectangle { visible: !pk.shot; width: 14; height: 14; radius: Theme.r(7); color: "white"; anchors.verticalCenter: parent.verticalCenter }
                         Label {
                             id: goLabel
                             readonly property string what: Recorder.aim === "area" ? (pk.areaReady ? "area" : "an area") : Recorder.aim === "screen" ? "screen" : "window"
                             text: (pk.shot ? "Capture " : "Record ") + goLabel.what
-                            size: 14; font.weight: Font.DemiBold; color: "white"
+                            size: 14; font.weight: Font.DemiBold; color: Theme.onAccent
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -389,8 +389,8 @@ PanelWindow {
         Row {
             anchors.centerIn: parent
             spacing: 7
-            Label { text: segItem.glyph; size: 16; color: segItem.sel ? "white" : Theme.text; anchors.verticalCenter: parent.verticalCenter }
-            Label { id: segLbl; text: segItem.label; size: 13; font.weight: Font.DemiBold; color: segItem.sel ? "white" : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: segItem.glyph; size: 16; color: segItem.sel ? Theme.onAccent : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+            Label { id: segLbl; text: segItem.label; size: 13; font.weight: Font.DemiBold; color: segItem.sel ? Theme.onAccent : Theme.text; anchors.verticalCenter: parent.verticalCenter }
         }
         MouseArea { anchors.fill: parent; enabled: segItem.can; cursorShape: Qt.PointingHandCursor; onClicked: Recorder.setMode(segItem.value) }
     }
@@ -418,7 +418,7 @@ PanelWindow {
         Rectangle { id: whiteout; anchors.fill: parent; color: "white"; opacity: 0 }
         Rectangle {
             id: card
-            radius: 10; color: "white"
+            radius: Theme.r(10); color: "white"
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.9)
             opacity: 0
             Image {
@@ -462,25 +462,25 @@ PanelWindow {
         width: 150; height: 150
         Rectangle {
             id: bubble
-            anchors.fill: parent; radius: width / 2
+            anchors.fill: parent; radius: Theme.r(width / 2)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.75) }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.75) * Theme.glassGloss) }
                 GradientStop { position: 0.45; color: Theme.alpha(Theme.aqua, 0.7) }
                 GradientStop { position: 1; color: Theme.alpha(Theme.ocean, 0.85) }
             }
             border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.9)
             Rectangle {
                 x: parent.width * 0.2; y: parent.height * 0.08
-                width: parent.width * 0.6; height: parent.height * 0.36; radius: height / 2
+                width: parent.width * 0.6; height: parent.height * 0.36; radius: Theme.r(height / 2)
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.85) }
-                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) }
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.85) * Theme.glassGloss) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) }
                 }
             }
             Label {
                 anchors.centerIn: parent
                 text: Recorder.count
-                size: 72; font.weight: Font.Bold; color: "white"
+                size: 72; font.weight: Font.Bold; color: Theme.onAccent
             }
         }
         // each number pops in

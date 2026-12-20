@@ -1,0 +1,66 @@
+{
+  "id": "zen",
+  "name": "Frutiger Zen",
+  "description": "Pale stone, sage and still water. Calm, light, slow.",
+  "order": 6,
+  "light": true,
+  "palette": {
+    "aqua": "#7FB096",
+    "ocean": "#A9BFB0",
+    "mint": "#A8D5BA",
+    "lime": "#CFE3B4",
+    "ice": "#FFFFFF",
+    "glass": "#FFFFFF",
+    "teal": "#5E8C74",
+    "sky": "#BFD3DD",
+    "abyss": "#DCE4DC",
+    "deep": "#E9EEE8",
+    "sunGold": "#E8C98A",
+    "coral": "#D9826F",
+    "text": "#22332B",
+    "textDim": [0.13, 0.2, 0.17, 0.66],
+    "textDark": "#22332B",
+    "textShadow": [1, 1, 1, 0.55],
+    "onAccent": "#FFFFFF"
+  },
+  "accent": "#8FB59A",
+  "accent2": "#C9B28F",
+  "glass": {
+    "tint": [0.97, 0.98, 0.96],
+    "alpha": 0.8,
+    "deep": [0.93, 0.95, 0.92],
+    "deepAlpha": 0.88,
+    "inner": [0.56, 0.71, 0.6, 0.25],
+    "stroke": [1, 1, 1, 0.8],
+    "strokeDim": [0.35, 0.45, 0.4, 0.22],
+    "shadow": [0.1, 0.15, 0.12, 0.22],
+    "clarity": 0.06,
+    "gloss": 0.35,
+    "glow": 0.35,
+    "rim": 0.6,
+    "gradient": 0.4
+  },
+  "shape": {
+    "radius": 1.2
+  },
+  "type": {
+    "ui": "Nunito",
+    "display": "Nunito"
+  },
+  "motion": {
+    "speed": 0.7
+  },
+  "particles": {
+    "kind": "petals"
+  },
+  "sounds": "soft",
+  "windows": "pearl",
+  "wallpapers": ["zen-wall", "zen-second"],
+  "grade": {
+    "tint": "#E8F0E6",
+    "tintPct": 10,
+    "vignette": "#C9D4CC",
+    "night": "#2A3A44",
+    "glow": "#F5EFD8"
+  }
+}

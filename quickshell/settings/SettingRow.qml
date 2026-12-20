@@ -21,7 +21,7 @@ Item {
     Rectangle {
         id: glow
         anchors.fill: parent; anchors.margins: -4
-        radius: 14; opacity: 0
+        radius: Theme.r(14); opacity: 0
         color: Theme.alpha(Theme.aqua, 0.25); border.width: 2; border.color: Theme.aqua
         SequentialAnimation { id: fade; PauseAnimation { duration: 900 } NumberAnimation { target: glow; property: "opacity"; to: 0; duration: 900 } }
     }

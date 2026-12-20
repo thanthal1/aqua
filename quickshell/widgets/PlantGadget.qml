@@ -44,7 +44,7 @@ Gadget {
             AeroLcd {
                 id: lcd
                 x: 22; y: 26; width: 56; height: 28
-                bezel: 4; radius: 7; cell: 1.4; pad: 4; glare: false
+                bezel: 4; radius: Theme.r(7); cell: 1.4; pad: 4; glare: false
                 LcdText { col: Math.max(0, Math.floor((lcd.cols - dotsWide) / 2)); row: 1
                     text: Garden.thirst > 0.5 ? "THIRST" : "♥" + Math.round(Garden.growth * 100) + "%" }
             }
@@ -68,20 +68,20 @@ Gadget {
         Behavior on height { NumberAnimation { duration: 2000 } }
         transformOrigin: Item.Bottom
         rotation: g.sway + g.droop * 0.3
-        Rectangle { anchors.fill: parent; radius: 3; gradient: Gradient { GradientStop { position: 0; color: Theme.lime } GradientStop { position: 1; color: "#2F8F4E" } } }
+        Rectangle { anchors.fill: parent; radius: Theme.r(3); gradient: Gradient { GradientStop { position: 0; color: Theme.lime } GradientStop { position: 1; color: "#2F8F4E" } } }
         Repeater {
             model: Garden.leaves
             Rectangle {
                 required property int index
                 readonly property bool isLeft: index % 2 === 0
-                width: 34 - index * 1.2; height: 14; radius: 7
+                width: 34 - index * 1.2; height: 14; radius: Theme.r(7)
                 y: stem.height - 12 - index * (stem.height - 20) / Math.max(1, Garden.leaves)
                 x: isLeft ? -width + 3 : 3
                 transformOrigin: isLeft ? Item.Right : Item.Left
                 rotation: (isLeft ? 1 : -1) * (-25 + g.droop) + (isLeft ? 1 : -1) * g.sway
                 gradient: Gradient { GradientStop { position: 0; color: Theme.lime } GradientStop { position: 1; color: Theme.mix(Theme.mint, "#2F8F4E", 0.4) } }
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.6)
-                Rectangle { x: 4; y: 2; width: parent.width - 8; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.55) }
+                Rectangle { x: 4; y: 2; width: parent.width - 8; height: 4; radius: Theme.r(2); color: Qt.rgba(1, 1, 1, 0.55) }
             }
         }
         // flower
@@ -94,7 +94,7 @@ Gadget {
                 model: 6
                 Rectangle {
                     required property int index
-                    x: 12; y: 0; width: 12; height: 18; radius: 6
+                    x: 12; y: 0; width: 12; height: 18; radius: Theme.r(6)
                     color: "#FFB0D0"; border.width: 1; border.color: "white"
                     transformOrigin: Item.Bottom
                     rotation: index * 60

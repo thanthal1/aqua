@@ -30,6 +30,7 @@ var entries = [
     ["general", 0, "recordCountdown", "Screen recording count in", "record video countdown 3 2 1 timer"],
     ["general", 0, "recordFolder", "Screen recordings folder", "record video saved videos where"],
     ["appearance", 0, "style", "Style", "theme look frutiger aero aqua dark evil eco vista metro dorfic zen skin"],
+    ["appearance", 0, "styleWallpaper", "Change the wallpaper with the style", "theme background switch follow"],
     ["appearance", 0, "accent", "Accent colour", "colour color theme tint"],
     ["appearance", 0, "transparency", "Glass clarity", "transparency frosted blur opacity"],
     ["appearance", 0, "motion", "Animation", "motion movement reduce intensity"],

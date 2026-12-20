@@ -24,7 +24,7 @@ Gadget {
     Timer { interval: 45000; running: g.photos.length > 1; repeat: true; onTriggered: { g.idx = (g.idx + 1) % g.photos.length; Sound.play("drop", 0.2) } }
     AeroBody {
         anchors.fill: parent
-        kind: "rounded"; radius: 30
+        kind: "rounded"; radius: Theme.r(30)
         color: "#CFEAFB"; light: "#FFFFFF"; shade: "#7FAFD3"
         specularHeight: 0.3; specularInset: 0.05
         Item {
@@ -44,12 +44,12 @@ Gadget {
             }
             Rectangle {
                 width: parent.width; height: parent.height * 0.45
-                gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.30) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) } }
+                gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.30) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) } }
             }
             Text { anchors.centerIn: parent; visible: !g.photos.length; text: "Add photos to ~/Pictures"; color: "#BFE8FF"; font.family: Theme.fontUi; font.pixelSize: 12 }
         }
-        Item { id: m; anchors.fill: pic; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: 16 } }
-        Rectangle { anchors.fill: pic; anchors.margins: -2; radius: 18; color: "transparent"; border.width: 2; border.color: Qt.rgba(0.2, 0.45, 0.7, 0.45) }
+        Item { id: m; anchors.fill: pic; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: Theme.r(16) } }
+        Rectangle { anchors.fill: pic; anchors.margins: -2; radius: Theme.r(18); color: "transparent"; border.width: 2; border.color: Qt.rgba(0.2, 0.45, 0.7, 0.45) }
         AeroLed { x: 24; y: parent.height - 24; color: "#5CFF6A" }
         Text {
             x: (parent.width - width) / 2; y: parent.height - 28

@@ -10,7 +10,7 @@ Rectangle {
     readonly property var d: BluetoothService.pairingDevice
     visible: d !== null && BluetoothService.prompt !== ""
     implicitHeight: visible ? col.implicitHeight + 24 : 0
-    radius: 18
+    radius: Theme.r(18)
     color: Theme.alpha(Theme.sunGold, 0.18)
     border.width: 1.5; border.color: Theme.sunGold
     ColumnLayout {
@@ -30,7 +30,7 @@ Rectangle {
         Text {
             visible: BluetoothService.prompt !== "pin"
             text: BluetoothService.passkey.replace(/(\d{3})(\d{3})/, "$1 $2")
-            color: "white"; font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 30; font.letterSpacing: 4
+            color: Theme.text; font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 30; font.letterSpacing: 4
         }
         AquaField {
             id: pin

@@ -20,7 +20,7 @@ Gadget {
 
     // antenna
     Rectangle {
-        x: g.width * 0.80; y: 6; width: 4; height: 40; radius: 2
+        x: g.width * 0.80; y: 6; width: 4; height: 40; radius: Theme.r(2)
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "#9FB8CC" } GradientStop { position: 0.5; color: "#FFFFFF" } GradientStop { position: 1; color: "#7D98AE" } }
     }
@@ -40,7 +40,7 @@ Gadget {
             id: lcd
             x: parent.width * 0.09; y: parent.height * 0.17
             width: parent.width * 0.82; height: parent.height * 0.64
-            radius: 14; cell: 1.8; pad: 8
+            radius: Theme.r(14); cell: 1.8; pad: 8
             LcdIcon { col: 1; row: 0; px: 2; name: Daylight.isNight && Weather.kind === "sun" ? "night" : Weather.kind }
             LcdText { col: 30; row: 1; px: Weather.temp.length > 3 ? 2 : 3; text: Weather.ready ? Weather.temp : "--" }
             LcdText { col: lcd.cols - dotsWide - 1; row: 2; level: 0.55; text: "FEELS" }
@@ -70,7 +70,7 @@ Gadget {
             x: (parent.width - width) / 2; y: parent.height * 0.855
             text: (Weather.location || "WEATHER").toUpperCase()
             font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 10; font.letterSpacing: 2.5
-            color: Qt.rgba(1, 1, 1, 0.32); style: Text.Sunken; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
+            color: Theme.alpha(Theme.text, 0.32); style: Text.Sunken; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
         }
         AeroLed { x: parent.width * 0.13; y: parent.height * 0.875; on: Weather.ready; color: Weather.ready ? "#5CFF6A" : Theme.coral }
         AeroButton { width: 24; height: 24; x: parent.width * 0.84; y: parent.height * 0.835; glyph: "󰑐"; glyphSize: 12

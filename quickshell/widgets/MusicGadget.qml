@@ -37,7 +37,7 @@ Gadget {
             x: (parent.width - width) / 2; y: parent.height * 0.80
             text: "AQUAPOD"
             font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 11; font.letterSpacing: 3
-            color: Qt.rgba(1, 1, 1, 0.28)
+            color: Theme.alpha(Theme.text, 0.28)
             style: Text.Sunken; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
         }
 
@@ -45,7 +45,7 @@ Gadget {
             id: lcd
             x: parent.width * 0.215; y: parent.height * 0.11
             width: parent.width * 0.57; height: parent.height * 0.55
-            cushion: 0.7; radius: 18; bezel: 7; cell: 2.0; pad: 9
+            cushion: 0.7; radius: Theme.r(18); bezel: 7; cell: 2.0; pad: 9
 
             // status row
             LcdText { col: 1; row: 0; text: Media.playing ? "♬ PLAY" : g.pl ? "‖ PAUSE" : "■ STOP"; level: 0.85 }

@@ -13,7 +13,7 @@ ColumnLayout {
     property bool showAllWallpapers: false
     SettingsSection {
         title: "Style"
-        SettingRow { key: "style"; label: "Style"; description: "One choice sets colours, glass, corners, fonts, motion, the wallpaper's particles and sounds. Each style remembers the accent and wallpaper you pick while you're in it."; stacked: true
+        SettingRow { key: "style"; label: "Style"; description: "One choice sets colours, glass, corners, fonts, motion, the wallpaper's particles and sounds. Each style remembers the accent you pick while you're in it."; stacked: true
             ColumnLayout {
                 Flow {
                     Layout.preferredWidth: 600
@@ -28,7 +28,7 @@ ColumnLayout {
                             width: 156; height: 122
                             Rectangle {
                                 id: sframe
-                                width: 156; height: 96; radius: 16
+                                width: 156; height: 96; radius: Theme.r(16)
                                 border.width: sc.on ? 3 : 1
                                 border.color: sc.on ? Theme.lime : Qt.rgba(1, 1, 1, sma.containsMouse ? 0.8 : 0.4)
                                 gradient: Gradient {
@@ -38,13 +38,13 @@ ColumnLayout {
                                 }
                                 // a little pane of the style's glass, lit by its accent
                                 Rectangle {
-                                    x: 18; y: 20; width: 86; height: 44; radius: 10
+                                    x: 18; y: 20; width: 86; height: 44; radius: Theme.r(10)
                                     color: Qt.rgba(1, 1, 1, 0.18)
                                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.6)
-                                    Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 } height: 18; radius: 8; color: Qt.rgba(1, 1, 1, 0.35) }
+                                    Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 } height: 18; radius: Theme.r(8); color: Qt.rgba(1, 1, 1, 0.35) }
                                 }
-                                Rectangle { x: 116; y: 26; width: 22; height: 22; radius: 11; color: sc.modelData.accent || Theme.accent; border.width: 1; border.color: "white" }
-                                Rectangle { x: 116; y: 54; width: 22; height: 22; radius: 11; color: sc.sw[3] || Theme.lime; border.width: 1; border.color: "white" }
+                                Rectangle { x: 116; y: 26; width: 22; height: 22; radius: Theme.r(11); color: sc.modelData.accent || Theme.accent; border.width: 1; border.color: "white" }
+                                Rectangle { x: 116; y: 54; width: 22; height: 22; radius: Theme.r(11); color: sc.sw[3] || Theme.lime; border.width: 1; border.color: "white" }
                             }
                             Text {
                                 anchors { top: sframe.bottom; topMargin: 6; horizontalCenter: sframe.horizontalCenter }
@@ -61,6 +61,8 @@ ColumnLayout {
                 }
             }
         }
+        SettingRow { key: "styleWallpaper"; label: "Change the wallpaper with the style"; description: "Off: your wallpaper stays when you switch. On: each style brings its own, or the one you last used with it; off again gives you yours back."
+            AquaSwitch { checked: Config.data.styleWallpaper; onToggled: Wallpapers.setFollowStyle(!checked) } }
     }
     SettingsSection {
         title: "Colour & glass"
@@ -100,7 +102,7 @@ ColumnLayout {
                             width: 156; height: 116
                             Rectangle {
                                 id: frame
-                                width: 156; height: 96; radius: 16
+                                width: 156; height: 96; radius: Theme.r(16)
                                 color: Qt.rgba(1, 1, 1, 0.15)
                                 border.width: card.on ? 3 : 1
                                 border.color: card.on ? Theme.lime : Qt.rgba(1, 1, 1, cardMa.containsMouse ? 0.8 : 0.4)
@@ -125,9 +127,9 @@ ColumnLayout {
                                         visible: thumbImg.status !== Image.Ready
                                         gradient: Gradient {
                                             orientation: Gradient.Horizontal
-                                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.06) }
-                                            GradientStop { position: shim.shimmerPos; color: Qt.rgba(1, 1, 1, 0.22) }
-                                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.06) }
+                                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.06) * Theme.glassGloss) }
+                                            GradientStop { position: shim.shimmerPos; color: Qt.rgba(1, 1, 1, (0.22) * Theme.glassGloss) }
+                                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.06) * Theme.glassGloss) }
                                         }
                                         property real shimmerPos: 0.5
                                         SequentialAnimation on shimmerPos {
@@ -170,7 +172,7 @@ ColumnLayout {
                         visible: Wallpapers.all.length > 1
                         readonly property bool on: Config.data.wallpaper === "auto"
                         Rectangle {
-                            width: 156; height: 96; radius: 16
+                            width: 156; height: 96; radius: Theme.r(16)
                             color: rotMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.12)
                             border.width: parent.on ? 3 : 1
                             border.color: parent.on ? Theme.lime : Qt.rgba(1, 1, 1, 0.4)
@@ -184,7 +186,7 @@ ColumnLayout {
                     Item {
                         width: 156; height: 116
                         Rectangle {
-                            width: 156; height: 96; radius: 16
+                            width: 156; height: 96; radius: Theme.r(16)
                             color: addMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
                             Glyph { anchors.centerIn: parent; text: Wallpapers.adding ? "󰔟" : "󰐕"; size: 30
@@ -200,7 +202,7 @@ ColumnLayout {
                         width: 156; height: 116
                         visible: Wallpapers.all.length > page.wallpaperRows
                         Rectangle {
-                            width: 156; height: 96; radius: 16
+                            width: 156; height: 96; radius: Theme.r(16)
                             color: moreMa.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
                             Column {

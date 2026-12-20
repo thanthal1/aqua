@@ -13,7 +13,7 @@ import qs.core
 Item {
     id: body
     property string kind: "rounded"   // rounded | capsule | disc | pebble | dome | pod | tv | cell | pot
-    property real radius: 28           // for rounded
+    property real radius: Theme.r(28)           // for rounded
     property color color: Theme.accent // the plastic
     property color shade: Qt.darker(color, 1.9)
     property color light: Qt.lighter(color, 1.55)
@@ -130,7 +130,7 @@ Item {
         // bottom rim light (light bouncing back up through the plastic)
         Rectangle {
             width: parent.width * 0.62; height: Math.max(3, parent.height * 0.035)
-            radius: height / 2
+            radius: Theme.r(height / 2)
             x: (parent.width - width) / 2; y: parent.height - height - parent.height * 0.05
             color: Qt.rgba(0.8, 0.97, 1, 0.35 * body.gloss)
             layer.enabled: true
@@ -142,12 +142,12 @@ Item {
             y: parent.height * 0.025
             width: parent.width * (1 - 2 * body.specularInset)
             height: parent.height * body.specularHeight
-            radius: Math.min(width, height) / 2
+            radius: Theme.r(Math.min(width, height) / 2)
             opacity: body.gloss
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.78) }
-                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.22) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.02) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, (0.78) * Theme.glassGloss) }
+                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, (0.22) * Theme.glassGloss) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, (0.02) * Theme.glassGloss) }
             }
         }
     }

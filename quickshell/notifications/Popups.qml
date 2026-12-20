@@ -37,7 +37,7 @@ PanelWindow {
             y: it ? col.y + it.y : 0
             width: it ? it.width : 0
             height: it ? it.height : 0
-            radius: 26
+            radius: Theme.r(26)
         }
     }
 
@@ -62,7 +62,7 @@ PanelWindow {
                 GlassPanel {
                     id: glass
                     width: parent.width; height: parent.height
-                    radius: 26
+                    radius: Theme.r(26)
                     tintBottom: bubble.critical ? Theme.alpha(Theme.coral, 0.45) : Theme.alpha(Theme.ocean, 0.4)
                     x: parent.width
                     scale: 0.6
@@ -116,7 +116,7 @@ PanelWindow {
                             Label {
                                 text: bubble.modelData.body
                                 visible: text.length > 0
-                                size: 12; color: Qt.rgba(1, 1, 1, 0.88)
+                                size: 12; color: Theme.alpha(Theme.text, 0.88)
                                 textFormat: Text.StyledText
                                 Layout.fillWidth: true
                                 wrapMode: Text.Wrap; maximumLineCount: 4
@@ -129,9 +129,9 @@ PanelWindow {
                                     model: bubble.modelData.actions || []
                                     Rectangle {
                                         required property var modelData
-                                        height: 26; width: al.implicitWidth + 22; radius: 13
+                                        height: 26; width: al.implicitWidth + 22; radius: Theme.r(13)
                                         gradient: Gradient {
-                                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.5) }
+                                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.5) * Theme.glassGloss) }
                                             GradientStop { position: 1; color: Theme.alpha(Theme.accent, 0.5) }
                                         }
                                         border.width: 1; border.color: "white"
@@ -146,7 +146,7 @@ PanelWindow {
                     // countdown: a thin liquid line along the bottom
                     Rectangle {
                         anchors { left: parent.left; bottom: parent.bottom; leftMargin: 24; bottomMargin: 6 }
-                        height: 3; radius: 1.5
+                        height: 3; radius: Theme.r(1.5)
                         width: (parent.width - 48) * bubble.life
                         color: Theme.alpha(Theme.ice, 0.8)
                         visible: !bubble.critical

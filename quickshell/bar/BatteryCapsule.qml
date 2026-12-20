@@ -16,13 +16,13 @@ Item {
         id: shell
         anchors.fill: parent
         anchors.rightMargin: 4
-        radius: 13
+        radius: Theme.r(13)
         color: Qt.rgba(0, 0.15, 0.3, 0.35)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.7)
         clip: true
         Rectangle {
             id: liquid
-            x: 2; y: 2; height: parent.height - 4; radius: 11
+            x: 2; y: 2; height: parent.height - 4; radius: Theme.r(11)
             width: Math.max(height, (parent.width - 4) * b.pct)
             Behavior on width { NumberAnimation { duration: Theme.slow } }
             gradient: Gradient {
@@ -32,14 +32,14 @@ Item {
             }
             Rectangle {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
-                height: parent.height / 2; radius: 6; color: Qt.rgba(1, 1, 1, 0.45)
+                height: parent.height / 2; radius: Theme.r(6); color: Qt.rgba(1, 1, 1, 0.45)
             }
             // charging bubbles
             Repeater {
                 model: b.charging && Theme.animate ? 4 : 0
                 Rectangle {
                     required property int index
-                    width: 4; height: 4; radius: 2
+                    width: 4; height: 4; radius: Theme.r(2)
                     color: Qt.rgba(1, 1, 1, 0.85)
                     x: 6 + index * (liquid.width - 12) / 4
                     NumberAnimation on y { from: liquid.height; to: -4; duration: 1300 + index * 260; loops: Animation.Infinite; running: Theme.ambient }
@@ -54,6 +54,6 @@ Item {
     }
     Rectangle {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        width: 4; height: 10; radius: 2; color: Qt.rgba(1, 1, 1, 0.7)
+        width: 4; height: 10; radius: Theme.r(2); color: Qt.rgba(1, 1, 1, 0.7)
     }
 }

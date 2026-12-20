@@ -12,7 +12,17 @@
 #   - night: deep-blue relight, bloom on remaining highlights, a starfield
 #     blended into the sky only (masked by brightness so it never sits on
 #     the water or foreground)
+#
+# The grade's colours can be changed (a style grades its photos its own way);
+# unset, they are AQUA's cyan:
+#   TINT=#00BFEA TINT_PCT=22   the day colour wash (soft light)
+#   VIGNETTE=#3a6a95           the edge darkening
+#   NIGHT=#1A3A8A GLOW=#00BFEA the night relight, and its glowing highlights
+# A panorama far wider than the screen is fitted, not cropped: it sits on a
+# blurred, darkened copy of itself.
 set -euo pipefail
+TINT=${TINT:-#00BFEA}; TINT_PCT=${TINT_PCT:-22}; VIGNETTE=${VIGNETTE:-#3a6a95}
+NIGHT=${NIGHT:-#1A3A8A}; GLOW=${GLOW:-#00BFEA}
 src=${1:?image}; name=${2:?name}; size=${3:-2880x1800}; xoff=${4:-center}
 out=${XDG_DATA_HOME:-$HOME/.local/share}/aqua/wallpapers/$name
 mkdir -p "$out"
@@ -20,13 +30,20 @@ W=${size%x*}; H=${size#*x}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 # 1. crop to target aspect, then upscale
-read -r iw ih < <(magick identify -format '%w %h\n' "$src")
+read -r iw ih < <(magick identify -format '%w %h\n' "$src[0]")
+if (( iw * H > ih * W * 3 / 2 )); then
+  # far wider than the screen: fit the width, fill above and below with a blur
+  magick "$src[0]" -filter Lanczos -resize "${W}x" -unsharp 0x1.2+0.6+0.02 "$tmp/fit.png"
+  magick "$src[0]" -resize "${W}x${H}^" -gravity center -extent "${W}x${H}" -blur 0x$(( W / 60 )) -modulate 55,110,100 \
+    "$tmp/fit.png" -gravity center -compose over -composite "$tmp/base.png"
+else
 cw=$(( ih * W / H )); ch=$ih
 if (( cw > iw )); then cw=$iw; ch=$(( iw * H / W )); fi
 if [[ $xoff == center ]]; then xoff=$(( (iw - cw) / 2 )); fi
 yoff=$(( (ih - ch) / 2 ))
-magick "$src" -crop "${cw}x${ch}+${xoff}+${yoff}" +repage \
+magick "$src[0]" -crop "${cw}x${ch}+${xoff}+${yoff}" +repage \
   -filter Lanczos -resize "${W}x${H}!" -unsharp 0x1.2+0.6+0.02 "$tmp/base.png"
+fi
 
 # blend(in, out, op, pct, overlay-args...): composite the overlay at 100% with
 # the given operator, then dissolve that back over the input at pct% — the only
@@ -40,9 +57,9 @@ sz="${W}x${H}"
 
 # 2. day: vibrance, cyan-lifted shadows, highlight bloom, soft blue vignette
 magick "$tmp/base.png" -modulate 102,114,100 "$tmp/d0.png"
-blend "$tmp/d0.png" "$tmp/d1.png" soft-light 22 -size "$sz" xc:'#00BFEA'
+blend "$tmp/d0.png" "$tmp/d1.png" soft-light "$TINT_PCT" -size "$sz" xc:"$TINT"
 blend "$tmp/d1.png" "$tmp/d2.png" screen 40 "$tmp/d1.png" -colorspace gray -level 84%,100% -blur 0x$(( W / 100 )) -colorspace sRGB
-blend "$tmp/d2.png" "$tmp/d3.png" multiply 45 -size "$sz" radial-gradient:white-'#3a6a95'
+blend "$tmp/d2.png" "$tmp/d3.png" multiply 45 -size "$sz" radial-gradient:white-"$VIGNETTE"
 magick "$tmp/d3.png" -quality 93 "$out/day.jpg"
 
 wash() { # $1 name, $2 sky colour, $3 horizon colour, $4 brightness, $5 sat, $6 tint%, $7 glow%
@@ -59,7 +76,7 @@ wash dusk   '#6A5AC8' '#FF8A6A' 88  108 85 30
 
 # 3. night: relight blue, stars in the bright sky only, glowing highlights
 magick "$tmp/base.png" -modulate 45,85,100 "$tmp/n0.png"
-blend "$tmp/n0.png" "$tmp/n1.png" multiply 70 -size "$sz" xc:'#1A3A8A'
+blend "$tmp/n0.png" "$tmp/n1.png" multiply 70 -size "$sz" xc:"$NIGHT"
 magick "$tmp/base.png" -colorspace gray -level 60%,85% \
   \( -size "$sz" gradient:white-black -level 0,60% \) -compose multiply -composite \
   -blur 0x6 "$tmp/skymask.png"
@@ -67,7 +84,7 @@ magick -size "$sz" xc:black -seed 42 +noise Random -channel G -separate +channel
   -threshold 99.85% -morphology Dilate Disk:1 -blur 0x0.7 \
   "$tmp/skymask.png" -compose multiply -composite "$tmp/stars.png"
 magick "$tmp/n1.png" "$tmp/stars.png" -compose screen -composite "$tmp/n2.png"
-blend "$tmp/n2.png" "$tmp/n3.png" screen 55 "$tmp/base.png" -colorspace gray -level 90%,100% -blur 0x$(( W / 140 )) -colorspace sRGB -fill '#00BFEA' -tint 100
+blend "$tmp/n2.png" "$tmp/n3.png" screen 55 "$tmp/base.png" -colorspace gray -level 90%,100% -blur 0x$(( W / 140 )) -colorspace sRGB -fill "$GLOW" -tint 100
 magick "$tmp/n3.png" -quality 93 "$out/night.jpg"
 
 # 4. a small preview strip

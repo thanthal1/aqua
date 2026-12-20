@@ -38,7 +38,7 @@ PanelWindow {
         x: bar.margin + 30; y: bar.margin
         width: bar.width - x - bar.margin
         height: bar.barH
-        radius: bar.barH / 2
+        radius: Theme.r(bar.barH / 2)
     }
 
     // ---- left ----
@@ -93,7 +93,7 @@ PanelWindow {
             visible: room > 60 && Niri.focusedWindow
             Layout.preferredWidth: Math.max(0, Math.min(360, titleRow.implicitWidth + 24, room))
             clip: true
-            radius: 15
+            radius: Theme.r(15)
             color: Qt.rgba(1, 1, 1, 0.12)
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
             Row {
@@ -123,10 +123,10 @@ PanelWindow {
         anchors.verticalCenter: glass.verticalCenter
         height: 36
         width: clockRow.implicitWidth + 32
-        radius: 18
+        radius: Theme.r(18)
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, clockMa.containsMouse ? 0.45 : 0.32) }
-            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.10) }
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (clockMa.containsMouse ? 0.45 : 0.32) * Theme.glassGloss) }
+            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, (0.10) * Theme.glassGloss) }
             GradientStop { position: 1; color: Theme.alpha(Theme.accent, 0.35) }
         }
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.7)
@@ -186,7 +186,7 @@ PanelWindow {
             visible: Media.player !== null
             Layout.preferredHeight: 30
             Layout.preferredWidth: Math.min(260, mediaRow.implicitWidth + 20)
-            radius: 15
+            radius: Theme.r(15)
             color: Qt.rgba(1, 1, 1, 0.12)
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
             clip: true
@@ -218,7 +218,7 @@ PanelWindow {
                 visible: ["nm-applet", "blueman", "blueman-applet"].indexOf(modelData.id) < 0
                 Layout.preferredWidth: 26; Layout.preferredHeight: 26
                 Rectangle {
-                    anchors.fill: parent; radius: 13
+                    anchors.fill: parent; radius: Theme.r(13)
                     color: trayMa.containsMouse ? Qt.rgba(1, 1, 1, 0.3) : "transparent"
                     border.width: trayMa.containsMouse ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.6)
                 }
@@ -255,7 +255,7 @@ PanelWindow {
             visible: Recorder.active
             Layout.preferredHeight: 30
             Layout.preferredWidth: recRow.implicitWidth + 24
-            radius: 15
+            radius: Theme.r(15)
             gradient: Gradient {
                 GradientStop { position: 0; color: recMa.containsMouse ? "#FF9C8C" : "#FF7A66" }
                 GradientStop { position: 0.5; color: "#E8483A" }
@@ -264,10 +264,10 @@ PanelWindow {
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75)
             Rectangle {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
-                height: parent.height * 0.45; radius: 13
+                height: parent.height * 0.45; radius: Theme.r(13)
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.55) }
-                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.04) }
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.55) * Theme.glassGloss) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.04) * Theme.glassGloss) }
                 }
             }
             Row {
@@ -275,7 +275,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 7
                 Rectangle {
-                    width: 10; height: 10; radius: 5; color: "white"
+                    width: 10; height: 10; radius: Theme.r(5); color: "white"
                     anchors.verticalCenter: parent.verticalCenter
                     // it says "recording", so it blinks even in Eco
                     SequentialAnimation on opacity {
@@ -286,7 +286,7 @@ PanelWindow {
                 }
                 Label {
                     text: Recorder.state === "saving" ? "Saving…" : Recorder.fmt(Recorder.elapsed)
-                    size: 13; font.weight: Font.DemiBold; color: "white"
+                    size: 13; font.weight: Font.DemiBold; color: Theme.text
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }

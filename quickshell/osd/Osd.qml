@@ -22,7 +22,7 @@ PanelWindow {
     implicitWidth: 220; implicitHeight: 220
     color: "transparent"
     mask: Region {}
-    BackgroundEffect.blurRegion: Region { x: bubble.x; y: bubble.y; width: bubble.width; height: bubble.height; radius: bubble.width / 2 }
+    BackgroundEffect.blurRegion: Region { x: bubble.x; y: bubble.y; width: bubble.width; height: bubble.height; radius: Theme.r(bubble.width / 2) }
 
     readonly property bool aqua: Ui.osd === "aqua"
     readonly property real level: aqua ? (Ui.osdOn ? 0.78 : 0.1) : Ui.osd === "brightness" ? Brightness.value : Math.min(1, Audio.volume)
@@ -44,7 +44,7 @@ PanelWindow {
         Rectangle {
             id: globe
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.r(width / 2)
             color: Qt.rgba(0.85, 0.96, 1, 0.22)
             border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.85)
             // liquid
@@ -56,7 +56,7 @@ PanelWindow {
                     x: -parent.width * 0.3
                     y: parent.height * (1 - w.level)
                     Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
-                    radius: width * 0.42
+                    radius: Theme.r(width * 0.42)
                     rotation: 0
                     gradient: Gradient {
                         GradientStop { position: 0; color: Ui.osd === "brightness" ? Theme.sunGold : Theme.mix(Theme.accent, Theme.ice, 0.3) }
@@ -83,15 +83,15 @@ PanelWindow {
             anchors.fill: parent
             layer.enabled: true
             visible: false
-            Rectangle { anchors.fill: parent; radius: width / 2; color: "black" }
+            Rectangle { anchors.fill: parent; radius: Theme.r(width / 2); color: "black" }
         }
         // gloss
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 10; width: parent.width * 0.7; height: parent.height * 0.38; radius: height / 2
+            y: 10; width: parent.width * 0.7; height: parent.height * 0.38; radius: Theme.r(height / 2)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.85) }
-                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.02) }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.85) * Theme.glassGloss) }
+                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.02) * Theme.glassGloss) }
             }
         }
         Column {

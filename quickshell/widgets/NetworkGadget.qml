@@ -22,7 +22,7 @@ Gadget {
             x: index ? g.width * 0.78 : g.width * 0.18; y: 0
             width: 16; height: 54
             Rectangle {
-                x: 6; y: 8; width: 5; height: 46; radius: 2.5
+                x: 6; y: 8; width: 5; height: 46; radius: Theme.r(2.5)
                 rotation: index ? 8 : -8; transformOrigin: Item.Bottom
                 gradient: Gradient { orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Theme.ocean } GradientStop { position: 0.5; color: Qt.lighter(Theme.accent, 1.4) } GradientStop { position: 1; color: Theme.deep } }
@@ -47,7 +47,7 @@ Gadget {
             id: lcd
             x: parent.width * 0.11; y: parent.height * 0.15
             width: parent.width * 0.78; height: parent.height * 0.70
-            radius: 14; cell: 1.8; pad: 7
+            radius: Theme.r(14); cell: 1.8; pad: 7
             LcdMeter { col: lcd.cols - 15; row: 1; rows: 5; segments: 5; segW: 2; value: Net.signal / 100 }
             LcdMarquee { col: 1; row: 0; cols: lcd.cols - 18; text: Net.connected ? (Net.ssid || Net.kind) : "OFFLINE" }
             LcdText { col: 1; row: 9; text: "↓" + Net.human(Net.rxRate) }

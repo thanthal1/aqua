@@ -25,13 +25,13 @@ Gadget {
     }
     // white bezel + dial
     Rectangle {
-        x: g.cx - 80; y: g.cy - 80; width: 160; height: 160; radius: 80
+        x: g.cx - 80; y: g.cy - 80; width: 160; height: 160; radius: Theme.r(80)
         gradient: Gradient { GradientStop { position: 0; color: "#FFFFFF" } GradientStop { position: 0.5; color: "#D5EEFC" } GradientStop { position: 1; color: "#F0FAFF" } }
     }
     Rectangle {
-        x: g.cx - 73; y: g.cy - 73; width: 146; height: 146; radius: 73
+        x: g.cx - 73; y: g.cy - 73; width: 146; height: 146; radius: Theme.r(73)
         gradient: Gradient { GradientStop { position: 0; color: "#06307E" } GradientStop { position: 1; color: "#2A8CEB" } }
-        Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 6; border.color: Qt.rgba(0, 0.03, 0.15, 0.4) }
+        Rectangle { anchors.fill: parent; radius: Theme.r(width / 2); color: "transparent"; border.width: 6; border.color: Qt.rgba(0, 0.03, 0.15, 0.4) }
     }
     // lit arc up to the needle
     Shape {
@@ -54,7 +54,7 @@ Gadget {
             required property int index
             readonly property bool major: index % 2 === 0
             x: g.cx - width / 2; y: g.cy - 70
-            width: major ? 3 : 1.5; height: major ? 9 : 5; radius: 1
+            width: major ? 3 : 1.5; height: major ? 9 : 5; radius: Theme.r(1)
             color: Qt.rgba(0.85, 0.96, 1, major ? 0.95 : 0.6)
             transform: Rotation { origin.x: width / 2; origin.y: 70; angle: -120 + index * 24 }
         }
@@ -74,7 +74,7 @@ Gadget {
     }
     Rectangle {
         x: g.cx - 2; y: g.cy - 62
-        width: 4; height: 72; radius: 2
+        width: 4; height: 72; radius: Theme.r(2)
         color: Theme.coral
         antialiasing: true
         transform: Rotation { origin.x: 2; origin.y: 62; angle: -120 + 240 * g.frac
@@ -86,12 +86,12 @@ Gadget {
     AeroLcd {
         id: lcd
         x: g.cx - 44; y: g.cy + 26; width: 88; height: 30
-        bezel: 4; radius: 8; cell: 1.5; pad: 5; glare: false
+        bezel: 4; radius: Theme.r(8); cell: 1.5; pad: 5; glare: false
         LcdText { col: Math.max(0, Math.floor((lcd.cols - dotsWide) / 2)); row: 0; text: Net.human(g.total) }
     }
     // dial glass
     Rectangle {
-        x: g.cx - 60; y: g.cy - 72; width: 120; height: 60; radius: 30
-        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.32) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) } }
+        x: g.cx - 60; y: g.cy - 72; width: 120; height: 60; radius: Theme.r(30)
+        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.32) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) } }
     }
 }

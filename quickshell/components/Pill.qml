@@ -7,7 +7,7 @@ Rectangle {
     property bool on: false
     property string text: ""
     signal clicked()
-    implicitWidth: pl.implicitWidth + 20; implicitHeight: 26; radius: 13
+    implicitWidth: pl.implicitWidth + 20; implicitHeight: 26; radius: Theme.r(13)
     gradient: Gradient {
         GradientStop { position: 0; color: pill.on ? Qt.lighter(Theme.accent, 1.35) : Qt.rgba(1, 1, 1, 0.16) }
         GradientStop { position: 0.5; color: pill.on ? Theme.accent : Qt.rgba(1, 1, 1, 0.06) }

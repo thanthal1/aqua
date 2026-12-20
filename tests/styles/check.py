@@ -14,12 +14,12 @@ import glob, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 QS = os.path.join(ROOT, "quickshell")
 KEYS = {"id", "name", "description", "order", "palette", "accent", "accent2", "glass", "shape",
-        "type", "motion", "particles", "sounds", "windows", "wallpapers"}
+        "type", "motion", "particles", "sounds", "windows", "wallpapers", "grade", "light"}
 PALETTE = {"aqua", "ocean", "mint", "lime", "ice", "glass", "teal", "sky", "abyss", "deep",
-           "sunGold", "coral", "text", "textDim", "textDark", "textShadow"}
+           "sunGold", "coral", "text", "textDim", "textDark", "textShadow", "onAccent"}
 GLASS = {"tint", "alpha", "deep", "deepAlpha", "inner", "stroke", "strokeDim", "shadow",
-         "gloss", "glow", "rim", "gradient"}
-PARTICLES = {"bubbles", "embers", "leaves", "motes", "none"}
+         "gloss", "glow", "rim", "gradient", "clarity"}
+PARTICLES = {"bubbles", "embers", "leaves", "petals", "motes", "facets", "none"}
 HEX = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 
 rules = open(os.path.join(QS, "services/WindowRules.qml")).read()
@@ -53,7 +53,7 @@ def check(path):
         if k not in GLASS: errs.append(f"glass: unknown {k!r}")
         elif k in ("tint", "deep") and not colour(v, (3,)): errs.append(f"glass.{k}: want [r, g, b] in 0..1")
         elif k in ("inner", "stroke", "strokeDim", "shadow") and not colour(v, (4,)): errs.append(f"glass.{k}: want [r, g, b, a] in 0..1")
-        elif k in ("alpha", "deepAlpha") and not (isinstance(v, (int, float)) and 0 <= v <= 1): errs.append(f"glass.{k}: want 0..1")
+        elif k in ("alpha", "deepAlpha", "clarity") and not (isinstance(v, (int, float)) and 0 <= v <= 1): errs.append(f"glass.{k}: want 0..1")
         elif k in ("gloss", "glow", "rim", "gradient") and not (isinstance(v, (int, float)) and 0 <= v <= 3): errs.append(f"glass.{k}: want 0..3")
     r = p.get("shape", {}).get("radius", 1)
     if not (isinstance(r, (int, float)) and 0 <= r <= 2): errs.append("shape.radius: want 0..2")
@@ -64,6 +64,10 @@ def check(path):
     if p.get("windows", "sky") not in WINDOWS: errs.append(f"windows: {p.get('windows')!r} is not one of {sorted(WINDOWS)}")
     if p.get("sounds", "") not in VOICES: errs.append(f"sounds: {p.get('sounds')!r} is not one of {sorted(VOICES)}")
     if not isinstance(p.get("wallpapers", []), list): errs.append("wallpapers: want a list of collection names")
+    for k, v in p.get("grade", {}).items():
+        if k not in ("tint", "tintPct", "vignette", "night", "glow"): errs.append(f"grade: unknown {k!r}")
+        elif k == "tintPct" and not (isinstance(v, (int, float)) and 0 <= v <= 100): errs.append("grade.tintPct: want 0..100")
+        elif k != "tintPct" and not (isinstance(v, str) and HEX.fullmatch(v)): errs.append(f"grade.{k}: want #RRGGBB")
     if FONTS is not None:
         for k, f in p.get("type", {}).items():
             if f not in FONTS: warns.append(f"type.{k}: font {f!r} isn't installed")

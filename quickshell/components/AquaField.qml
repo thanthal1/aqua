@@ -17,11 +17,11 @@ Rectangle {
 
     implicitHeight: 32
     implicitWidth: 200
-    radius: 11
+    radius: Theme.r(11)
     gradient: Gradient {
         GradientStop { position: 0; color: Qt.rgba(0.02, 0.18, 0.40, 0.34) }
-        GradientStop { position: 0.3; color: Qt.rgba(1, 1, 1, 0.10) }
-        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.22) }
+        GradientStop { position: 0.3; color: Qt.rgba(1, 1, 1, (0.10) * Theme.glassGloss) }
+        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.22) * Theme.glassGloss) }
     }
     border.width: f.focused ? 1.6 : 1
     border.color: f.focused ? Theme.aqua : Qt.rgba(1, 1, 1, 0.4)

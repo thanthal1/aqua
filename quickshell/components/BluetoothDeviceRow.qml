@@ -11,7 +11,7 @@ Rectangle {
     property bool compact: false          // control center: no forget/auto-connect extras
     readonly property bool busy: BluetoothService.busy(device)
     implicitHeight: compact ? 40 : 52
-    radius: height / 2
+    radius: Theme.r(height / 2)
     color: device.connected ? Theme.alpha(Theme.accent, 0.45) : Qt.rgba(1, 1, 1, ma.containsMouse ? 0.18 : 0.1)
     border.width: 1; border.color: Qt.rgba(1, 1, 1, device.connected ? 0.7 : 0.3)
     Behavior on color { ColorAnimation { duration: Theme.fast } }

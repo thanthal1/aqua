@@ -17,7 +17,7 @@ Item {
     }
     Rectangle {   // halo
         anchors.centerIn: parent
-        width: parent.width * 3.2; height: width; radius: width / 2
+        width: parent.width * 3.2; height: width; radius: Theme.r(width / 2)
         gradient: Gradient {
             GradientStop { position: 0; color: "transparent" }
             GradientStop { position: 0.5; color: Theme.alpha(led.color, 0.35 * led.level) }
@@ -28,16 +28,16 @@ Item {
     }
     Rectangle {   // socket
         anchors.centerIn: parent
-        width: parent.width + 3; height: width; radius: width / 2
+        width: parent.width + 3; height: width; radius: Theme.r(width / 2)
         color: Qt.rgba(0, 0.1, 0.3, 0.5)
     }
     Rectangle {   // lens
         anchors.fill: parent
-        radius: width / 2
+        radius: Theme.r(width / 2)
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.lighter(led.color, 1.0 + 0.6 * led.level) }
             GradientStop { position: 1; color: Qt.darker(led.color, 2.6 - 1.4 * led.level) }
         }
-        Rectangle { x: parent.width * 0.22; y: parent.height * 0.12; width: parent.width * 0.4; height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, 0.85) }
+        Rectangle { x: parent.width * 0.22; y: parent.height * 0.12; width: parent.width * 0.4; height: width; radius: Theme.r(width / 2); color: Qt.rgba(1, 1, 1, 0.85) }
     }
 }

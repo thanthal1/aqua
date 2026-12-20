@@ -38,21 +38,21 @@ Gadget {
                 PathCubic { x: 45; y: 0; control1X: 2; control1Y: 45; control2X: 35; control2Y: 25 }
             }
         }
-        Rectangle { x: 22; y: 40; width: 16; height: 30; radius: 8; rotation: 20; color: Qt.rgba(1, 1, 1, 0.6) }
+        Rectangle { x: 22; y: 40; width: 16; height: 30; radius: Theme.r(8); rotation: 20; color: Qt.rgba(1, 1, 1, 0.6) }
         // eyes
         Row {
             x: 26; y: 62; spacing: 18
             Repeater { model: 2
-                Rectangle { width: 10; height: g.k === "night" ? 3 : 13; radius: 5; color: "#0A2540"
-                    Rectangle { x: 2; y: 2; width: 4; height: 4; radius: 2; color: "white"; visible: g.k !== "night" } } }
+                Rectangle { width: 10; height: g.k === "night" ? 3 : 13; radius: Theme.r(5); color: "#0A2540"
+                    Rectangle { x: 2; y: 2; width: 4; height: 4; radius: Theme.r(2); color: "white"; visible: g.k !== "night" } } }
         }
         // mouth
-        Rectangle { x: 38; y: 84; width: 14; height: g.k === "rain" || g.k === "storm" ? 4 : 7; radius: 4; color: "#0A2540" }
+        Rectangle { x: 38; y: 84; width: 14; height: g.k === "rain" || g.k === "storm" ? 4 : 7; radius: Theme.r(4); color: "#0A2540" }
         // sunglasses
         Row { visible: g.k === "sun"; x: 20; y: 58; spacing: 4
-            Repeater { model: 2; Rectangle { width: 22; height: 14; radius: 6; color: "#0A2540"; Rectangle { x: 3; y: 2; width: 8; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.5) } } } }
+            Repeater { model: 2; Rectangle { width: 22; height: 14; radius: Theme.r(6); color: "#0A2540"; Rectangle { x: 3; y: 2; width: 8; height: 4; radius: Theme.r(2); color: Qt.rgba(1, 1, 1, 0.5) } } } }
         // scarf
-        Rectangle { visible: g.k === "snow"; x: 8; y: 96; width: 74; height: 12; radius: 6; color: Theme.coral }
+        Rectangle { visible: g.k === "snow"; x: 8; y: 96; width: 74; height: 12; radius: Theme.r(6); color: Theme.coral }
         Text { visible: g.k === "night"; x: 70; y: 20; text: "z z"; font.pixelSize: 16; color: "white"; font.family: Theme.fontDisplay }
     }
     // umbrella
@@ -73,7 +73,7 @@ Gadget {
         AeroLcd {
             id: lcd
             x: 22; y: 7; width: parent.width - 44; height: 24
-            bezel: 4; radius: 8; cell: 1.3; pad: 4; glare: false
+            bezel: 4; radius: Theme.r(8); cell: 1.3; pad: 4; glare: false
             LcdMarquee { col: 0; row: 1; cols: lcd.cols
                 text: "DRIP: " + (({ sun: "SUNNY VIBES!", partly: "BIT CLOUDY", cloud: "GREY DAY", rain: "SPLASHY!", storm: "YIKES!", snow: "BRRR", night: "SLEEPING..." })[g.k] || "HI!") }
         }

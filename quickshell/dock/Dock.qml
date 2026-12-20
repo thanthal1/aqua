@@ -27,7 +27,7 @@ PanelWindow {
 
     mask: Region { item: hitArea }
     BackgroundEffect.blurRegion: Region {
-        x: shelf.x; y: shelf.y; width: shelf.width; height: shelf.height; radius: 22
+        x: shelf.x; y: shelf.y; width: shelf.width; height: shelf.height; radius: Theme.r(22)
     }
 
     // pinned first, then anything running that isn't pinned
@@ -80,7 +80,7 @@ PanelWindow {
         height: 58
         x: (dock.width - width) / 2
         y: dock.height - height - 10
-        radius: 22
+        radius: Theme.r(22)
         glossStrength: 0.7
         tint: Qt.rgba(0.85, 0.97, 1.0, 0.26 - Theme.clarity * 0.12)
         Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
@@ -88,7 +88,7 @@ PanelWindow {
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10 }
             anchors.bottomMargin: 5
-            height: 2; radius: 1
+            height: 2; radius: Theme.r(1)
             color: Qt.rgba(1, 1, 1, 0.75)
         }
     }
@@ -154,7 +154,7 @@ PanelWindow {
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: shelf.y + shelf.height - 19 - row.y
-                    width: cell.focused ? 18 : 7; height: 7; radius: 3.5
+                    width: cell.focused ? 18 : 7; height: 7; radius: Theme.r(3.5)
                     visible: cell.running
                     Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
                     gradient: Gradient {
@@ -169,7 +169,7 @@ PanelWindow {
                     visible: ma.containsMouse
                     anchors.horizontalCenter: icon.horizontalCenter
                     y: icon.y - 34
-                    width: nl.implicitWidth + 20; height: 26; radius: 13
+                    width: nl.implicitWidth + 20; height: 26; radius: Theme.r(13)
                     color: Theme.alpha(Theme.abyss, 0.78)
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.6)
                     Label { id: nl; anchors.centerIn: parent; size: 12
@@ -221,7 +221,7 @@ PanelWindow {
         // separator + overview + launcher
         Item {
             width: 24; height: dock.iconSize * 2
-            Rectangle { x: 11; y: dock.iconSize * 0.75; width: 2; height: dock.iconSize * 0.7; radius: 1; color: Qt.rgba(1, 1, 1, 0.5) }
+            Rectangle { x: 11; y: dock.iconSize * 0.75; width: 2; height: dock.iconSize * 0.7; radius: Theme.r(1); color: Qt.rgba(1, 1, 1, 0.5) }
         }
         Item {
             width: dock.slot; height: dock.iconSize * 2

@@ -19,7 +19,7 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: 20
+        radius: Theme.r(20)
         scale: ma.pressed ? 0.95 : 1
         Behavior on scale { SpringAnimation { spring: 5; damping: 0.25 } }
         gradient: Gradient {
@@ -32,10 +32,10 @@ Item {
         Behavior on border.color { ColorAnimation { duration: Theme.normal } }
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
-            height: parent.height * 0.48; radius: 18
+            height: parent.height * 0.48; radius: Theme.r(18)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, tg.checked ? 0.6 : 0.3) }
-                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.02) }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (tg.checked ? 0.6 : 0.3) * Theme.glassGloss) }
+                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.02) * Theme.glassGloss) }
             }
         }
         Row {
@@ -67,7 +67,7 @@ Item {
         Rectangle { anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             width: 1; height: parent.height * 0.5; color: Qt.rgba(1, 1, 1, 0.45) }
         Rectangle {
-            anchors.centerIn: parent; width: 28; height: 28; radius: 14
+            anchors.centerIn: parent; width: 28; height: 28; radius: Theme.r(14)
             color: chev.containsMouse || tg.expanded ? Qt.rgba(1, 1, 1, 0.28) : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.fast } }
         }

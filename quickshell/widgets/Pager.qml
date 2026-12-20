@@ -40,7 +40,7 @@ Item {
             id: lcd
             x: parent.height * 0.32; y: parent.height * 0.13
             width: parent.width - parent.height * 0.32 - 62; height: parent.height * 0.74
-            radius: 14; cell: 1.7; pad: 7
+            radius: Theme.r(14); cell: 1.7; pad: 7
             LcdText { col: 1; row: 0; level: 0.55; text: pg.header }
             LcdText { col: lcd.cols - dotsWide - 1; row: 0; level: 0.55; text: (pg.page + 1) + "/" + pg.pages }
             Repeater {
@@ -60,7 +60,7 @@ Item {
             x: parent.width - 58; y: parent.height * 0.80
             text: pg.mark
             font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 7; font.letterSpacing: 1.5
-            color: Qt.rgba(1, 1, 1, 0.4)
+            color: Theme.alpha(Theme.text, 0.4)
         }
     }
 }

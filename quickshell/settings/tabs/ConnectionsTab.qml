@@ -38,7 +38,7 @@ ColumnLayout {
                 readonly property bool saved: Net.known.indexOf(modelData.ssid) >= 0
                 Layout.fillWidth: true; spacing: 6
                 Rectangle {
-                    Layout.fillWidth: true; implicitHeight: 48; radius: 24
+                    Layout.fillWidth: true; implicitHeight: 48; radius: Theme.r(24)
                     color: nw.modelData.active ? Theme.alpha(Theme.accent, 0.45) : Qt.rgba(1, 1, 1, nma.containsMouse ? 0.18 : 0.1)
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
                     MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true }

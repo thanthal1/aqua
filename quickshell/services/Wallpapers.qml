@@ -21,14 +21,28 @@ Singleton {
     readonly property string defaultName: "globe-ocean"
     property var names: []          // collection
     property var folderImages: []   // absolute paths from the wallpaper folder
-    readonly property var all: names.concat(folderImages)
+    // A style's own sets (wallpapers/styles.sh makes them) are only offered,
+    // and only rotated through, when you let styles change the wallpaper.
+    readonly property var styleSets: {
+        const s = []
+        for (const p of Style.list) for (const n of (p.wallpapers || [])) if (n !== defaultName) s.push(n)
+        return s
+    }
+    readonly property var styleOwn: { const p = Style.info(Style.id); return p ? (p.wallpapers || []).filter(n => names.includes(n)) : [] }
+    readonly property bool followStyle: Config.data.styleWallpaper && styleOwn.length > 0
+    readonly property var mine: names.filter(n => !styleSets.includes(n))
+    // what the picker shows: yours, the folder's, and the style's own if it may
+    readonly property var all: (followStyle ? styleOwn.filter(n => !mine.includes(n)).concat(mine) : mine).concat(folderImages)
+    // what "auto" rotates through
+    readonly property var pool: followStyle ? styleOwn : mine.concat(folderImages)
     property int rotation: 0
     property int revision: 0        // bumped when graded versions replace an image
     readonly property string current: {
-        if (all.length === 0) return ""
         const pick = Config.data.wallpaper
-        if (pick && pick !== "auto" && all.includes(pick)) return pick
-        if (pick === "auto") return all[rotation % all.length]
+        // a set you picked yourself stays, even a style's
+        if (pick && pick !== "auto" && (names.includes(pick) || folderImages.includes(pick))) return pick
+        if (pick === "auto" && pool.length) return pool[rotation % pool.length]
+        if (all.length === 0) return ""
         return names.includes(defaultName) ? defaultName : all[0]
     }
     // these test `current` itself, not a separate isFile property: when the
@@ -198,14 +212,29 @@ Singleton {
                   "sh", Config.data.wallpaperFolder || ""]
         stdout: StdioCollector { onStreamFinished: { const l = Config.data.wallpaperFolder ? text.split("\n").filter(s => s.length) : []; if (!w.same(l, w.folderImages)) w.folderImages = l } }
     }
-    // choosing a style brings its first wallpaper that's installed
+    // choosing a style brings its own wallpaper, if you let it
     Connections {
         target: Style
-        function onApplied(id, fresh) {
-            if (!fresh) return          // the style remembered a wallpaper
+        function onApplied(id, wants) {
+            if (!wants) return
             const p = Style.info(id)
-            const pick = p ? (p.wallpapers || []).find(n => w.names.includes(n)) : null
-            if (pick) Config.set("wallpaper", pick)
+            const own = p ? (p.wallpapers || []).filter(n => w.names.includes(n)) : []
+            // "auto" already follows the style (it rotates through `pool`)
+            if (own.length && Config.data.wallpaper !== "auto") Config.set("wallpaper", own[0])
+        }
+    }
+    // the "Change the wallpaper with the style" switch. On: the style's own
+    // set (or the one you last had in it) now; off: your own wallpaper back.
+    function setFollowStyle(on) {
+        const pick = Config.data.wallpaper
+        if (on) {
+            Style.remember("_yours", pick)
+            const m = Style.memory[Style.id]
+            const next = (m && m.wallpaper) || (styleOwn.length ? styleOwn[0] : "")
+            Style.write(pick !== "auto" && next ? { styleWallpaper: true, wallpaper: next } : { styleWallpaper: true })
+        } else {
+            const yours = Style.memory._yours
+            Style.write(yours ? { styleWallpaper: false, wallpaper: yours } : { styleWallpaper: false })
         }
     }
     readonly property string watchedFolder: Config.data.wallpaperFolder || ""
@@ -230,5 +259,5 @@ Singleton {
     }
     Timer { interval: 30000; running: true; repeat: true; triggeredOnStart: true
             onTriggered: { scan.running = true; if (w.watchedFolder) folderScan.running = true } }
-    Timer { interval: (Config.data.rotateHours || 3) * 3600 * 1000; running: w.all.length > 1; repeat: true; onTriggered: w.next() }
+    Timer { interval: (Config.data.rotateHours || 3) * 3600 * 1000; running: w.pool.length > 1; repeat: true; onTriggered: w.next() }
 }

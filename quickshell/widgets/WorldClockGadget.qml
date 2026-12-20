@@ -22,13 +22,13 @@ Gadget {
     }
     AeroBody {
         anchors.fill: parent
-        kind: "rounded"; radius: 26
+        kind: "rounded"; radius: Theme.r(26)
         color: Theme.mix(Theme.teal, Theme.accent, 0.5)
         specularHeight: 0.42
         AeroLcd {
             id: lcd
             x: 12; y: 10; width: parent.width - 24; height: parent.height - 20
-            radius: 14; cell: 1.7; pad: 7; bezel: 6
+            radius: Theme.r(14); cell: 1.7; pad: 7; bezel: 6
             Repeater {
                 model: g.cities
                 Item {

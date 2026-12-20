@@ -28,7 +28,7 @@ Gadget {
         specularHeight: 0.5
     }
     Rectangle {
-        x: 97; y: 192; width: 10; height: 26; radius: 3
+        x: 97; y: 192; width: 10; height: 26; radius: Theme.r(3)
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "#8FA9BE" } GradientStop { position: 0.45; color: "#FFFFFF" } GradientStop { position: 1; color: "#6D889E" } }
     }

@@ -12,7 +12,7 @@ Row {
         Rectangle {
             required property string modelData
             readonly property bool on: sw.value.toUpperCase() === modelData
-            width: 30; height: 30; radius: 15
+            width: 30; height: 30; radius: Theme.r(15)
             gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(modelData, 1.4) } GradientStop { position: 1; color: modelData } }
             border.width: on ? 3 : 1; border.color: on ? "white" : Qt.rgba(1, 1, 1, 0.5)
             scale: ma.containsMouse ? 1.15 : 1

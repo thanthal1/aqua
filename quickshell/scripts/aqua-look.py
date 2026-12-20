@@ -56,6 +56,8 @@ PALETTES = {
     "aurora": {"shift": 32,  "sat": 0.95, "light": 0.0,  "tint": ("#86B4FF", "#9CF2D8")},
     "pearl":  {"shift": 4,   "sat": 0.4,  "light": 0.05, "tint": ("#F2FCFF", "#93DAFF")},
     "ember":  {"shift": 174, "sat": 1.1,  "light": 0.0,  "tint": ("#FF8A5C", "#FF3B2F")},
+    "graphite": {"shift": -120, "sat": 0.2, "light": 0.0, "tint": ("#3A3A3A", "#A4C400")},
+    "amber":  {"shift": 190, "sat": 1.05, "light": 0.04, "tint": ("#FFD2A8", "#FF6A13")},
 }
 
 changed = []

@@ -121,12 +121,55 @@ The shell lives in `quickshell/`, entry point `shell.qml`.
 
 | File | Role |
 |---|---|
-| `Theme` | Palette, accent, glass alpha from settings, radii, fonts (Open Sans UI, Nunito display, JetBrainsMono Nerd icons), the motion scale. |
+| `Theme` | Design tokens read from the active style: palette, accent, glass material, radii (`Theme.r()`), fonts, the motion scale, particles and sound voice. |
+| `Style` | Loads style packs, lists them, switches style (see [Styles](#styles)). |
 | `Config` | `~/.config/aqua/settings.json` via `FileView` + `JsonAdapter`. Live-reloads in both directions. |
 | `Sound` | `pw-play` wrapper with volume and debounce. Silent when sounds are off. |
 | `Ui` | Which popups are open, DnD, gadgets visible. |
 | `Session` | Lock, log out, suspend, reboot, power off. |
 | `Pointer` | Cursor position over the desktop, so pets and the cat can follow it. |
+
+### Styles
+
+One choice changes the whole look. AQUA ships nine styles, all from the
+2004–2013 "Frutiger" family:
+
+| Style | Look | Particles | Sounds |
+|---|---|---|---|
+| Frutiger Aqua | water and gel glass (the original look) | bubbles | original |
+| Frutiger Aero | green hills, blue sky, glossy glass | bubbles | original |
+| Aero | frosted window glass, a soft sheen, smaller corners | light motes | original |
+| Dark Aero | black glass, a neon edge | light motes | `deep` |
+| Frutiger Eco | leaves and clean energy behind green glass | falling leaves | original |
+| Frutiger Evil | the same glossy future, on fire | rising embers | `ember` |
+| Frutiger Zen | pale stone, sage, still water; dark text on light glass | falling petals | `soft` |
+| Frutiger Metro | flat black, square tiles, Zune lime | none | `click` |
+| DORFic | white, hard edges, orange | drifting facets | `beep` |
+
+- **Choosing.** Settings › Appearance › Style, or
+  `qs -c aqua ipc call aqua style <id>` (`styles` lists the ids).
+- **What a style sets.** Palette, glass (tint, gloss, glow, rim, gradient),
+  corner roundness, fonts, motion speed, the wallpaper's particles, the sound
+  voice, the window palette for the Aqua look, and the accent. Each style
+  remembers the accent and window palette you chose while in it.
+- **Wallpaper.** A style only changes the wallpaper if you turn on
+  *Change the wallpaper with the style*. Then each style brings its own sets,
+  and "Rotate" cycles through those. With it off, style sets are hidden from
+  the picker and from rotation.
+- **Packs.** `quickshell/styles/<id>.json`; your own go in
+  `~/.config/aqua/styles/<id>.json` and win over a shipped one with the same
+  id. A pack only lists what it changes; the rest comes from the defaults in
+  `core/Style.qml`, which are Frutiger Aqua. `tests/styles/check.py` checks
+  packs (`python3 -I tests/styles/check.py my-pack.json`).
+- **Style wallpapers.** `wallpapers/styles.sh [folder] [style ...]` grades
+  `<folder>/<style>/wall.*` and `second.*` (default folder
+  `~/Pictures/aqua-styles`) into the sets `<style>-wall` and `<style>-second`,
+  in the colours of the pack's `grade`. The photos aren't in git; each set's
+  `meta.json` records where its photo came from.
+- **Sound voices** are made by `sounds/generate.py` from the original sounds:
+  `deep` (lower, darker), `ember` (detuned, driven), `soft` (rounder, more
+  room), `click` (just the attack), `beep` (stepped, coarse). A name missing
+  from a voice falls back to the original.
 
 ### Services (`services/`)
 
@@ -1142,6 +1185,9 @@ derivative of KvRoughGlass; `LICENSES/GPL-3.0-or-later.txt`).
 
 - **Code, shaders, sounds, cursors and SVG assets:** written for this project.
 - **Wallpaper photos:** supplied by the user and **not distributed**; they are kept out of git.
+  The style photos are the user's too, with their own licences (some CC0,
+  some CC BY 4.0 needing credit); `wallpapers/styles.sh` copies each one's
+  credit into its set's `meta.json`.
 - **Fonts:** Open Sans and Nunito (OFL), JetBrains Mono Nerd Font (OFL/MIT).
 - **Icons and themes:** Papirus icons (GPL-3). Kvantum AquaGlass is derived
   from KvRoughGlass by Pedram Pourang (GPL-3).

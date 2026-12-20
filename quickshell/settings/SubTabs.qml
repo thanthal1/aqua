@@ -14,7 +14,7 @@ Row {
             required property string modelData
             required property int index
             readonly property bool on: st.current === index
-            width: tl.implicitWidth + 32; height: 32; radius: 16
+            width: tl.implicitWidth + 32; height: 32; radius: Theme.r(16)
             gradient: Gradient {
                 GradientStop { position: 0; color: on ? Qt.lighter(Theme.aqua, 1.25) : Qt.rgba(1, 1, 1, ma.containsMouse ? 0.2 : 0.1) }
                 GradientStop { position: 1; color: on ? Theme.ocean : Qt.rgba(1, 1, 1, 0.05) }

@@ -82,7 +82,7 @@ Scope {
             // ── glass body ──────────────────────────────────────────────
             Rectangle {
                 anchors.fill: parent
-                radius: 22
+                radius: Theme.r(22)
                 gradient: Gradient {
                     GradientStop { position: 0; color: Theme.alpha(Theme.deep, 0.78) }
                     GradientStop { position: 0.5; color: Theme.alpha(Theme.ocean, 0.60) }
@@ -90,8 +90,8 @@ Scope {
                 }
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
                 Rectangle {
-                    x: 1; y: 1; width: parent.width - 2; height: 80; radius: 21
-                    gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.28) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) } }
+                    x: 1; y: 1; width: parent.width - 2; height: 80; radius: Theme.r(21)
+                    gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.28) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) } }
                 }
             }
 
@@ -99,7 +99,7 @@ Scope {
             Rectangle {
                 id: sidebar
                 x: 12; y: 12; width: 236; height: parent.height - 24
-                radius: 18
+                radius: Theme.r(18)
                 color: Qt.rgba(0, 0.05, 0.18, 0.28)
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
 
@@ -130,7 +130,7 @@ Scope {
                         model: win.results
                         delegate: Rectangle {
                             required property var modelData
-                            width: parent.width; height: 44; radius: 12
+                            width: parent.width; height: 44; radius: Theme.r(12)
                             color: rma.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : "transparent"
                             Column {
                                 x: 12; anchors.verticalCenter: parent.verticalCenter
@@ -156,7 +156,7 @@ Scope {
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: win.pageId === modelData.id
-                            width: parent.width; height: 42; radius: 14
+                            width: parent.width; height: 42; radius: Theme.r(14)
                             gradient: Gradient {
                                 GradientStop { position: 0; color: on ? Qt.lighter(Theme.aqua, 1.25) : Qt.rgba(1, 1, 1, pma.containsMouse ? 0.16 : 0) }
                                 GradientStop { position: 1; color: on ? Theme.ocean : Qt.rgba(1, 1, 1, pma.containsMouse ? 0.06 : 0) }
@@ -164,7 +164,7 @@ Scope {
                             border.width: on ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.8)
                             Rectangle {   // gloss on the selected page
                                 visible: parent.on
-                                x: 3; y: 2; width: parent.width - 6; height: parent.height * 0.45; radius: 12
+                                x: 3; y: 2; width: parent.width - 6; height: parent.height * 0.45; radius: Theme.r(12)
                                 color: Qt.rgba(1, 1, 1, 0.25)
                             }
                             Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData.g; size: 17 }

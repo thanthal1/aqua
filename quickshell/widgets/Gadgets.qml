@@ -102,7 +102,7 @@ PanelWindow {
         x: Ui.gadgetMenu ? Math.min(Ui.gadgetMenu.x, desk.width - width - 8) : 0
         y: Ui.gadgetMenu ? Math.min(Ui.gadgetMenu.y, desk.height - height - 8) : 0
 
-        GlassPanel { anchors.fill: parent; radius: 18; shadow: true }
+        GlassPanel { anchors.fill: parent; radius: Theme.r(18); shadow: true }
         MouseArea { anchors.fill: parent }   // swallow clicks between rows
         Column {
             id: col
@@ -125,7 +125,7 @@ PanelWindow {
                 ].filter(r => r.show)
                 delegate: Rectangle {
                     required property var modelData
-                    width: col.width; height: 34; radius: 11
+                    width: col.width; height: 34; radius: Theme.r(11)
                     color: ma.containsMouse ? Qt.rgba(1, 1, 1, 0.32) : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Glyph {

@@ -202,8 +202,31 @@ def voice_ember(sig):
     return np.stack([lowpass(s[:, c], 4200) for c in range(2)], axis=1)
 
 
+def voice_soft(sig):
+    # Frutiger Zen: rounder and further away, a bell heard across water
+    s = np.stack([lowpass(sig[:, c], 1800) for c in range(2)], axis=1)
+    return np.stack([reverb(s[:, c], 0.45, 2.2) for c in range(2)], axis=1)
+
+
+def voice_click(sig):
+    # Frutiger Metro: only the attack, bright and dry, a tap on glass
+    s = repitch(sig, 1.25)
+    n = min(len(s), int(SR * 0.16))
+    s = s[:n] - np.stack([lowpass(s[:n, c], 900) for c in range(2)], axis=1)
+    return s * np.exp(-np.arange(n) / SR * 28)[:, None]
+
+
+def voice_beep(sig):
+    # DORFic: up a fourth, sampled coarse and stepped, like a 2000s console
+    s = repitch(sig, 1.33)
+    hold = 4                                    # 12 kHz sample-and-hold
+    s = np.repeat(s[::hold], hold, axis=0)[:len(s)]
+    s = np.round(s / (np.max(np.abs(s)) or 1) * 24) / 24
+    return np.stack([lowpass(s[:, c], 7000) for c in range(2)], axis=1)
+
+
 base = OUT
-for voice, fx in (("deep", voice_deep), ("ember", voice_ember)):
+for voice, fx in (("deep", voice_deep), ("ember", voice_ember), ("soft", voice_soft), ("click", voice_click), ("beep", voice_beep)):
     OUT = base / voice
     OUT.mkdir(exist_ok=True)
     for f in sorted(base.glob("*.wav")):

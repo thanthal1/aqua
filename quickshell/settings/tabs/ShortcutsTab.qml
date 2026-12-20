@@ -165,7 +165,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rowLay.implicitHeight + 14
-                        radius: 12
+                        radius: Theme.r(12)
                         color: entry.open ? Theme.alpha(Theme.aqua, 0.18) : rowMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
                         border.width: entry.open ? 1 : 0; border.color: Theme.alpha(Theme.aqua, 0.6)
                         opacity: entry.bind.disabled ? 0.5 : 1
@@ -236,13 +236,13 @@ ColumnLayout {
             model: A.keyParts(parent.keys)
             Rectangle {
                 required property string modelData
-                width: Math.max(26, capText.implicitWidth + 14); height: 24; radius: 7
+                width: Math.max(26, capText.implicitWidth + 14); height: 24; radius: Theme.r(7)
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.55) }
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.55) * Theme.glassGloss) }
                     GradientStop { position: 1; color: Qt.rgba(0.7, 0.88, 1, 0.22) }
                 }
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.7)
-                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 } height: 3; radius: 2; color: Qt.rgba(0, 0.2, 0.4, 0.25) }
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 } height: 3; radius: Theme.r(2); color: Qt.rgba(0, 0.2, 0.4, 0.25) }
                 Label { id: capText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: parent.modelData; size: 11; font.weight: Font.DemiBold }
             }
         }
@@ -254,7 +254,7 @@ ColumnLayout {
         Rectangle {
             id: ed
             implicitHeight: edLay.implicitHeight + 28
-            radius: 16
+            radius: Theme.r(16)
             color: Qt.rgba(0.02, 0.18, 0.34, 0.45)
             border.width: 1; border.color: Theme.alpha(Theme.aqua, 0.7)
             ColumnLayout {
@@ -273,7 +273,7 @@ ColumnLayout {
                     Label { text: "+"; size: 14 }
                     Rectangle {
                         id: capture
-                        implicitWidth: Math.max(150, capLabel.implicitWidth + 24); implicitHeight: 32; radius: 10
+                        implicitWidth: Math.max(150, capLabel.implicitWidth + 24); implicitHeight: 32; radius: Theme.r(10)
                         color: capture.activeFocus ? Theme.alpha(Theme.aqua, 0.35) : Qt.rgba(1, 1, 1, 0.14)
                         border.width: capture.activeFocus ? 2 : 1; border.color: capture.activeFocus ? Theme.aqua : Qt.rgba(1, 1, 1, 0.45)
                         activeFocusOnTab: true
@@ -342,7 +342,7 @@ ColumnLayout {
                 Rectangle {
                     visible: page.eKind === "niri" || page.eKind === "app"
                     Layout.fillWidth: true
-                    implicitHeight: 190; radius: 12
+                    implicitHeight: 190; radius: Theme.r(12)
                     color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
                     clip: true
                     ListView {
@@ -361,7 +361,7 @@ ColumnLayout {
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool picked: page.eKind === "niri" ? page.eNiri === modelData.id : page.eApp === modelData.id
-                            width: pickList.width; height: 30; radius: 8
+                            width: pickList.width; height: 30; radius: Theme.r(8)
                             color: picked ? Theme.alpha(Theme.aqua, 0.4) : pickMa.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
                             Label {
                                 x: 10; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 20; elide: Text.ElideRight

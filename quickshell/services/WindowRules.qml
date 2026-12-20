@@ -37,9 +37,11 @@ Singleton {
         leaf:   { name: "Leaf",   a: "#B4F27E", b: "#3CC79A", glow: "#6FDC5C" },
         aurora: { name: "Aurora", a: "#86B4FF", b: "#9CF2D8", glow: "#8E9CFF" },
         pearl:  { name: "Pearl",  a: "#F2FCFF", b: "#93DAFF", glow: "#BEEBFF" },
-        ember:  { name: "Ember",  a: "#FF8A5C", b: "#FF3B2F", glow: "#FF5A1A" }
+        ember:  { name: "Ember",  a: "#FF8A5C", b: "#FF3B2F", glow: "#FF5A1A" },
+        graphite: { name: "Graphite", a: "#3A3A3A", b: "#A4C400", glow: "#A4C400" },
+        amber:  { name: "Amber",  a: "#FFD2A8", b: "#FF6A13", glow: "#FF8A3D" }
     })
-    readonly property var styleIds: ["sky", "lagoon", "leaf", "aurora", "pearl", "ember"]
+    readonly property var styleIds: ["sky", "lagoon", "leaf", "aurora", "pearl", "ember", "graphite", "amber"]
 
     // does this app get the look? Its own setting wins; otherwise "every app"
     function aquaOn(appId) {

@@ -25,7 +25,7 @@ Gadget {
             id: lcd
             x: parent.width * 0.075; y: parent.height * 0.08
             width: parent.width * 0.85; height: parent.height * 0.72
-            radius: 14; cell: 1.8; pad: 8; cushion: 0.2
+            radius: Theme.r(14); cell: 1.8; pad: 8; cushion: 0.2
             LcdText { col: 1; row: 1; text: "CPU" }
             LcdMeter { col: 21; row: 1; rows: 7; segments: 17; value: Sys.cpu }
             LcdText { col: lcd.cols - dotsWide - 1; row: 1; text: g.pct(Sys.cpu) }
@@ -41,7 +41,7 @@ Gadget {
             x: (parent.width - width) / 2; y: parent.height * 0.855
             text: "AQUA SYSTEM"
             font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 10; font.letterSpacing: 2.5
-            color: Qt.rgba(1, 1, 1, 0.32); style: Text.Sunken; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
+            color: Theme.alpha(Theme.text, 0.32); style: Text.Sunken; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
         }
     }
 }

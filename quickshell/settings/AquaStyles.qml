@@ -20,7 +20,7 @@ Row {
             width: c.compact ? 30 : 74; height: c.compact ? 22 : 46
             Rectangle {
                 id: body
-                anchors.fill: parent; radius: c.compact ? 11 : 14
+                anchors.fill: parent; radius: Theme.r(c.compact ? 11 : 14)
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: chip.st.a }
@@ -35,8 +35,8 @@ Row {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 }
                     height: parent.height * 0.48; radius: parent.radius - 2
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.75) }
-                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.75) * Theme.glassGloss) }
+                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.08) * Theme.glassGloss) }
                     }
                 }
                 Label {

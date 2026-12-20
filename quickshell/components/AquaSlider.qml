@@ -19,13 +19,13 @@ Item {
         anchors { left: ic.right; leftMargin: 10; right: parent.right; verticalCenter: parent.verticalCenter }
         height: 16
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Theme.r(8)
             color: Qt.rgba(0.0, 0.15, 0.3, 0.35)
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
         }
         Rectangle {
             id: liquid
-            x: 2; y: 2; height: parent.height - 4; radius: 6
+            x: 2; y: 2; height: parent.height - 4; radius: Theme.r(6)
             width: Math.max(height, (parent.width - 4) * s.value)
             Behavior on width { enabled: !ma.pressed; NumberAnimation { duration: Theme.fast } }
             gradient: Gradient {
@@ -35,7 +35,7 @@ Item {
             }
             Rectangle {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
-                height: parent.height / 2; radius: 4
+                height: parent.height / 2; radius: Theme.r(4)
                 color: Qt.rgba(1, 1, 1, 0.45)
             }
         }

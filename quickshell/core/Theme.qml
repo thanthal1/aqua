@@ -39,8 +39,10 @@ Singleton {
     // ---- glass ----
     // transparency 0..1 from settings; 1 = most see-through
     readonly property real clarity: Config.transparency
-    readonly property color glassFill:      Qt.rgba(mat.tint[0], mat.tint[1], mat.tint[2], mat.alpha - clarity * 0.16)
-    readonly property color glassFillDeep:  Qt.rgba(mat.deep[0], mat.deep[1], mat.deep[2], mat.deepAlpha - clarity * 0.20)
+    // how far the clarity slider may thin the glass: light glass needs a floor
+    // or dark text loses its contrast over a dark wallpaper
+    readonly property color glassFill:      Qt.rgba(mat.tint[0], mat.tint[1], mat.tint[2], mat.alpha - clarity * mat.clarity)
+    readonly property color glassFillDeep:  Qt.rgba(mat.deep[0], mat.deep[1], mat.deep[2], mat.deepAlpha - clarity * mat.clarity * 1.25)
     readonly property color glassStroke:    col(mat.stroke)
     readonly property color glassStrokeDim: col(mat.strokeDim)
     readonly property color glassInner:     col(mat.inner)
@@ -52,11 +54,14 @@ Singleton {
     readonly property color text:      col(pal.text)
     readonly property color textDim:   col(pal.textDim)
     readonly property color textDark:  col(pal.textDark)
+    readonly property color onAccent:  col(pal.onAccent)    // text on an accent-filled button
+    readonly property bool lightGlass: pack.light === true  // dark text on light glass (Zen, Metro, DORFic)
     readonly property color textShadow: col(pal.textShadow)
 
     // ---- shape ----
     readonly property real radiusScale: pack.shape.radius
-    function r(base) { return Math.round(base * radiusScale) }
+    // a corner radius in this style; at scale 1 exactly what was asked for
+    function r(base) { return radiusScale === 1 ? base : Math.round(base * radiusScale) }
     readonly property int radiusS: r(10)
     readonly property int radiusM: r(18)
     readonly property int radiusL: r(28)

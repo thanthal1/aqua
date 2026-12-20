@@ -59,7 +59,7 @@ Gadget {
     AeroBody {
         anchors.fill: parent
         kind: g.sp.body.kind
-        radius: 26
+        radius: Theme.r(26)
         color: g.sp.body.color
         specularHeight: 0.4
 
@@ -67,7 +67,7 @@ Gadget {
             id: lcd
             x: g.mx; y: g.topM
             width: parent.width - 2 * g.mx; height: g.lcdH
-            bezel: 5; radius: 12; cell: g.cell; pad: 6
+            bezel: 5; radius: Theme.r(12); cell: g.cell; pad: 6
             cushion: g.sp.body.kind === "pebble" ? 0.5 : 0
 
             // waiting for the commands to be allowed
@@ -181,7 +181,7 @@ Gadget {
                         visible: parent.hovered && modelData.label !== ""
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: -height - 6
-                        width: tip.implicitWidth + 16; height: 22; radius: 11
+                        width: tip.implicitWidth + 16; height: 22; radius: Theme.r(11)
                         color: Qt.rgba(0.03, 0.2, 0.45, 0.85)
                         Text { id: tip; anchors.centerIn: parent; text: modelData.label; color: "white"; font.family: Theme.fontUi; font.pixelSize: 11 }
                     }
@@ -205,7 +205,7 @@ Gadget {
             elide: Text.ElideRight
             text: g.sp.name.toUpperCase()
             font.family: Theme.fontDisplay; font.weight: Font.Black; font.pixelSize: 9; font.letterSpacing: 3
-            color: Qt.rgba(1, 1, 1, 0.5)
+            color: Theme.alpha(Theme.text, 0.5)
             style: Text.Raised; styleColor: Qt.rgba(0, 0.1, 0.3, 0.35)
         }
     }

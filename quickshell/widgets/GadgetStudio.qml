@@ -75,7 +75,7 @@ Scope {
             // ── chrome ──────────────────────────────────────────────────
             Rectangle {
                 anchors.fill: parent
-                radius: 22
+                radius: Theme.r(22)
                 gradient: Gradient {
                     GradientStop { position: 0; color: Theme.alpha(Theme.deep, 0.80) }
                     GradientStop { position: 0.5; color: Theme.alpha(Theme.ocean, 0.62) }
@@ -84,10 +84,10 @@ Scope {
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
                 // top gloss
                 Rectangle {
-                    x: 1; y: 1; width: parent.width - 2; height: 76; radius: 21
+                    x: 1; y: 1; width: parent.width - 2; height: 76; radius: Theme.r(21)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.30) }
-                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.30) * Theme.glassGloss) }
+                        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.0) * Theme.glassGloss) }
                     }
                 }
                 // caustic bubbles
@@ -98,7 +98,7 @@ Scope {
                         readonly property real s: 6 + (index * 7) % 22
                         x: (index * 211) % (win.width - 40) + 10
                         y: win.height - 30 - (index * 97) % (win.height - 80)
-                        width: s; height: s; radius: s / 2
+                        width: s; height: s; radius: Theme.r(s / 2)
                         color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
                         SequentialAnimation on y {
                             running: Theme.animate; loops: Animation.Infinite
@@ -127,7 +127,7 @@ Scope {
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: Ui.studioTab === modelData.k
-                            width: tl.implicitWidth + 50; height: 36; radius: 18
+                            width: tl.implicitWidth + 50; height: 36; radius: Theme.r(18)
                             gradient: Gradient {
                                 GradientStop { position: 0; color: on ? Qt.lighter(Theme.aqua, 1.25) : Qt.rgba(1, 1, 1, tma.containsMouse ? 0.22 : 0.10) }
                                 GradientStop { position: 0.5; color: on ? Theme.aqua : Qt.rgba(1, 1, 1, tma.containsMouse ? 0.12 : 0.04) }
@@ -185,7 +185,7 @@ Scope {
                             model: GadgetStore.library
                             delegate: Rectangle {
                                 required property var modelData
-                                width: 250; height: 74; radius: 16
+                                width: 250; height: 74; radius: Theme.r(16)
                                 color: Qt.rgba(1, 1, 1, lma.containsMouse ? 0.20 : 0.11)
                                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
                                 GlossOrb {
@@ -217,7 +217,7 @@ Scope {
                                 id: card
                                 required property var modelData
                                 readonly property int count: { GadgetStore.rev; let n = 0; for (let i = 0; i < GadgetStore.model.count; i++) if (GadgetStore.model.get(i).type === modelData.type) n++; return n }
-                                width: 236; height: 214; radius: 20
+                                width: 236; height: 214; radius: Theme.r(20)
                                 color: Qt.rgba(1, 1, 1, cma.containsMouse ? 0.20 : 0.10)
                                 border.width: 1; border.color: Qt.rgba(1, 1, 1, cma.containsMouse ? 0.6 : 0.28)
                                 Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -245,7 +245,7 @@ Scope {
                                 Rectangle {
                                     visible: card.count > 0
                                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
-                                    width: 64; height: 20; radius: 10
+                                    width: 64; height: 20; radius: Theme.r(10)
                                     color: Theme.alpha(Theme.lime, 0.85)
                                     Label { anchors.centerIn: parent; text: card.count > 1 ? "×" + card.count : "On desktop"; size: 9; font.weight: Font.Bold; color: Theme.deep }
                                 }
@@ -261,7 +261,7 @@ Scope {
                                 }
                                 Rectangle {
                                     anchors.horizontalCenter: stage.horizontalCenter; y: stage.y + stage.height - 34
-                                    width: 90; height: 28; radius: 14
+                                    width: 90; height: 28; radius: Theme.r(14)
                                     opacity: cma.containsMouse ? 1 : 0
                                     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(Theme.lime, 1.15) } GradientStop { position: 1; color: Theme.mix(Theme.lime, Theme.ocean, 0.35) } }
@@ -300,7 +300,7 @@ Scope {
                             required property string type
                             readonly property var inst: { GadgetStore.rev; return GadgetStore.get(uid) }
                             readonly property var cat: GadgetStore.info(type)
-                            width: deskCol.width; height: 54; radius: 16
+                            width: deskCol.width; height: 54; radius: Theme.r(16)
                             color: Qt.rgba(1, 1, 1, rma.containsMouse ? 0.18 : 0.09)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
                             MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
@@ -368,7 +368,7 @@ Scope {
                         // untrusted: show what it would run
                         Rectangle {
                             visible: win.draft !== null && !win.draft.trusted && GadgetStore.commandsOf(win.draft).length > 0
-                            width: parent.width; height: trustCol.implicitHeight + 24; radius: 16
+                            width: parent.width; height: trustCol.implicitHeight + 24; radius: Theme.r(16)
                             color: Theme.alpha(Theme.sunGold, 0.20)
                             border.width: 1.5; border.color: Theme.sunGold
                             Column {
@@ -382,7 +382,7 @@ Scope {
                                     model: win.draft ? GadgetStore.commandsOf(win.draft) : []
                                     delegate: Rectangle {
                                         required property string modelData
-                                        width: trustCol.width; height: ct.implicitHeight + 12; radius: 8
+                                        width: trustCol.width; height: ct.implicitHeight + 12; radius: Theme.r(8)
                                         color: Qt.rgba(0, 0.05, 0.15, 0.55)
                                         Text { id: ct; x: 10; y: 6; width: parent.width - 20; text: "$ " + modelData; wrapMode: Text.WrapAnywhere
                                             color: "#D9F7FF"; font.family: "monospace"; font.pixelSize: 12 }
@@ -426,7 +426,7 @@ Scope {
                                 delegate: Rectangle {
                                     required property string modelData
                                     readonly property bool on: win.draft && win.draft.body.color.toUpperCase() === modelData
-                                    width: 28; height: 28; radius: 14
+                                    width: 28; height: 28; radius: Theme.r(14)
                                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(modelData, 1.4) } GradientStop { position: 1; color: modelData } }
                                     border.width: on ? 3 : 1; border.color: on ? "white" : Qt.rgba(1, 1, 1, 0.5)
                                     scale: sma.containsMouse ? 1.15 : 1
@@ -448,7 +448,7 @@ Scope {
                                 id: lr
                                 required property int index
                                 readonly property var l: win.draft && win.draft.lines[index] ? win.draft.lines[index] : ({ kind: "text", text: "", command: "", interval: 5, px: 1 })
-                                width: formCol.width; height: lcol.implicitHeight + 20; radius: 14
+                                width: formCol.width; height: lcol.implicitHeight + 20; radius: Theme.r(14)
                                 color: Qt.rgba(1, 1, 1, 0.09)
                                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
                                 Column {
@@ -512,7 +512,7 @@ Scope {
                                 id: br
                                 required property int index
                                 readonly property var b: win.draft && win.draft.buttons[index] ? win.draft.buttons[index] : ({ glyph: "", label: "", command: "" })
-                                width: formCol.width; height: bcol.implicitHeight + 20; radius: 14
+                                width: formCol.width; height: bcol.implicitHeight + 20; radius: Theme.r(14)
                                 color: Qt.rgba(1, 1, 1, 0.09)
                                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
                                 Column {
@@ -560,7 +560,7 @@ Scope {
                                     required property string modelData
                                     readonly property bool on: win.draft && win.draft.led.color.toUpperCase() === modelData
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: 26; height: 26; radius: 13; color: modelData
+                                    width: 26; height: 26; radius: Theme.r(13); color: modelData
                                     border.width: on ? 3 : 1; border.color: on ? "white" : Qt.rgba(1, 1, 1, 0.4)
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.mut(d => d.led.color = modelData) }
                                 }
@@ -574,7 +574,7 @@ Scope {
                     id: stagePv
                     visible: win.canEdit && win.draft !== null
                     anchors { right: parent.right; top: parent.top; bottom: saveBar.top; bottomMargin: 10 }
-                    width: 380; radius: 22
+                    width: 380; radius: Theme.r(22)
                     clip: true
                     gradient: Gradient {
                         GradientStop { position: 0; color: "#7FD8FF" }
@@ -583,9 +583,9 @@ Scope {
                         GradientStop { position: 1; color: "#0B4E94" }
                     }
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
-                    Label { x: 16; y: 12; text: "PREVIEW"; size: 10; font.weight: Font.Bold; font.letterSpacing: 2; color: Qt.rgba(1, 1, 1, 0.8) }
+                    Label { x: 16; y: 12; text: "PREVIEW"; size: 10; font.weight: Font.Bold; font.letterSpacing: 2; color: Theme.alpha(Theme.text, 0.8) }
                     Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; width: parent.width - 32; wrapMode: Text.WordWrap
-                        size: 11; color: Qt.rgba(1, 1, 1, 0.8)
+                        size: 11; color: Theme.alpha(Theme.text, 0.8)
                         text: "Commands don't run here: lines show sample values. Save to see it live on the desktop." }
                     Item {
                         id: pvBox
@@ -620,13 +620,13 @@ Scope {
             // ── import review sheet ─────────────────────────────────────
             Rectangle {
                 anchors.fill: parent
-                radius: 22
+                radius: Theme.r(22)
                 visible: win.pending !== null
                 color: Qt.rgba(0, 0.05, 0.15, 0.6)
                 MouseArea { anchors.fill: parent }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 620; height: sheet.implicitHeight + 40; radius: 22
+                    width: 620; height: sheet.implicitHeight + 40; radius: Theme.r(22)
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.mix(Theme.ocean, "#FFFFFF", 0.15) }
                         GradientStop { position: 1; color: Theme.deep }
@@ -643,7 +643,7 @@ Scope {
                             model: win.pending ? win.pending.commands : []
                             delegate: Rectangle {
                                 required property string modelData
-                                width: sheet.width; height: pc.implicitHeight + 12; radius: 8
+                                width: sheet.width; height: pc.implicitHeight + 12; radius: Theme.r(8)
                                 color: Qt.rgba(0, 0.05, 0.15, 0.6)
                                 Text { id: pc; x: 10; y: 6; width: parent.width - 20; text: "$ " + modelData; wrapMode: Text.WrapAnywhere
                                     color: "#D9F7FF"; font.family: "monospace"; font.pixelSize: 12 }

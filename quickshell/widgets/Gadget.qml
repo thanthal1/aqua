@@ -14,7 +14,7 @@ Item {
     property bool preview: false     // drawn in the Studio: no dragging, no menu
     property string title: ""
     property bool glass: true
-    property real radius: 26
+    property real radius: Theme.r(26)
     property int order: 0
     default property alias content: holder.data
     property alias panel: card

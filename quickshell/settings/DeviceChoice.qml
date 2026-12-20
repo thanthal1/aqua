@@ -11,7 +11,7 @@ Rectangle {
     property bool current: false
     property string glyph: "󰓃"
     signal picked()
-    height: 42; radius: 21
+    height: 42; radius: Theme.r(21)
     color: current ? Theme.alpha(Theme.accent, 0.45) : Qt.rgba(1, 1, 1, ma.containsMouse ? 0.18 : 0.08)
     border.width: 1; border.color: Qt.rgba(1, 1, 1, current ? 0.8 : 0.25)
     RowLayout {

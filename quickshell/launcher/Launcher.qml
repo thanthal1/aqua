@@ -29,7 +29,7 @@ PanelWindow {
     color: "transparent"
 
     BackgroundEffect.blurRegion: Region {
-        x: sheet.x; y: sheet.y; width: sheet.width * sheet.scale; height: sheet.height * sheet.scale; radius: 36
+        x: sheet.x; y: sheet.y; width: sheet.width * sheet.scale; height: sheet.height * sheet.scale; radius: Theme.r(36)
     }
 
     property string query: ""
@@ -119,7 +119,7 @@ PanelWindow {
         height: Math.min(680, w.height - 120)
         x: (w.width - width) / 2
         y: Math.max(70, (w.height - height) / 2 - 20)
-        radius: 36
+        radius: Theme.r(36)
         transformOrigin: Item.TopLeft
         scale: Ui.launcher ? 1 : 0.15
         opacity: Ui.launcher ? 1 : 0
@@ -176,9 +176,9 @@ PanelWindow {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 56
-                radius: 28
+                radius: Theme.r(28)
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.92) }
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.92) * Theme.glassGloss) }
                     GradientStop { position: 1; color: Qt.rgba(0.85, 0.96, 1, 0.85) }
                 }
                 border.width: 2
@@ -187,7 +187,7 @@ PanelWindow {
                 RectangularShadow {
                     anchors.fill: parent
                     z: -1
-                    radius: 28; blur: 22; spread: 2
+                    radius: Theme.r(28); blur: 22; spread: 2
                     color: Theme.alpha(Theme.accent, input.activeFocus ? 0.7 : 0.0)
                     Behavior on color { ColorAnimation { duration: Theme.normal } }
                 }
@@ -286,14 +286,14 @@ PanelWindow {
                     Rectangle {
                         id: tileBg
                         anchors.fill: parent; anchors.margins: 6
-                        radius: 22
+                        radius: Theme.r(22)
                         scale: tileMa.pressed ? 0.92 : (tileMa.containsMouse || tile.current) ? 1.04 : 1
                         Behavior on scale { SpringAnimation { spring: 4; damping: 0.25 } }
                         opacity: (tileMa.containsMouse || tile.current) ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.55) }
-                            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.15) }
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.55) * Theme.glassGloss) }
+                            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, (0.15) * Theme.glassGloss) }
                             GradientStop { position: 1; color: Theme.alpha(Theme.accent, 0.45) }
                         }
                         border.width: 1; border.color: "white"
@@ -350,7 +350,7 @@ PanelWindow {
                 delegate: Rectangle {
                     required property var modelData
                     required property int index
-                    width: ListView.view.width; height: 50; radius: 25
+                    width: ListView.view.width; height: 50; radius: Theme.r(25)
                     color: index === w.sel ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.1)
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, index === w.sel ? 0.9 : 0.3)
                     Row {

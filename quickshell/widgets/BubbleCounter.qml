@@ -41,7 +41,7 @@ Gadget {
         AeroLcd {
             id: lcd
             x: 14; y: 10; width: parent.width - 28; height: 52
-            bezel: 5; radius: 10; cell: 1.4; pad: 5
+            bezel: 5; radius: Theme.r(10); cell: 1.4; pad: 5
             LcdText { col: Math.max(0, Math.floor((lcd.cols - dotsWide) / 2)); row: 0; px: 2; text: String(Stats.bubblesPopped) }
             LcdText { col: Math.max(0, Math.floor((lcd.cols - dotsWide) / 2)); row: 16; level: 0.55; text: "POPPED" }
         }

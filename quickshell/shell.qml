@@ -149,6 +149,7 @@ ShellRoot {
         function setAnimation(v: real): void { Config.set("animationIntensity", v) }
         // styles: one pack sets palette, glass, shape, fonts, motion, particles, sounds
         function style(id: string): string { if (!Style.apply(id)) return "styles: " + Style.list.map(p => p.id).join(", "); Sound.play("swoosh"); return id }
+        function styleWallpaper(on: bool): void { Wallpapers.setFollowStyle(on) }
         function styles(): string { return JSON.stringify(Style.list.map(p => ({ id: p.id, name: p.name, user: p.user }))) }
         function styleState(): string { return JSON.stringify({ id: Style.id, name: Style.name, particles: Theme.particles, voice: Theme.soundVoice, radius: Theme.radiusScale, speed: Theme.speed, fontUi: Theme.fontUi, fontDisplay: Theme.fontDisplay, accent: "" + Theme.accent, glassFill: "" + Theme.glassFill }) }
         function warmApp(id: string): string { const e = Apps.byId(id); Apps.warm(e); return e && Apps.services[e.id] ? "warming " + e.id : "not warmable: " + id }
