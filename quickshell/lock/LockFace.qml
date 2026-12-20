@@ -16,11 +16,14 @@ import qs.components
 Item {
     id: surface
     required property var owner     // the Lock scope: password, busy, failed, message, tryUnlock()
+                                    // (the login screen, greeter.qml, is an owner too: it adds
+                                    //  greeter: true and background: a picture file)
+    readonly property bool greeter: owner.greeter === true
     // background: the current wallpaper, softly blurred and darkened
     Image {
         id: bg
         anchors.fill: parent
-        source: Wallpapers.image(Daylight.shownPhase)
+        source: surface.owner.background ? "file://" + surface.owner.background : Wallpapers.image(Daylight.shownPhase)
         fillMode: Image.PreserveAspectCrop
         visible: false
         sourceSize: Qt.size(1600, 1000)
@@ -214,8 +217,30 @@ Item {
     Item {
         anchors { left: parent.left; bottom: parent.bottom; margins: 36 }
         width: 380; height: 150
-        visible: Media.player !== null
+        visible: !surface.greeter && Media.player !== null
         MediaCard { anchors.fill: parent }
+    }
+    // the login screen: restart and shut down, bottom left
+    Row {
+        visible: surface.greeter
+        anchors { left: parent.left; bottom: parent.bottom; margins: 40 }
+        spacing: 18
+        Repeater {
+            model: [{ g: 0xF0709, t: "Restart", cmd: "reboot" }, { g: 0xF0425, t: "Shut down", cmd: "poweroff" }]
+            Column {
+                required property var modelData
+                spacing: 6
+                GlossOrb {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 52; height: 52
+                    color: Theme.accent; color2: Theme.teal
+                    glyph: String.fromCodePoint(parent.modelData.g); glyphSize: 22
+                    sound: ""; halo: false
+                    onClicked: Quickshell.execDetached(["systemctl", parent.modelData.cmd])
+                }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.t; size: 12; color: Theme.textDim }
+            }
+        }
     }
     Row {
         anchors { right: parent.right; bottom: parent.bottom; margins: 40 }

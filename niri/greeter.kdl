@@ -1,0 +1,39 @@
+// The niri that AQUA's login screen runs in (scripts/aqua-greeter).
+// Installed to /etc/aqua-greeter/niri.kdl by aqua-greeter-install.sh, which
+// copies your own `input { }` block over the one below (keyboard layout,
+// touchpad) so typing your password feels the same as everywhere else.
+//
+// Nothing here but the login screen: no keybinds (so no way to a terminal),
+// no hotkey help. When the login screen quits, so does this niri.
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+
+cursor {
+    hide-after-inactive-ms 5000
+}
+
+animations {
+    workspace-switch { off; }
+}
+
+spawn-sh-at-startup "qs -p /usr/local/share/aqua/quickshell/greeter.qml; niri msg action quit --skip-confirmation"
+
+binds {
+}

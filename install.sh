@@ -9,6 +9,8 @@
 #   ./install.sh               configs, sounds, cursors, shaders, wallpapers
 #   ./install.sh --packages    also pacman-install the dependencies (sudo)
 #   ./install.sh --start       also (re)start the shell in the running niri
+#   ./install.sh --greeter     also make the lock screen the login screen
+#                              (greetd; sudo). Again after updating, to update it
 set -euo pipefail
 
 AQUA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,12 +18,13 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/aqua"
 BACKUP="$STATE/backup/$(date +%Y%m%d-%H%M%S)"
-WANT_PKGS=0; WANT_START=0
+WANT_PKGS=0; WANT_START=0; WANT_GREETER=0
 for a in "$@"; do
   case "$a" in
     --packages) WANT_PKGS=1 ;;
     --start) WANT_START=1 ;;
-    -h|--help) sed -n 2,13p "$0"; exit 0 ;;
+    --greeter) WANT_GREETER=1 ;;
+    -h|--help) sed -n 2,15p "$0"; exit 0 ;;
   esac
 done
 
@@ -184,6 +187,14 @@ cp -n "$AQUA"/gadgets/*.json "$CFG/aqua/gadgets/" 2>/dev/null || true
 # the Aqua look inside apps: per-palette GTK and Kvantum themes, Firefox page
 # tint, terminal colours (all off until an app's look is switched on)
 python3 -I "$AQUA/quickshell/scripts/aqua-look.py" --quiet || true
+
+# the login screen: AQUA's lock screen, run by greetd (sudo)
+if [ "$WANT_GREETER" = 1 ]; then
+  say "Login screen (sudo)"
+  sudo "$AQUA/quickshell/scripts/aqua-greeter-install.sh" "$USER" || warn "The login screen wasn't set up"
+elif [ -x /usr/local/bin/aqua-greeter ]; then
+  say "The login screen runs its own copy of the shell: ./install.sh --greeter updates it"
+fi
 
 # ── 9. go ────────────────────────────────────────────────────────────────
 if [ "$WANT_START" = 1 ] && [ -n "${NIRI_SOCKET:-}" ]; then

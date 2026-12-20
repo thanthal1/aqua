@@ -487,6 +487,37 @@ Ways to lock:
 (Esc closes it). It exists to check the look without locking.
 Mod+Shift+Escape runs a themed `swaylock` as an independent fallback.
 
+### Login screen (`greeter.qml`)
+
+The lock screen is the login screen too. greetd shows the same face (same
+clock, weather, wallpaper and bubbles) with Restart and Shut down at bottom
+left, and logs you in through greetd instead of unlocking.
+
+```
+greetd → /usr/local/bin/aqua-greeter → niri -c /etc/aqua-greeter/niri.kdl → qs -p greeter.qml
+```
+
+- **Set it up** with `./install.sh --greeter` (sudo). It does it all
+  (`scripts/aqua-greeter-install.sh`) and backs up greetd's file as
+  `config.toml.pre-aqua`. greetd isn't restarted: it shows from the next login.
+  Run it again after updating AQUA. `--remove` puts the old login back.
+- **Its own niri:** a tiny one with your keyboard and touchpad settings and
+  no keybinds, so there's no way out to a terminal.
+- **It can't read your home:** greetd runs it as the `greeter` user, and your
+  home is private. So:
+  - the code is a root-owned copy in `/usr/local/share/aqua/quickshell`, and
+  - your shell keeps a copy of your look in `/var/lib/aqua-greeter/home`
+    (`scripts/aqua-greeter-sync.sh`): settings, sounds, the wallpaper that's
+    showing (shrunk; it's blurred anyway) and who logs in. Only you can write
+    it, and only you and the greeter can read it. It updates when the
+    wallpaper or settings change.
+- **Never locked out:** if AQUA's login screen can't start (niri or
+  quickshell missing, a broken file, no snapshot yet), the previous login
+  screen runs instead (`/etc/aqua-greeter/fallback`, the old tuigreet line).
+- **With Manifest OS:** a manifest's `login.greeter_command` keeps it, so
+  applying the manifest doesn't put tuigreet back:
+  `"login": { "greeter_command": "/usr/local/bin/aqua-greeter" }`.
+
 ### Gadgets (`widgets/`)
 
 Gadgets live on the desktop layer, under windows. Twenty-two are built
@@ -1011,6 +1042,24 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
      screen shot and a recording through the bar's button (via IPC), and the
      flash. Area cropping was tested in the helper; dragging an area wasn't
      tried with a real mouse.
+29. **The lock screen as the login screen.** Asked for: the first login
+   still showed the old screen (tuigreet, a text-mode greeter), so make the
+   new lock screen apply there automatically.
+   - Quickshell can talk to greetd, and the lock screen's face takes its
+     password logic from outside, so the face is reused as-is. The greeter
+     asks greetd where the lock asks PAM, and adds power buttons.
+   - The greeter user can't read a private home, so the code is copied
+     root-owned and the shell keeps a small snapshot of the look in a folder
+     only it and the greeter can read.
+   - It fails safe: the launcher falls back to the old tuigreet line when
+     AQUA's can't start. Manifest OS gained `login.greeter_command`, so
+     re-applying a manifest keeps it.
+   - Tested: the login screen in a niri nested in a window, against a fake
+     greetd socket (a wrong password refused, the right one starting
+     `niri-session`, and the greeter quitting), including the installed
+     launcher and the installed copy; the `greeter` user can read everything
+     it needs, not your home, and can't change the code. Not yet tried: a
+     real login through greetd, which happens at the next login.
 
 ---
 

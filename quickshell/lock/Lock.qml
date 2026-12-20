@@ -92,11 +92,28 @@ Scope {
         }
     }
 
+    // the login screen (greeter.qml) can't read your home: keep its copy of
+    // your look current (does nothing unless it's installed)
+    readonly property string shownWallpaper: Wallpapers.image(Daylight.shownPhase)
+    onShownWallpaperChanged: greeterSync.restart()
+    Timer {
+        id: greeterSync
+        interval: 5000; running: true
+        onTriggered: Quickshell.execDetached([Quickshell.shellDir + "/scripts/aqua-greeter-sync.sh", root.shownWallpaper])
+    }
+    FileView {
+        path: Config.dir + "/settings.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: greeterSync.restart()
+    }
+
     IpcHandler {
         target: "lock"
         function lock(): void { Session.lock() }
         function isLocked(): bool { return Session.locked }
         function preview(): void { root.preview = !root.preview }
+        function syncGreeter(): void { greeterSync.restart() }
     }
 
     IdleMonitor {

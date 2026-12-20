@@ -1,0 +1,33 @@
+#!/bin/bash
+# greetd's greeter: AQUA's login screen, in a small niri of its own.
+# Installed to /usr/local/bin by aqua-greeter-install.sh; greetd runs it as
+# the `greeter` user on VT 1.
+#
+# If AQUA's login screen can't start (niri or quickshell missing, a broken
+# config, no snapshot yet), the previous login screen runs instead, so a
+# problem here never locks anyone out: /etc/aqua-greeter/fallback.
+SHARE=/usr/local/share/aqua/quickshell
+SNAP=/var/lib/aqua-greeter/home
+CONF=/etc/aqua-greeter
+run="${XDG_RUNTIME_DIR:-/tmp}"
+mark="$run/aqua-greeter.launched"
+log="$run/aqua-greeter.log"
+rm -f "$mark"
+
+if command -v niri >/dev/null && command -v qs >/dev/null && [ -f "$SHARE/greeter.qml" ] \
+   && [ -f "$CONF/niri.kdl" ] && [ -r "$SNAP/greeter.json" ]; then
+  start=$(date +%s)
+  mkdir -p "$run/cache" "$run/state"
+  AQUA_GREETER_DIR="$SNAP" AQUA_GREETER_MARK="$mark" HOME="$SNAP" \
+  XDG_CONFIG_HOME="$SNAP/.config" XDG_DATA_HOME="$SNAP/.local/share" \
+  XDG_CACHE_HOME="$run/cache" XDG_STATE_HOME="$run/state" \
+    niri -c "$CONF/niri.kdl" > "$log" 2>&1
+  # logged in: greetd starts the session as soon as this exits
+  [ -e "$mark" ] && exit 0
+  # it ran for a while and then closed: greetd starts it again
+  [ $(( $(date +%s) - start )) -ge 20 ] && exit 0
+fi
+
+# AQUA's login screen couldn't start: the previous one
+[ -x "$CONF/fallback" ] && exec "$CONF/fallback"
+exec tuigreet --time --remember --cmd niri-session
