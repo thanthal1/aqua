@@ -47,6 +47,11 @@ Scope {
             if (result === PamResult.Success) {
                 root.password = ""
                 Sound.play("unlock")
+                // the preview tests the same check without locking: say it worked
+                if (root.preview && !Session.locked) {
+                    root.message = "Your password works: the lock screen will open with it."
+                    previewDone.restart()
+                }
                 Session.locked = false
             } else {
                 root.failed = true
@@ -71,8 +76,12 @@ Scope {
         }
     }
 
-    // ── preview: same face in a normal overlay; Esc closes it ──
+    // ── preview: same face in a normal overlay; Esc closes it. Typing your
+    // password in it runs the real check (PAM), so it's how to test the
+    // unlock without locking anything ──
     property bool preview: false
+    onPreviewChanged: { password = ""; failed = false; message = preview ? "Type your password to test it. Nothing is locked." : "" }
+    Timer { id: previewDone; interval: 2600; onTriggered: root.preview = false }
     Variants {
         model: Quickshell.screens
         PanelWindow {
@@ -86,9 +95,9 @@ Scope {
             anchors { top: true; bottom: true; left: true; right: true }
             color: "#04263F"
             LockFace { anchors.fill: parent; owner: root }
-            Text { anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 14 } text: "PREVIEW — not locked · Esc to close"; color: "white"; opacity: 0.7; font.pixelSize: 13 }
+            Text { anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 14 } text: "PREVIEW: not locked · type your password to test it · Esc closes"; color: "white"; opacity: 0.7; font.pixelSize: 13 }
             Item { focus: true; Keys.onEscapePressed: root.preview = false }
-            Timer { running: parent.visible; interval: 30000; onTriggered: root.preview = false }
+            Timer { running: parent.visible; interval: 60000; onTriggered: root.preview = false }
         }
     }
 

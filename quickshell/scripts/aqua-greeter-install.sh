@@ -47,7 +47,9 @@ echo "1/5  AQUA's shell copied to /usr/local/share/aqua/quickshell"
 
 # 2. the snapshot folder: the user writes, the greeter reads
 install -d -o "$user" -g greeter -m 2750 "$LIB" "$LIB/home"
-echo "2/5  $LIB/home: $user writes, greeter reads"
+# and the greeter's own: the desktop picked last time on the login screen
+install -d -o greeter -g greeter -m 700 "$LIB/state"
+echo "2/5  $LIB/home: $user writes, greeter reads; $LIB/state: the greeter's"
 
 # 3. the launcher and its niri, with the user's own input settings
 install -d -m 755 "$CONF"

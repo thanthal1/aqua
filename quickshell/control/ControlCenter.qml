@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Niri
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import qs.core

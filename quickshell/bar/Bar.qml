@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Niri
 import QtQuick.Shapes
 import qs.core
 import qs.services

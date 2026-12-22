@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import Quickshell.Niri
 import qs.core
+import qs.services
 import qs.components
 
 // Workspaces as glass spheres: the active one swells and glows aqua,

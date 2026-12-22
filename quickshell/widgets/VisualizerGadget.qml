@@ -5,7 +5,6 @@ import Quickshell
 import qs.core
 import qs.services
 import qs.components
-import Quickshell.Services.Pipewire
 
 // AquaSound: a glossy speaker dock. Two grilles with woofers that thump
 // with the bass, and a dot-matrix equaliser in the middle.
@@ -14,15 +13,12 @@ Gadget {
     name: "visualizer"
     width: 384; height: 150
     glass: false
-    PwAudioSpectrum {
-        id: bass
-        node: Audio.sink
-        enabled: g.visible && Theme.animate
-        barCount: 6
-        frameRate: Math.min(Theme.fps, 40)
-        smoothing: true
-    }
-    readonly property real thump: bass.values && bass.values.length ? Math.min(1, (bass.values[0] + bass.values[1]) * 0.6) : 0
+    // the woofers follow the lowest third of the spectrum
+    readonly property var bass: AudioBars.bars(6)
+    readonly property real thump: Math.min(1, (bass[0] + bass[1]) * 0.6)
+    onVisibleChanged: visible ? AudioBars.use("visualizer") : AudioBars.unuse("visualizer")
+    Component.onCompleted: if (visible) AudioBars.use("visualizer")
+    Component.onDestruction: AudioBars.unuse("visualizer")
     AeroBody {
         anchors.fill: parent
         kind: "pod"

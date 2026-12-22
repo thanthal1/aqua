@@ -95,7 +95,10 @@ var entries = [
     ["dock", 0, "barAutoHide", "Hide the bar", "auto hide autohide reveal"],
     ["dock", 0, "dockAutoHide", "Hide the dock", "auto hide autohide reveal"],
     ["dock", 0, "pinned", "Pinned apps", "dock favourites favorites launcher"],
-    ["about", 0, "about", "About AQUA", "version credits licence noctalia"]
+    ["display", 0, "lockTest", "Test your password", "lock screen unlock pam check password try"],
+    ["about", 0, "about", "About AQUA", "version credits licence noctalia"],
+    ["about", 0, "updates", "Updates", "update version release check upgrade rollback channel main"],
+    ["about", 0, "autoUpdate", "Update by itself", "automatic auto update install unattended"]
 ];
 
 function search(q) {

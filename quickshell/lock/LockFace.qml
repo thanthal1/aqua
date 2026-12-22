@@ -213,10 +213,76 @@ Item {
             }
         }
         Label {
+            id: msg
             anchors.top: field.bottom; anchors.topMargin: 10
             anchors.horizontalCenter: parent.horizontalCenter
             text: owner.message
             size: 13; color: owner.failed ? "#FFD0C8" : surface.inkDim
+        }
+        // the login screen: which desktop to start, like GDM's gear menu
+        Item {
+            id: sessionPick
+            readonly property var list: surface.greeter && owner.sessions ? owner.sessions : []
+            readonly property bool open: owner.sessionMenu === true
+            visible: list.length > 1
+            z: 5
+            anchors.top: msg.bottom; anchors.topMargin: 14
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: pill.width; height: pill.height
+            Rectangle {
+                id: pill
+                width: pillRow.implicitWidth + 30; height: 34; radius: Theme.r(17)
+                color: Qt.rgba(1, 1, 1, pillMouse.containsMouse || sessionPick.open ? 0.24 : 0.13)
+                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5)
+                Behavior on color { ColorAnimation { duration: 140 } }
+                Row {
+                    id: pillRow
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Label { text: "󰍹"; size: 15; color: surface.ink; anchors.verticalCenter: parent.verticalCenter }
+                    Label { text: owner.picked ? owner.picked.name : "Desktop"; size: 13; color: surface.ink; anchors.verticalCenter: parent.verticalCenter }
+                    Label { text: sessionPick.open ? "󰅃" : "󰅀"; size: 13; color: surface.inkDim; anchors.verticalCenter: parent.verticalCenter }
+                }
+                MouseArea { id: pillMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: { owner.sessionMenu = !sessionPick.open; input.forceActiveFocus() } }
+            }
+            // the list opens below, clear of the password field
+            Rectangle {
+                visible: sessionPick.open
+                z: 10
+                anchors.top: pill.bottom; anchors.topMargin: 8
+                anchors.horizontalCenter: pill.horizontalCenter
+                width: Math.max(220, choices.implicitWidth + 16); height: choices.implicitHeight + 16
+                radius: Theme.r(16)
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.30) }
+                    GradientStop { position: 1; color: Theme.alpha(Theme.ocean, 0.75) }
+                }
+                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.6)
+                Column {
+                    id: choices
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Repeater {
+                        model: sessionPick.list
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool on: owner.picked && owner.picked.id === modelData.id
+                            width: Math.max(204, choiceRow.implicitWidth + 24); height: 34; radius: Theme.r(11)
+                            color: on ? Theme.alpha(Theme.accent, 0.55) : choiceMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                            Row {
+                                id: choiceRow
+                                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                                spacing: 8
+                                Label { text: parent.parent.on ? "󰄬" : " "; size: 13; color: surface.ink; width: 14 }
+                                Label { text: parent.parent.modelData.name; size: 13; color: surface.ink }
+                            }
+                            MouseArea { id: choiceMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { owner.pickSession(parent.modelData.id); owner.sessionMenu = false; input.forceActiveFocus() } }
+                        }
+                    }
+                }
+            }
         }
     }
 

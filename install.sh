@@ -43,12 +43,15 @@ link() {
   ln -s "$src" "$dest"
 }
 
+# All from Arch's own repos (core/extra). The shell runtime is upstream
+# Quickshell; the noctalia-qs fork (CachyOS) provides `quickshell` too, so
+# either satisfies it.
 PKGS=(
-  niri noctalia-qs xdg-desktop-portal-gnome
+  niri quickshell xdg-desktop-portal-gnome
   qt6-declarative qt6-multimedia qt6-shadertools qt6-5compat
   pipewire wireplumber sof-firmware brightnessctl playerctl networkmanager bluez bluez-utils
   upower power-profiles-daemon libnotify wl-clipboard grim wf-recorder ffmpeg wlsunset
-  imagemagick python-numpy xorg-xcursorgen librsvg
+  imagemagick python-numpy python-gobject xdg-utils curl xorg-xcursorgen librsvg
   kitty foot fuzzel swaylock cava mpv
   papirus-icon-theme qt6ct kvantum
   ttf-opensans ttf-nunito ttf-jetbrains-mono-nerd noto-fonts-emoji
@@ -57,16 +60,27 @@ PKGS=(
 # ── 1. packages ──────────────────────────────────────────────────────────
 if [ "$WANT_PKGS" = 1 ]; then
   say "Installing packages"
-  missing=()
-  for p in "${PKGS[@]}"; do pacman -Qq "$p" &>/dev/null || pacman -Qqg "$p" &>/dev/null || missing+=("$p"); done
-  # the shell runtime may be provided by a fork (e.g. noctalia-qs provides qs)
-  if command -v qs &>/dev/null; then missing=("${missing[@]/noctalia-qs}"); fi
-  [ "${#missing[@]}" -gt 0 ] && sudo pacman -S --needed --noconfirm ${missing[@]} || true
+  # pacman -T lists what isn't installed, counting what other packages provide
+  mapfile -t missing < <(pacman -T "${PKGS[@]}" || true)
+  if [ "${#missing[@]}" -gt 0 ]; then
+    say "Installing: ${missing[*]}"
+    if ! sudo pacman -S --needed --noconfirm "${missing[@]}"; then
+      warn "pacman couldn't install them. Nothing else was changed."
+      warn "Fix that (pacman -Syu first is often it), then run ./install.sh --packages again."
+      exit 1
+    fi
+  fi
   systemctl is-enabled power-profiles-daemon &>/dev/null || sudo systemctl enable --now power-profiles-daemon || true
   # Bluetooth: the daemon, and the radio many laptops boot soft-blocked
   systemctl is-enabled bluetooth &>/dev/null || sudo systemctl enable --now bluetooth || true
   command -v rfkill &>/dev/null && sudo rfkill unblock bluetooth || true
 fi
+
+if command -v pacman &>/dev/null; then
+  mapfile -t still < <(pacman -T "${PKGS[@]}" || true)
+  [ "${#still[@]}" -gt 0 ] && warn "Not installed yet: ${still[*]}  (./install.sh --packages installs them)"
+fi
+command -v qs &>/dev/null || { warn "There's no Quickshell (qs): run ./install.sh --packages"; }
 
 # ── 2. the shell ─────────────────────────────────────────────────────────
 say "Quickshell config → $CFG/quickshell/aqua"
@@ -84,9 +98,11 @@ if [ -f /usr/share/dbus-1/services/fr.emersion.mako.service ]; then
 fi
 
 say "Compiling shaders"
-QSB="$(command -v qsb || echo /usr/lib/qt6/bin/qsb)"
+# qsb's home differs by distro (Arch /usr/lib/qt6, Fedora /usr/lib64/qt6, Debian /usr/lib/<arch>/qt6)
+QSB="$(command -v qsb || command -v qsb-qt6 || ls /usr/lib/qt6/bin/qsb /usr/lib64/qt6/bin/qsb /usr/lib/*/qt6/bin/qsb /usr/libexec/qt6/qsb 2>/dev/null | head -1 || true)"
+[ -n "$QSB" ] || { warn "qsb (Qt Shader Tools) isn't installed: the shaders can't be built"; QSB=false; }
 for f in "$AQUA"/quickshell/*/shaders/*.frag; do
-  [ -e "$f" ] || continue
+  [ -e "$f" ] && [ "$QSB" != false ] || continue
   if [ ! -f "$f.qsb" ] || [ "$f" -nt "$f.qsb" ]; then
     "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$f.qsb" "$f"
   fi
@@ -123,11 +139,15 @@ say "Aqua cursor theme"
 bash "$AQUA/core/cursors/build.sh" >/dev/null
 
 # ── 6. wallpapers ────────────────────────────────────────────────────────
-# Source photos are not in git (their licences are the downloader's call):
-# drop them in ~/.local/share/aqua/wallpapers/src/<name>.jpg and they're graded
+# Your own photos are not in git (their licences are your call): drop them in ~/.local/share/aqua/wallpapers/src/<name>.jpg and they're graded
 # into dawn/day/golden/dusk/night here.
 say "Wallpapers"
 mkdir -p "$DATA/aqua/wallpapers/src"
+# a first install gets the two photos AQUA ships with (wallpapers/bundled/CREDITS.md)
+if ! ls "$DATA"/aqua/wallpapers/*/day.jpg &>/dev/null && ! ls "$DATA"/aqua/wallpapers/src/* &>/dev/null; then
+  cp -n "$AQUA"/wallpapers/bundled/*.jpg "$DATA/aqua/wallpapers/src/"
+  say "Added AQUA's two bundled wallpapers (more: Settings › Appearance › Wallpaper)"
+fi
 for src in "$DATA"/aqua/wallpapers/src/*.{jpg,jpeg,png,webp}; do
   [ -e "$src" ] || continue
   name="$(basename "${src%.*}")"

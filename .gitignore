@@ -9,3 +9,5 @@ sounds/wav/
 __pycache__/
 # compiled shaders (install.sh builds them)
 *.qsb
+# …except the two that ship with AQUA (wallpapers/bundled/CREDITS.md)
+!wallpapers/bundled/*.jpg

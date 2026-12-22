@@ -8,7 +8,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Niri
 import qs.core
 import qs.services
 import qs.wallpaper
@@ -27,6 +26,13 @@ import "settings/Pages.js" as SettingsIndex
 
 // Project AQUA — a Frutiger Aero desktop shell for niri.
 ShellRoot {
+    // No live reload when the shell's files change. A reload while the
+    // screen is locked crashes the shell (Quickshell asks niri for a second
+    // lock surface per screen; niri drops it for the protocol error) and
+    // leaves the session locked with nothing to unlock it. Updates restart
+    // the shell themselves, and never while locked. AQUA_DEV=1 turns live
+    // reload back on for working on AQUA.
+    settings.watchFiles: Quickshell.env("AQUA_DEV") === "1"
     // a soft bubble "bloop" whenever the focused workspace changes
     readonly property var focusedWs: Niri.workspaces.values.find(w => w.focused) ?? null
     property bool wsReady: false
@@ -81,12 +87,12 @@ ShellRoot {
     // keybinds reach the shell through IPC: `qs -c aqua ipc call <target> <fn>`
     IpcHandler {
         target: "aqua"
-        // the power menu; or straight to an action (it still counts down)
         // a profile picture from a file (cropped square to ~/.face); "" removes it
         function setFace(path: string): void { if (path) UserInfo.setFace(path); else UserInfo.removeFace() }
         function micMute(): void { Audio.toggleInputMute() }
         function nightLight(): void { NightLight.toggle() }
         function keepAwake(): void { Session.keepAwake = !Session.keepAwake }
+        // the power menu; or straight to an action (it still counts down)
         function power(): void { Session.menu = !Session.menu; if (!Session.menu) Session.cancel() }
         function session(action: string): void { Session.ask(action) }
         // start an app by desktop id, the way the launcher and dock do

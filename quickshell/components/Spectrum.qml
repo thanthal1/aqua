@@ -1,24 +1,21 @@
 import QtQuick
-import Quickshell.Services.Pipewire
 import qs.core
 import qs.services
 
-// A live audio spectrum from PipeWire (noctalia-qs PwAudioSpectrum),
-// drawn as glossy aqua->lime capsules. Falls flat when nothing plays.
+// A live audio spectrum (services/AudioBars: PipeWire on the noctalia-qs
+// fork, cava elsewhere), drawn as glossy aqua->lime capsules. Falls flat
+// when nothing plays.
 Item {
     id: sp
     property int bars: 16
     property bool mirrored: false
     property real gap: 2
 
-    PwAudioSpectrum {
-        id: spectrum
-        node: Audio.sink
-        enabled: sp.visible && Theme.animate
-        barCount: sp.bars
-        frameRate: Math.min(Theme.fps, 45)
-        smoothing: true
-    }
+    readonly property var levels: AudioBars.bars(sp.bars)
+    readonly property string who: "spectrum-" + Math.random()
+    onVisibleChanged: visible ? AudioBars.use(who) : AudioBars.unuse(who)
+    Component.onCompleted: if (visible) AudioBars.use(who)
+    Component.onDestruction: AudioBars.unuse(who)
     Row {
         anchors.fill: parent
         spacing: sp.gap
@@ -26,7 +23,7 @@ Item {
             model: sp.bars
             Rectangle {
                 required property int index
-                readonly property real v: spectrum.values && spectrum.values.length > index ? Math.min(1, spectrum.values[index]) : 0
+                readonly property real v: sp.levels[index] ?? 0
                 width: (sp.width - sp.gap * (sp.bars - 1)) / sp.bars
                 height: Math.max(2, sp.height * v)
                 anchors.bottom: sp.mirrored ? undefined : parent.bottom

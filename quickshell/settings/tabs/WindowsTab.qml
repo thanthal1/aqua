@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Niri
 import qs.core
 import qs.services
 import qs.components

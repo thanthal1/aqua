@@ -68,6 +68,8 @@ Singleton {
             property string units: "metric"           // metric | imperial
             property int lockAfterMinutes: 10
             property bool clipboardHistory: true   // the launcher's ";" list (memory only)
+            property bool updateCheck: true        // look for a new AQUA release once a day
+            property bool autoUpdate: false        // and install it by itself, while you're away
             property int screenOffMinutes: 0       // idle minutes before the screens turn off (0 = never)
             property int suspendMinutes: 0         // idle minutes before the computer sleeps (0 = never)
             property int sessionCountdown: 10      // seconds before restart / shut down / log out; 0 = at once

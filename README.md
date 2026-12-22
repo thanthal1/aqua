@@ -25,34 +25,96 @@ and what is still unverified.
 
 ## Install
 
-**Requirements:** an Arch-based system running [niri](https://github.com/YaLTeR/niri),
-and **noctalia-qs**: a Quickshell build that includes the `Quickshell.Niri`
-module (plain Quickshell doesn't have it). Where to get it:
+**Requirements:** Arch Linux or an Arch-based system (CachyOS, EndeavourOS…)
+running [niri](https://github.com/YaLTeR/niri). Everything AQUA needs is in
+Arch's own repos, including upstream Quickshell (`quickshell`). The
+noctalia-qs fork (CachyOS's `noctalia-qs`) works too: it provides `quickshell`.
 
-- **CachyOS:** `pacman -S noctalia-qs` (in the `cachyos` repo).
-- **Other Arch:** the AUR's `noctalia-qs-legacy-v4` (a maintained fork with a
-  Qt 6.12 fix), or build [noctalia-dev/noctalia-qs](https://github.com/noctalia-dev/noctalia-qs).
+**Other distros** aren't supported yet. Only `--packages` is Arch-only (it
+uses pacman and Arch's package names); the rest of `install.sh` runs anywhere
+once niri, Quickshell and the other programs in its `PKGS` list are
+installed by hand.
 
 ```bash
 git clone https://github.com/thanthal1/aqua.git ~/aqua
-~/aqua/install.sh --packages --start
+cd ~/aqua && git checkout "$(git tag -l 'v*' --sort=-v:refname | head -1)"
+./install.sh --packages --start
 ```
 
-- `--packages` pacman-installs the other dependencies (needs sudo). They
+The second line puts you on the newest release instead of `main`, which
+is where AQUA is developed and can be broken on any given day.
+
+- `--packages` installs the dependencies with pacman (needs sudo). They
   include `sof-firmware` and `bluez`, because many laptops have no sound or
-  Bluetooth without them. It also enables `bluetooth.service`.
+  Bluetooth without them. It also enables `bluetooth.service`. If pacman
+  fails, the installer stops there and changes nothing else.
 - `--start` swaps the running shell for AQUA inside an existing niri session.
-- Without flags it only places configs, which is safe to re-run after a `git pull`.
+- `--greeter` also makes AQUA's lock screen the login screen (greetd).
+- Without flags it only places configs, which is safe to re-run.
 
 Every file it would replace is moved to `~/.local/state/aqua/backup/<time>/` first.
-Configs are symlinked to the clone, so `git pull` updates the desktop live.
+Configs are symlinked to the clone, so whatever the clone holds is what runs.
+
+A first install gets two bundled wallpapers (`wallpapers/bundled/`, credits
+in its `CREDITS.md`). Add your own photos as
+`~/.local/share/aqua/wallpapers/src/<name>.jpg` and re-run `install.sh`, or
+pick a folder in Settings › Appearance; see [Wallpapers](#wallpapers).
+
+**Updating.** Settings › About shows the version and updates it; it also looks
+once a day and sends a notification when a release is out. It never updates
+by itself unless you turn on **Update by itself** there: then it installs a
+new version once you've left the computer alone for 3 minutes. The shell
+never restarts under a locked screen; it waits until you unlock. From a terminal:
+
+```bash
+~/aqua/quickshell/scripts/aqua-update.sh
+```
+
+An update moves the clone to the newest release tag, re-runs `install.sh`
+and restarts the shell. If `install.sh` fails, it goes back to the version you
+had. `--rollback` undoes the last update, `--check` only looks, and
+`--channel main` follows every commit instead of releases. A clone with
+changes of its own is never touched. The login screen keeps its own copy: run
+`./install.sh --greeter` again after an update to bring it along.
+
+**Uninstalling.**
+
+```bash
+~/aqua/uninstall.sh --dry-run    # see what it would do
+~/aqua/uninstall.sh
+```
+
+It removes every link into the clone, puts back the files `install.sh`
+backed up, takes AQUA's include out of your niri config (or restores
+`config.kdl.pre-aqua`), lets mako handle notifications again and resets the
+GTK interface settings. Your AQUA settings and wallpapers stay unless you add
+`--purge`. The login screen comes off with
+`sudo ~/aqua/quickshell/scripts/aqua-greeter-install.sh --remove`.
+Packages stay installed.
+
+**Stuck at the lock screen?** niri keeps a session locked even if the shell
+crashes (that's the point of a lock), but lets another locker take over.
+Switch to a TTY (Ctrl+Alt+F3), log in and run
+`~/aqua/quickshell/scripts/aqua-unlock-rescue.sh`, then switch back and type
+your password into swaylock. Three wrong passwords in a row lock the account
+for 10 minutes (Arch's `pam_faillock`, as with any locker). Settings ›
+Display & lock › Test your password checks it without locking anything.
+
+**The login screen** (`--greeter`) can start any desktop, not only niri:
+a pill under the password field lists every desktop installed (the same
+session files GDM and SDDM read, `/usr/share/wayland-sessions` and, with
+`startx`, `/usr/share/xsessions`), and it remembers the last one picked.
+So AQUA's login screen can stay while you try GNOME, Plasma or Hyprland.
+
+**No live reload.** Quickshell normally reloads the shell whenever its files
+change. AQUA turns that off: a reload while the screen is locked crashes the
+shell (it asks niri for a second lock surface per screen, and niri drops it),
+which leaves the session locked with nothing to unlock it. Updates restart
+the shell instead. `AQUA_DEV=1` (in the environment the shell starts with)
+turns live reload back on for working on AQUA.
 
 AQUA also ships as a profile for [Manifest OS](https://github.com/thanthal1/manifest-os)
 (`examples/aqua.json` there), which installs everything from scratch.
-
-**Wallpapers are not in git.** Put any photo in
-`~/.local/share/aqua/wallpapers/src/<name>.jpg` and re-run `install.sh`. It
-grades the photo into five times of day; see [Wallpapers](#wallpapers).
 
 What goes where:
 
@@ -1232,16 +1294,14 @@ and for this round's additions `power`, `session reboot|poweroff|logout|lock|sus
 - speakers playing AQUA's sounds after the `sof-firmware` fix;
 - kitty and Nautilus themes;
 - the niri config validates;
-- the installer runs cleanly and idempotently.
+- the installer runs cleanly and idempotently;
+- locking and unlocking with a real password (tried by the user).
 
 **Not yet verified:**
 
 - **The low-battery warnings** (the battery was full while they were
   written), the screen-off and sleep timers firing, and authenticating
   through the polkit sheet with a real password.
-- **Real lock/unlock with a password.** Try Mod+Escape, then type your
-  password. If anything goes wrong, switch to a TTY and run
-  `loginctl unlock-sessions`, or `pkill -f "qs -c aqua"` and restart niri.
 - The niri custom open/close shaders compiling on every GPU. niri falls back
   to its default animation if a shader fails, and logs it.
 - Dolphin/Strawberry with AquaGlass, and Firefox's chrome (needs a Firefox restart).

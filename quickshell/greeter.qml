@@ -43,7 +43,38 @@ ShellRoot {
     // who logs in, and into what (written by the sync)
     property var info: ({})
     readonly property string user: info.user || UserInfo.login
-    readonly property var session: info.session && info.session.length ? info.session : ["niri-session"]
+    readonly property var defaultSession: info.session && info.session.length ? info.session : ["niri-session"]
+
+    // the desktops it can start (scripts/aqua-sessions.py reads the same
+    // session files GDM and SDDM do), and the one picked last time
+    property var sessions: []
+    property string sessionId: ""
+    readonly property var picked: sessions.find(s => s.id === sessionId) ?? null
+    readonly property string stateDir: Quickshell.env("AQUA_GREETER_STATE") || "/var/lib/aqua-greeter/state"
+    property bool sessionMenu: false     // the list is open
+    function pickSession(id) { sessionId = id }
+    Process {
+        running: true
+        command: ["python3", "-I", Quickshell.shellDir + "/scripts/aqua-sessions.py"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { g.sessions = JSON.parse(text) } catch (e) { g.sessions = [] }
+                if (!g.picked) g.sessionId = (g.sessions.find(s => s.command.join(" ") === g.defaultSession.join(" ")) ?? g.sessions[0] ?? { id: "" }).id
+            }
+        }
+    }
+    FileView {
+        path: g.stateDir + "/session"
+        printErrors: false
+        onLoaded: { const id = text().trim(); if (id) g.sessionId = id }
+    }
+    Process { id: remember; command: ["sh", "-c", 'printf "%s\\n" "$1" > "$2/session"', "_", g.sessionId, g.stateDir] }
+    // what greetd starts: the picked desktop, or niri when the list isn't there
+    function launchCommand() { return picked ? picked.command : defaultSession }
+    function launchEnv() {
+        if (!picked) return []
+        return ["XDG_SESSION_TYPE=" + picked.type, "XDG_CURRENT_DESKTOP=" + picked.desktop, "XDG_SESSION_DESKTOP=" + picked.id]
+    }
     FileView {
         path: g.dir + "/greeter.json"
         blockLoading: true
@@ -77,6 +108,7 @@ ShellRoot {
         function onReadyToLaunch() {
             g.password = ""; g.message = "Welcome back"
             Sound.play("unlock")
+            remember.running = true                  // the desktop picked, for next time
             // mark it first: the launcher mustn't fall back once a session is on its way
             if (g.mark) marker.running = true
             else launchSoon.restart()
@@ -89,14 +121,16 @@ ShellRoot {
     }
     Process { id: marker; command: ["touch", g.mark]; onExited: launchSoon.restart() }
     // a beat for the welcome, then greetd starts the session and this quits
-    Timer { id: launchSoon; interval: 450; onTriggered: Greetd.launch(g.session, [], true) }
+    Timer { id: launchSoon; interval: 450; onTriggered: Greetd.launch(g.launchCommand(), g.launchEnv(), true) }
 
     // tests only (AQUA_GREETER_TEST=1, never set by the launcher): type and press Enter
     IpcHandler {
         target: "greeter"
         enabled: Quickshell.env("AQUA_GREETER_TEST") === "1"
         function enter(password: string): string { g.password = password; g.tryUnlock(); return Greetd.state.toString() }
-        function status(): string { return JSON.stringify({ user: g.user, busy: g.busy, failed: g.failed, message: g.message, available: Greetd.available }) }
+        function status(): string { return JSON.stringify({ user: g.user, busy: g.busy, failed: g.failed, message: g.message, available: Greetd.available, session: g.sessionId, command: g.launchCommand(), env: g.launchEnv() }) }
+        function pick(id: string): void { g.pickSession(id) }
+        function menu(): void { g.sessionMenu = !g.sessionMenu }
     }
 
     Variants {

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.core
 import qs.services
 import qs.components
@@ -37,6 +38,9 @@ ColumnLayout {
         SettingRow { key: "lockAfter"; label: "Lock after"; description: "Minutes without input before the screen locks. 0 = never."
             ValueSlider { width: 300; to: 60; step: 1; value: Config.data.lockAfterMinutes; fill: Theme.mint
                 format: v => v < 1 ? "Never" : Math.round(v) + " min"; onMoved: v => Config.set("lockAfterMinutes", Math.round(v)) } }
+        SettingRow { key: "lockTest"; label: "Test your password"
+            description: "Opens the lock screen without locking. Type your password: it's checked exactly as the real lock checks it."
+            StudioButton { glyph: "󰌾"; text: "Test"; onClicked: { Ui.settings = false; Quickshell.execDetached(["qs", "-c", "aqua", "ipc", "call", "lock", "preview"]) } } }
         SettingRow { key: "screenOff"; label: "Turn the screen off after"; description: "Minutes without input. Any key or touch turns it back on. Keep awake (control centre) pauses this, the lock and sleep."
             ValueSlider { width: 300; to: 60; step: 1; value: Config.data.screenOffMinutes; fill: Theme.sky
                 format: v => v < 1 ? "Never" : Math.round(v) + " min"; onMoved: v => Config.set("screenOffMinutes", Math.round(v)) } }
