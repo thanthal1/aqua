@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell.Widgets
 import qs.core
 
 // A glossy sphere button — the AQUA signature. Body gradient, a refracted
@@ -10,6 +11,7 @@ Item {
     property color color: Theme.accent
     property color color2: Theme.ocean
     property string glyph: ""
+    property string image: ""         // a picture inside the glass (a profile picture)
     property real glyphSize: width * 0.46
     property color glyphColor: "white"
     property bool hovered: mouse.containsMouse
@@ -59,11 +61,27 @@ Item {
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.75)
         }
+        // the picture, inset a hair so the white rim still frames it
+        ClippingRectangle {
+            visible: orb.image !== ""
+            anchors.fill: parent; anchors.margins: 1.5
+            radius: Theme.r(width / 2)
+            color: "transparent"
+            Image {
+                anchors.fill: parent
+                source: orb.image
+                sourceSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+            }
+        }
         // refracted bottom glow: the orb's own circle, lit from below, so it
         // reaches the rim instead of floating as a pill inside it
         Rectangle {
             anchors.fill: parent
             radius: Theme.r(width / 2)
+            opacity: orb.image ? 0.35 : 1
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "transparent" }
                 GradientStop { position: 0.5; color: "transparent" }

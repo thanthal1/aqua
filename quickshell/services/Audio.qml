@@ -39,6 +39,27 @@ Singleton {
 
     PwObjectTracker { objects: [a.sink, a.source] }
     PwObjectTracker { objects: a.sinks.concat(a.sources) }
+
+    // ── per-app volume: the apps playing sound right now ────────────────
+    // (a node's properties arrive only once it's tracked, so track every stream)
+    readonly property var streams: Pipewire.ready ? Pipewire.nodes.values.filter(n => n.isStream && n.audio) : []
+    PwObjectTracker { objects: a.streams }
+    readonly property var apps: streams.filter(n => {
+        const p = n.properties || {}
+        return p["media.class"] === "Stream/Output/Audio" && !p["node.virtual"]
+            && n.name !== "quickshell" && n.name !== "aqua-typing" && n.name !== "aqua-sound" && p["application.name"] !== "Quickshell"
+    })
+    function appName(n) {
+        const p = n.properties || {}
+        return p["application.name"] || n.description || n.nickname || n.name || "App"
+    }
+    function appIcon(n) {
+        const p = n.properties || {}
+        const id = p["application.icon-name"] || p["application.process.binary"] || p["application.name"] || ""
+        return AppIcons.icon(id.toLowerCase())
+    }
+    function setAppVolume(n, v) { if (n && n.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(1.5, v)) } }
+    function toggleAppMute(n) { if (n && n.audio) n.audio.muted = !n.audio.muted }
     onVolumeChanged: changed()
     onMutedChanged: changed()
 }

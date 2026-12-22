@@ -12,12 +12,15 @@ var pages = [
     { id: "shortcuts",   t: "Shortcuts",      g: "󰌌", file: "tabs/ShortcutsTab.qml" },
     { id: "display",     t: "Display & lock", g: "󰍹", file: "tabs/DisplayTab.qml" },
     { id: "desktop",     t: "Desktop",        g: "󰖲", file: "tabs/DesktopTab.qml", subs: ["Gadgets", "Pets", "World clocks"] },
-    { id: "dock",        t: "Dock",           g: "󰘔", file: "tabs/DockTab.qml" },
+    { id: "dock",        t: "Bar & dock",     g: "󰘔", file: "tabs/DockTab.qml" },
     { id: "about",       t: "About",          g: "󰋽", file: "tabs/AboutTab.qml" }
 ];
 
 // [page, sub, key, label, extra search words]
 var entries = [
+    ["general", 0, "profilePicture", "Profile picture", "avatar face photo picture user account icon pfp"],
+    ["general", 0, "clipboardHistory", "Clipboard history", "clipboard copy paste history cliphist launcher"],
+    ["general", 0, "clipboardClear", "Clear clipboard history", "clipboard forget clear wipe"],
     ["general", 0, "clock24", "24-hour clock", "time format am pm"],
     ["general", 0, "units", "Units", "metric imperial celsius fahrenheit temperature"],
     ["general", 0, "location", "Weather location", "city place forecast"],
@@ -66,12 +69,31 @@ var entries = [
     ["sound", 0, "typingSounds", "Typing sounds", "keyboard keys click pop bubble type"],
     ["sound", 0, "typingVolume", "Typing volume", "keyboard keys click loud quiet"],
     ["display", 0, "brightness", "Brightness", "screen backlight dim"],
+    ["display", 0, "nightLight", "Night light", "night light blue light filter warm orange redshift wlsunset eyes"],
+    ["display", 0, "nightSchedule", "Night light schedule", "sunset sunrise times always automatic"],
+    ["display", 0, "nightTemp", "Night light warmth", "temperature kelvin warm orange"],
     ["display", 0, "lockAfter", "Lock after", "idle timeout screen lock minutes"],
+    ["display", 0, "screenOff", "Turn the screen off after", "idle dpms monitor display off blank timeout"],
+    ["display", 0, "suspendAfter", "Sleep after", "idle suspend sleep timeout"],
+    ["display", 0, "keepAwake", "Keep awake", "caffeine inhibit idle no sleep"],
+    ["display", 0, "batteryWarn", "Warn when the battery is low", "battery low warning critical power percent charge"],
+    ["display", 0, "sessionCountdown", "Countdown before restart and shut down", "power menu shutdown reboot logout confirm timer seconds"],
     ["display", 0, "lockNow", "Lock now", "lock screen"],
     ["desktop", 0, "gadgets", "Show gadgets", "widgets desktop hide"],
     ["desktop", 0, "studio", "Gadget Studio", "add remove custom gadget widget json export import"],
     ["desktop", 1, "pets", "Desktop pets", "jellyfish fish frog penguin cat butterfly robot"],
     ["desktop", 2, "worldClocks", "World clocks", "time zone cities"],
+    ["dock", 0, "barPosition", "Bar position", "top bottom panel taskbar move"],
+    ["dock", 0, "barShape", "Bar type", "floating attached framed frame edge width panel shape"],
+    ["dock", 0, "barCorners", "Curved corners", "outer corners round curve rounded screen edge"],
+    ["dock", 0, "barFrame", "Frame width", "framed frame border thickness"],
+    ["dock", 0, "barOrb", "The AQUA orb", "orb start button launcher big"],
+    ["dock", 0, "barWidgets", "Bar widgets", "widgets modules wifi bluetooth taskbar clock tray microphone brightness battery layout arrange left centre center right"],
+    ["dock", 0, "dockEnabled", "Show the dock", "dock remove disable off no dock"],
+    ["dock", 0, "barRoundness", "Bar roundness", "round rounded corners radius square pill"],
+    ["dock", 0, "barSize", "Bar height", "compact tall size thin thick density"],
+    ["dock", 0, "barAutoHide", "Hide the bar", "auto hide autohide reveal"],
+    ["dock", 0, "dockAutoHide", "Hide the dock", "auto hide autohide reveal"],
     ["dock", 0, "pinned", "Pinned apps", "dock favourites favorites launcher"],
     ["about", 0, "about", "About AQUA", "version credits licence noctalia"]
 ];

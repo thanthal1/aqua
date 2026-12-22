@@ -8,8 +8,11 @@ Item {
     property string glyph: ""
     property string tip: ""
     property int badge: 0
+    property bool on: false                 // a toggle that's on: tinted with onColor
+    property color onColor: Theme.lime
     signal clicked()
     signal wheel(bool up)
+    signal rightClicked()
     implicitWidth: 30; implicitHeight: 30
 
     Rectangle {
@@ -17,7 +20,7 @@ Item {
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (ma.containsMouse ? 0.55 : 0.28) * Theme.glassGloss) }
             GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, (0.08) * Theme.glassGloss) }
-            GradientStop { position: 1; color: Theme.alpha(Theme.accent, ma.containsMouse ? 0.55 : 0.25) }
+            GradientStop { position: 1; color: s.on ? Theme.alpha(s.onColor, ma.containsMouse ? 0.95 : 0.8) : Theme.alpha(Theme.accent, ma.containsMouse ? 0.55 : 0.25) }
         }
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.55)
         scale: ma.pressed ? 0.9 : 1
@@ -38,7 +41,9 @@ Item {
     // tooltip bubble
     Rectangle {
         visible: ma.containsMouse && s.tip.length > 0
-        anchors.top: parent.bottom; anchors.topMargin: 10
+        // under the orb, or over it when the bar is at the bottom
+        anchors.top: Ui.barBottom ? undefined : parent.bottom; anchors.topMargin: 10
+        anchors.bottom: Ui.barBottom ? parent.top : undefined; anchors.bottomMargin: 10
         anchors.horizontalCenter: parent.horizontalCenter
         width: tl.implicitWidth + 16; height: 22; radius: Theme.r(11)
         color: Theme.alpha(Theme.abyss, 0.8)
@@ -50,7 +55,8 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: { Sound.play("toggle", 0.6); s.clicked() }
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: m => { Sound.play("toggle", 0.6); if (m.button === Qt.RightButton) s.rightClicked(); else s.clicked() }
         onWheel: w => s.wheel(w.angleDelta.y > 0)
     }
 }

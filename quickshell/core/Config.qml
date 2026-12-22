@@ -67,6 +67,11 @@ Singleton {
             property string weatherLocation: ""        // "" = guess from IP, or "Paris", "48.85,2.35"
             property string units: "metric"           // metric | imperial
             property int lockAfterMinutes: 10
+            property bool clipboardHistory: true   // the launcher's ";" list (memory only)
+            property int screenOffMinutes: 0       // idle minutes before the screens turn off (0 = never)
+            property int suspendMinutes: 0         // idle minutes before the computer sleeps (0 = never)
+            property int sessionCountdown: 10      // seconds before restart / shut down / log out; 0 = at once
+            property int batteryWarn: 20           // % at which a running-down battery warns (0 = never; 5% always does)
             property var pinned: ["firefox", "kitty", "org.kde.dolphin", "org.strawberrymusicplayer.strawberry", "org.gnome.Nautilus", "chromium", "mpv"]
             property var worldClocks: [
                 { "name": "Tokyo", "tz": "Asia/Tokyo" },
@@ -97,6 +102,31 @@ Singleton {
                 property bool mascot: true
                 property bool happiness: true
             }
+            // the top bar (bar/Bar.qml)
+            property JsonObject nightLight: JsonObject {
+                property bool enabled: false
+                property string schedule: "sun"     // sun | times | always
+                property int temp: 4000             // kelvin at night
+                property string from: "21:00"
+                property string to: "07:00"
+            }
+            property JsonObject bar: JsonObject {
+                property string position: "top"     // top | bottom
+                property string shape: "floating"   // floating (a pill, the orb overhanging) | full (attached to the edge) | framed (a frame round the screen)
+                property real roundness: 1.0        // floating: 0 square … 1 fully rounded ends
+                property bool outerCorners: true    // attached / framed: curves flowing from the bar into the screen
+                property int frame: 10              // framed: the frame's width at the other three edges
+                property string size: "normal"      // compact | normal | tall
+                property bool autoHide: false       // slides away; the screen edge brings it back (not when framed)
+                property bool orb: true             // the big overhanging AQUA orb at the start
+            }
+            // what's in the bar, by section (bar/BarWidgets.js lists them).
+            // Top level: lists inside a nested JsonObject don't load.
+            property var barLeft: ["workspaces", "window"]
+            property var barCenter: ["clock"]
+            property var barRight: ["media", "tray", "recording", "network", "volume", "battery", "notifications", "control"]
+            property bool dockEnabled: true         // false: no dock at all (the launcher and bar's taskbar instead)
+            property bool dockAutoHide: false       // the dock slides away until the bottom edge is touched
             // window look, written into ~/.config/niri/aqua-rules.kdl (services/WindowRules)
             property JsonObject windows: JsonObject {
                 property real activeOpacity: 1.0

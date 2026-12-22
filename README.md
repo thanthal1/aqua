@@ -184,6 +184,11 @@ One choice changes the whole look. AQUA ships nine styles, all from the
 | AppIcons | App icon lookup. |
 | Stats, Aquarium, Garden | Persistent toy state in `~/.local/state/aqua/`. |
 | GadgetStore | The desktop's gadget instances, the built-in catalogue, the custom-gadget spec, JSON import/export and the trust rule. |
+| NightLight | Runs `wlsunset`: sunset to sunrise (the weather's times for your place), set times, or always; warmth in kelvin. |
+| BatteryAlerts | A notification once a running-down battery reaches `batteryWarn`%, and an urgent one at 5%. Plugging in resets them. |
+| Clipboard | The launcher's `;` history: the last 50 texts copied, in memory only. Skips what password managers mark secret. |
+| Polkit | AQUA's polkit agent. Requests for administrator rights come to a glass password sheet (`control/AuthDialog.qml`). |
+| UserInfo | Display name from passwd, and the profile picture (`~/.face`). |
 
 ### Wallpapers
 
@@ -254,7 +259,28 @@ One choice changes the whole look. AQUA ships nine styles, all from the
 
 ### Top bar (`bar/`)
 
-A floating glass capsule. From left to right:
+A floating glass capsule by default. **Settings › Bar & dock** changes it:
+
+- **Type:** floating (a pill, the orb overhanging it); attached (end to end
+  along the edge); or framed (it carries on round the screen as a thin glass
+  frame, `bar/BarFrame.qml`, and windows sit inside it).
+- **Curved corners** (attached and framed): the glass curves where it meets
+  the screen, like the concave corners of a phone's status bar; framed, they
+  round the frame's inner opening.
+- Top or bottom (the panels it opens follow it), roundness for the pill,
+  three heights, the big orb on or off, and auto-hide (it slides off and
+  comes back when the pointer touches that edge, or while something it
+  opened is open; not when framed).
+- **Widgets:** three sections, left, centre and right, each filled from a
+  catalogue of 22 (`bar/BarWidgets.js`, drawn by `bar/BarWidget.qml`):
+  workspaces, window title, taskbar, clock and weather, now playing, tray,
+  recording, Wi-Fi, Bluetooth, volume, microphone, brightness, battery,
+  night light, keep awake, power profile, CPU and memory, notifications,
+  screenshot, a launcher button, power and control centre. Arrows reorder
+  them and move them between sections. A widget with nothing to show (no
+  battery, nothing playing) hides itself.
+
+The default layout, from left to right:
 
 - a big overhanging **aqua orb** with a spinning conical ring: left-click for
   the launcher, right-click for the control center;
@@ -263,7 +289,8 @@ A floating glass capsule. From left to right:
 - a centre **clock capsule** with the date and weather (click for the calendar);
 - a now-playing pill with a live spectrum, tray icons, and glossy status orbs
   for network, volume and notifications;
-- a liquid battery capsule and the control-center orb.
+- a liquid battery capsule and the control-center orb;
+- a cup while **Keep awake** is on (click it to stop).
 
 ### Launcher (`launcher/`)
 
@@ -282,9 +309,17 @@ Search prefixes:
 | none | apps (fuzzy) |
 | `=` or a maths expression | calculator; Enter copies the result |
 | `?` | web search |
-| `>` | shell command |
+| `>` | AQUA commands (lock, restart, next wallpaper…) |
+| `:` | emoji, by name (`:heart`); Enter copies it |
+| `;` | clipboard history; Enter copies it again, Delete forgets it |
 
-Keys: arrows, Tab, Enter and Esc.
+Open windows whose title or app matches come first in ordinary searches,
+with a small badge; Enter switches to them. The emoji list
+(`launcher/Emoji.js`) is every single-codepoint emoji Noto Color Emoji
+draws, named from Unicode; `scripts/make-emoji.py` rebuilds it.
+
+Keys: arrows, Tab, Enter and Esc. `qs -c aqua ipc call aqua emoji` and
+`… clipboard` open it in those modes (bindable in Settings › Shortcuts).
 
 ### Dock (`dock/`)
 
@@ -295,6 +330,9 @@ bounce on launch.
 - Left-click focuses the app, or cycles through its windows.
 - Middle-click opens a new window.
 - Right-click pins or unpins.
+- **Hide the dock** (Settings › Bar & dock) sinks it below the screen; the
+  bottom edge brings it back. **Show the dock** off removes it entirely:
+  niri doesn't need one, with the launcher and the bar's Taskbar widget.
 
 The dock's surface is 184px tall, but only the bottom 120px take input; the
 rest is headroom so a magnified, bouncing icon's name bubble isn't cut off.
@@ -310,9 +348,11 @@ them too.
 
 A right-side glass panel with:
 
-- user, uptime, battery, lock and power;
+- user (your profile picture; click it for Settings), uptime, battery, lock,
+  and power (the power menu);
 - toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power profile,
-  Gadgets, Screenshot and Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
+  Gadgets, Night light (hold it for its settings), Keep awake, Screenshot and
+  Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
   works too; `qs -c aqua ipc call aqua wifi` / `bluetooth` open them):
   - **Wi-Fi:** nearby networks, the one you're on highlighted, saved ones
     marked. A new secured network opens a password field in its row. The
@@ -320,7 +360,8 @@ A right-side glass panel with:
     (which any user can read). Trying a network drops the current one
     first, so a failed join falls back to your saved network;
   - **Bluetooth:** paired and nearby devices, pairing prompts included;
-- volume and brightness sliders;
+- volume and brightness sliders, a microphone mute button, and, while apps
+  are playing sound, a mixer button that opens a slider and mute per app;
 - a media card with album-art reflection and a spectrum;
 - notification history.
 
@@ -342,6 +383,16 @@ written without a decimal point, which niri won't take.
 
 **Calendar popup.** A month grid where today is a pulsing orb, a 3-day
 forecast, and world clocks.
+
+**Power menu** (`control/SessionMenu.qml`). Five big orbs: lock, sleep, log
+out, restart, shut down; keys 1–5 pick. Restart, shut down and log out count
+down first (`sessionCountdown` seconds, 10 by default, 0 for straight away)
+with Cancel (Esc) and Now (Enter), so a stray click can be taken back.
+`qs -c aqua ipc call aqua power` opens it.
+
+**Administrator password** (`control/AuthDialog.qml`). When an app asks
+polkit for rights (pkexec, a settings panel), a glass sheet says what it
+wants and as whom, and asks for the password; a wrong one shakes it.
 
 ### Settings (`settings/`)
 
@@ -542,7 +593,8 @@ A real `ext-session-lock-v1` lock checked by PAM, not an overlay.
 
 - **Background:** the live wallpaper, blurred, with rising bubbles.
 - **Clock:** a huge translucent glowing clock, the date and the weather.
-- **Avatar:** an orb inside an auth ring. The ring breathes while waiting,
+- **Avatar:** an orb inside an auth ring, with your profile picture in it if
+  you've set one. The ring breathes while waiting,
   pulses lime while checking, and turns coral and shakes on a wrong password.
 - **Password:** bubble dots in a frosted capsule.
 - **Extras:** now-playing and battery.
@@ -552,6 +604,10 @@ Ways to lock:
 - Mod+Escape;
 - after `lockAfterMinutes` idle;
 - `qs -c aqua ipc call lock lock`.
+
+Beside the lock timer, `screenOffMinutes` turns the screens off (niri's
+`power-off-monitors`) and `suspendMinutes` sleeps. All three respect idle
+inhibitors: Keep awake holds one, and so does a playing video.
 
 `qs -c aqua ipc call lock preview` shows the same face in a harmless overlay
 (Esc closes it). It exists to check the look without locking.
@@ -863,7 +919,14 @@ control center.
 | `typingSounds`, `typingVolume` | bubble pops while typing, in any app; volume on top of `soundVolume` |
 | `recordAudio`, `recordCountdown`, `recordFolder` | screen recordings: `"off"`, `"system"` or `"mic"`; the 3-2-1; `""` = `~/Videos/Recordings` |
 | `use24h`, `units`, `weatherLocation` | `weatherLocation` empty = IP guess |
-| `lockAfterMinutes` | 0 disables auto-lock |
+| `lockAfterMinutes`, `screenOffMinutes`, `suspendMinutes` | idle minutes before locking, screens off, sleep; 0 = never |
+| `sessionCountdown` | seconds the power menu counts down before restart, shut down or log out; 0 = at once |
+| `batteryWarn` | % at which a running-down battery warns (0 = only the urgent 5% one) |
+| `nightLight.*` | `enabled`; `schedule` `"sun"`\|`"times"`\|`"always"`; `temp` (kelvin); `from`, `to` (`"HH:MM"`) |
+| `bar.*` | `position` `"top"`\|`"bottom"`; `shape` `"floating"`\|`"full"`\|`"framed"`; `outerCorners`; `frame` (px); `roundness` 0–1; `size` `"compact"`\|`"normal"`\|`"tall"`; `orb`; `autoHide` |
+| `barLeft`, `barCenter`, `barRight` | widget ids, in order (`bar/BarWidgets.js`). Top level: lists inside a nested group don't load |
+| `dockEnabled`, `dockAutoHide` | `false`: no dock at all; `true`: the dock hides until the pointer reaches the bottom edge |
+| `clipboardHistory` | `false`: no `;` history in the launcher |
 | `pinned` | dock app ids |
 | `windows.*` | `activeOpacity`, `inactiveOpacity`, `cornerRadius`, `blurInactive` |
 | `appRules` | `{ "<app-id>": { "opacity", "inactiveOpacity", "blur", "floating", "noBorder" } }` |
@@ -871,7 +934,9 @@ control center.
 | `pets.*` | per-pet on/off |
 | `widgets.*` | only read once, to fill the gadget list on first run; gadgets are now managed in the Studio (`desktop-gadgets.json`) |
 
-IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`.
+IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`,
+and for this round's additions `power`, `session reboot|poweroff|logout|lock|suspend`, `keepAwake`,
+`nightLight`, `micMute`, `emoji`, `clipboard`, `launcherQuery <text>` and `setFace <file>` (`""` removes it).
 
 ---
 
@@ -1147,6 +1212,15 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
 - all 22 gadgets on the desktop;
 - the pets;
 - the lock face (via preview);
+- the bar's options (bottom, edge to edge, square, compact, tall, auto-hide),
+  attached with and without curved corners, framed at the top and bottom,
+  a custom widget layout, and the dock switched off and on,
+  dock auto-hide, the power menu and its countdown (with a dummy action),
+  Keep awake, the per-app mixer, the polkit sheet (opened by `pkexec true`
+  and cancelled), emoji, window and clipboard search, the profile picture
+  in the control centre, Settings and the login screen;
+- night light starting, changing and stopping `wlsunset` (the warmth itself
+  can't be screenshotted: it's applied after the framebuffer);
 - per-app window rules applied live by niri (opacity, blur, float, border);
 - the Gadget Studio (Add, library, editor with preview, untrusted-import
   banner); a custom gadget running live (command line, meter, graph, key,
@@ -1162,6 +1236,9 @@ IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wall
 
 **Not yet verified:**
 
+- **The low-battery warnings** (the battery was full while they were
+  written), the screen-off and sleep timers firing, and authenticating
+  through the polkit sheet with a real password.
 - **Real lock/unlock with a password.** Try Mod+Escape, then type your
   password. If anything goes wrong, switch to a TTY and run
   `loginctl unlock-sessions`, or `pkill -f "qs -c aqua"` and restart niri.

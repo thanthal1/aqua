@@ -29,17 +29,17 @@ Item {
         anchors.fill: parent
         source: surface.owner.background ? "file://" + surface.owner.background : Wallpapers.still(Daylight.shownPhase)
         layout: surface.owner.background ? (surface.owner.backgroundLayout || {}) : Wallpapers.layout
-        visible: false
         decodeMax: 1600      // it's blurred
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: bg
-        blurEnabled: true
-        blur: 0.85
-        blurMax: 48
-        brightness: -0.12
-        saturation: 0.15
+        // as a layer: a hidden WallpaperImage (it's several items deep) gave
+        // a separate MultiEffect nothing to draw
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: 0.85
+            blurMax: 48
+            brightness: -0.12
+            saturation: 0.15
+        }
     }
     Rectangle {
         anchors.fill: parent
@@ -142,7 +142,8 @@ Item {
             GlossOrb {
                 anchors.fill: parent
                 color: Theme.mint; color2: Theme.teal
-                glyph: "󰀄"; glyphSize: 46
+                image: UserInfo.face
+                glyph: UserInfo.face ? "" : "󰀄"; glyphSize: 46
                 sound: ""; halo: false
             }
         }

@@ -6,6 +6,7 @@
 #   settings.json  (clock format, colours, weather place, sounds on/off)
 #   sounds         (the unlock and error sounds)
 #   wallpaper.jpg  (the picture showing now, shrunk: it's blurred anyway)
+#   face.png       (your profile picture, ~/.face)
 #   greeter.json   (who logs in, the session to start, how the wallpaper sits)
 #
 #   aqua-greeter-sync.sh [WALLPAPER_FILE]
@@ -31,6 +32,12 @@ if [ -n "$wall" ] && [ -r "$wall" ]; then
     magick "$wall" -resize '1920x1920>' -quality 88 "$SNAP/.wallpaper.tmp.jpg" 2>/dev/null \
       && mv -f "$SNAP/.wallpaper.tmp.jpg" "$SNAP/wallpaper.jpg" && echo "$stamp" > "$SNAP/.wallpaper-from"
   fi
+fi
+
+if [ -s "$HOME/.face" ]; then
+  cmp -s "$HOME/.face" "$SNAP/face.png" || cp -f "$HOME/.face" "$SNAP/face.png"
+else
+  rm -f "$SNAP/face.png"
 fi
 
 python3 - "$SNAP/greeter.json" "$USER" "$([ -f "$SNAP/wallpaper.jpg" ] && echo wallpaper.jpg)" "${2:-}" <<'PY'

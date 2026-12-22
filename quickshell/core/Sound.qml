@@ -21,7 +21,7 @@ Singleton {
         // the style's voice, if it has one (a folder of the same names), else the original
         const voice = Theme.soundVoice
         const f = voice ? s.dir + "/" + voice + "/" + name + ".wav" : s.dir + "/" + name + ".wav"
-        Quickshell.execDetached(["sh", "-c", 'f="$1"; [ -f "$f" ] || f="$2"; exec pw-play --volume "$3" "$f"', "sh", f, s.dir + "/" + name + ".wav", v.toFixed(2)])
+        Quickshell.execDetached(["sh", "-c", 'f="$1"; [ -f "$f" ] || f="$2"; exec pw-play -P node.name=aqua-sound --volume "$3" "$f"', "sh", f, s.dir + "/" + name + ".wav", v.toFixed(2)])
     }
 
     // Typing sounds: scripts/aqua-keys.py runs while they're on, and plays a

@@ -39,7 +39,9 @@ PanelWindow {
         id: sheet
         width: 700; height: 420
         x: (w.width - width) / 2
-        y: Ui.calendar ? 62 : 30
+        // drops from the bar's clock, or rises to it when the bar is at the bottom
+        readonly property real restY: Ui.barBottom ? w.height - height - Ui.barReach : Ui.barReach - 2
+        y: Ui.calendar ? restY : restY + (Ui.barBottom ? 32 : -32)
         opacity: Ui.calendar ? 1 : 0
         Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }

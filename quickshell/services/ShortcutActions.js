@@ -8,6 +8,8 @@
 // AQUA's own commands: `qs -c aqua ipc call <target> <fn> [arg]`
 var aqua = [
     { fn: "launcher", t: "Open the launcher" },
+    { fn: "emoji", t: "Emoji picker" },
+    { fn: "clipboard", t: "Clipboard history" },
     { fn: "control", t: "Open the Control Center" },
     { fn: "settings", arg: "", t: "Open Settings" },
     { fn: "gadgets", t: "Show or hide the gadgets" },
@@ -22,9 +24,13 @@ var aqua = [
     { fn: "record", t: "Record the screen (again to stop)" },
     { fn: "recordScreen", t: "Record the whole screen now" },
     { target: "lock", fn: "lock", t: "Lock the screen" },
+    { fn: "nightLight", t: "Night light on or off" },
+    { fn: "keepAwake", t: "Keep awake on or off" },
+    { fn: "power", t: "Power menu: lock, sleep, log out, restart, shut down" },
     { fn: "volume", arg: "0.05", t: "Volume up" },
     { fn: "volume", arg: "-0.05", t: "Volume down" },
     { fn: "mute", t: "Mute or unmute" },
+    { fn: "micMute", t: "Microphone mute or unmute" },
     { fn: "brightness", arg: "0.05", t: "Brightness up" },
     { fn: "brightness", arg: "-0.05", t: "Brightness down" },
     { fn: "closeAll", t: "Close AQUA's panels" }

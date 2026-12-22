@@ -20,7 +20,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
-    margins { top: 62; right: 12 }
+    margins { top: Ui.barBottom ? 12 + Ui.frameT : Ui.barReach - 2; right: 12 + Ui.frameT }
     implicitWidth: 400
     implicitHeight: Math.max(10, col.implicitHeight + 20)
     color: "transparent"

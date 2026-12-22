@@ -98,6 +98,7 @@ Scope {
     readonly property string shownLayout: JSON.stringify(Wallpapers.layout)
     onShownWallpaperChanged: greeterSync.restart()
     onShownLayoutChanged: greeterSync.restart()
+    Connections { target: UserInfo; function onFaceUpdated() { greeterSync.restart() } }
     Timer {
         id: greeterSync
         interval: 5000; running: true
@@ -123,5 +124,19 @@ Scope {
         enabled: Config.data.lockAfterMinutes > 0
         respectInhibitors: true
         onIsIdleChanged: if (isIdle) Session.lock()
+    }
+    // screens off after a while (any input turns them back on: niri does that)
+    IdleMonitor {
+        timeout: Math.max(1, Config.data.screenOffMinutes) * 60
+        enabled: Config.data.screenOffMinutes > 0
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
+    }
+    // and to sleep after longer (locked first)
+    IdleMonitor {
+        timeout: Math.max(1, Config.data.suspendMinutes) * 60
+        enabled: Config.data.suspendMinutes > 0
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle) Session.suspend()
     }
 }

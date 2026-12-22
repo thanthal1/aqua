@@ -35,6 +35,9 @@ ShellRoot {
     // singletons are made on first use; touch Sound now so the typing-sound
     // player starts with the shell, not with the first desktop sound
     readonly property bool typingSoundsOn: Sound.typingOn
+    readonly property int batteryWatch: BatteryAlerts.warned      // starts the low-battery warnings
+    readonly property bool nightLightOn: NightLight.enabled        // and night light
+    readonly property int clipboardItems: Clipboard.items.length   // and the clipboard history
     onFocusedWsChanged: if (wsReady && focusedWs) Sound.play("workspace", 0.5)
     Timer { running: true; interval: 3000; onTriggered: root.wsReady = true }
 
@@ -44,7 +47,8 @@ ShellRoot {
     Variants { model: Quickshell.screens; Gadgets {} }
     Variants { model: Quickshell.screens; Bar {} }
     Variants { model: Quickshell.screens; Popups {} }
-    Variants { model: Quickshell.screens; Dock {} }
+    Variants { model: Config.data.dockEnabled ? Quickshell.screens : []; Dock {} }
+    Variants { model: Ui.barFramed ? Quickshell.screens : []; BarFrame {} }
     Variants { model: Quickshell.screens; Launcher {} }
     Variants { model: Quickshell.screens; ControlCenter {} }
     Variants { model: Quickshell.screens; CalendarPopup {} }
@@ -52,6 +56,8 @@ ShellRoot {
     Variants { model: Quickshell.screens; Pets {} }
     Variants { model: Quickshell.screens; Robot {} }
     Variants { model: Quickshell.screens; CapturePicker {} }
+    Variants { model: Quickshell.screens; SessionMenu {} }
+    Variants { model: Quickshell.screens; AuthDialog {} }
     Lock {}
     GadgetStudio {}
     Settings {}
@@ -75,6 +81,14 @@ ShellRoot {
     // keybinds reach the shell through IPC: `qs -c aqua ipc call <target> <fn>`
     IpcHandler {
         target: "aqua"
+        // the power menu; or straight to an action (it still counts down)
+        // a profile picture from a file (cropped square to ~/.face); "" removes it
+        function setFace(path: string): void { if (path) UserInfo.setFace(path); else UserInfo.removeFace() }
+        function micMute(): void { Audio.toggleInputMute() }
+        function nightLight(): void { NightLight.toggle() }
+        function keepAwake(): void { Session.keepAwake = !Session.keepAwake }
+        function power(): void { Session.menu = !Session.menu; if (!Session.menu) Session.cancel() }
+        function session(action: string): void { Session.ask(action) }
         // start an app by desktop id, the way the launcher and dock do
         function launch(appId: string): string {
             const e = Apps.byId(appId)
@@ -84,6 +98,9 @@ ShellRoot {
             return e.name + (look ? " (" + look.theme + ")" : "")
         }
         function launcher(): void { Ui.launcher = !Ui.launcher; if (Ui.launcher) Sound.play("swoosh") }
+        function emoji(): void { Ui.launcherPrefill = ":"; Ui.launcher = true; Sound.play("swoosh") }
+        function clipboard(): void { Ui.launcherPrefill = ";"; Ui.launcher = true; Sound.play("swoosh") }
+        function launcherQuery(text: string): void { Ui.launcherPrefill = text; Ui.launcher = true }
         function control(): void { Ui.control = !Ui.control; if (Ui.control) Sound.play("swoosh") }
         function calendar(): void { Ui.calendar = !Ui.calendar }
         // control center with the Bluetooth device list open

@@ -9,6 +9,18 @@ import qs.settings
 ColumnLayout {
     spacing: 18
     SettingsSection {
+        title: "You"
+        SettingRow { key: "profilePicture"; label: "Profile picture"
+            description: UserInfo.faceError || "Shown in the control centre, on the lock screen and at login. Saved as ~/.face, which other apps read too."
+            RowLayout { spacing: 14
+                GlossOrb { Layout.preferredWidth: 64; Layout.preferredHeight: 64; color: Theme.mint; color2: Theme.teal
+                           image: UserInfo.face; glyph: UserInfo.face ? "" : "󰀄"; glyphSize: 30; sound: ""
+                           onClicked: UserInfo.chooseFace() }
+                StudioButton { glyph: "󰋩"; text: UserInfo.settingFace ? "Cropping…" : UserInfo.face ? "Change…" : "Choose…"; primary: true
+                               onClicked: UserInfo.chooseFace() }
+                StudioButton { visible: UserInfo.face !== ""; glyph: "󰆴"; text: "Remove"; onClicked: UserInfo.removeFace() } } }
+    }
+    SettingsSection {
         title: "Time & weather"
         SettingRow { key: "clock24"; label: "24-hour clock"; description: "The bar, the lock screen and the clock gadgets."
             AquaSwitch { checked: Config.data.use24h; onToggled: Config.set("use24h", !checked) } }
@@ -30,6 +42,14 @@ ColumnLayout {
             AquaSwitch { checked: Config.data.recordCountdown !== false; onToggled: Config.set("recordCountdown", !checked) } }
         SettingRow { key: "recordFolder"; label: "Recordings saved to"; description: Recorder.folder.replace(Quickshell.env("HOME"), "~")
             Pill { text: "Open folder"; onClicked: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Recorder.folder]) } }
+    }
+    SettingsSection {
+        title: "Clipboard"
+        SettingRow { key: "clipboardHistory"; label: "Clipboard history"
+            description: "Type ; in the launcher for the last 50 things you copied. Kept in memory only, never saved; passwords from password managers are skipped."
+            AquaSwitch { checked: Config.data.clipboardHistory; onToggled: Config.set("clipboardHistory", !checked) } }
+        SettingRow { key: "clipboardClear"; label: "Forget it all"; visible: Config.data.clipboardHistory
+            StudioButton { glyph: "󰃢"; text: "Clear history (" + Clipboard.items.length + ")"; onClicked: Clipboard.clear() } }
     }
     SettingsSection {
         title: "Performance"

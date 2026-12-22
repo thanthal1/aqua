@@ -13,10 +13,10 @@ Item {
     signal moved(real v)
     implicitHeight: 34
 
-    Glyph { id: ic; text: s.glyph; size: 18; width: 26; anchors.verticalCenter: parent.verticalCenter }
+    Glyph { id: ic; text: s.glyph; size: 18; width: s.glyph ? 26 : 0; anchors.verticalCenter: parent.verticalCenter }
     Item {
         id: track
-        anchors { left: ic.right; leftMargin: 10; right: parent.right; verticalCenter: parent.verticalCenter }
+        anchors { left: ic.right; leftMargin: s.glyph ? 10 : 0; right: parent.right; verticalCenter: parent.verticalCenter }
         height: 16
         Rectangle {
             anchors.fill: parent; radius: Theme.r(8)

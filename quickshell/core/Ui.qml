@@ -6,6 +6,7 @@ import Quickshell
 // the overlays themselves agree.
 Singleton {
     property bool launcher: false
+    property string launcherPrefill: ""   // opens the launcher already typed (":" emoji, ";" clipboard)
     property bool control: false
     property bool calendar: false
     property bool gadgets: true
@@ -30,5 +31,35 @@ Singleton {
     property bool osdOn: false       // "aqua": switched on or off
     function flashOsd(kind, text, on) { osdText = text || ""; osdOn = !!on; osd = ""; osd = kind }
     property var focusedScreen: Quickshell.screens[0]
+    // the bar's shape (settings.bar), for the bar and whatever opens beside it
+    readonly property bool barBottom: Config.data.bar.position === "bottom"
+    readonly property bool barFramed: Config.data.bar.shape === "framed"
+    readonly property bool barFull: Config.data.bar.shape === "full" || barFramed     // attached to the edge
+    readonly property int barH: ({ compact: 36, normal: 44, tall: 54 })[Config.data.bar.size] || 44
+    readonly property int barMargin: barFull ? 0 : 8
+    readonly property real barRoundness: Math.max(0, Math.min(1, Config.data.bar.roundness))
+    readonly property bool barAutoHide: Config.data.bar.autoHide && !barFramed
+    // the curves where an attached bar (or the frame) meets the screen
+    readonly property bool outerCorners: barFull && Config.data.bar.outerCorners
+    readonly property int cornerR: Theme.r(22)
+    // the colour of the bar's glass where the corners and frame meet it: its
+    // bottom (ocean tint + accent glow) under a top bar, its glossy top over
+    // a bottom one, composited the way GlassPanel stacks them
+    readonly property color edgeGlass: {
+        if (barBottom) {
+            const base = Qt.lighter(Theme.glassFill, 1 + 0.25 * Theme.glassGradient)
+            const g = 0.55 * Theme.glassGloss, a = 1 - (1 - base.a) * (1 - g)
+            return Theme.alpha(Theme.mix(base, Qt.rgba(1, 1, 1, 1), a > 0 ? g / a : 0), a)
+        }
+        const a1 = 0.22 + (1 - Theme.clarity) * 0.15, a2 = 0.30 * Theme.glassGlow
+        // a touch stronger: the bar has the compositor's blur behind it, the curves don't
+        const a = Math.min(1, 1 - (1 - a1) * (1 - a2) + 0.14)
+        return Theme.alpha(Theme.mix(Theme.ocean, Theme.accent, a > 0 ? a2 / a : 0), a)
+    }
+    readonly property int frameT: barFramed ? Math.max(2, Math.min(40, Config.data.bar.frame)) : 0
+    // from the screen edge to just past the bar: where panels under it start
+    readonly property int barReach: barMargin + barH + 12 + (outerCorners ? 4 : 0)
+    // room the dock keeps at the bottom (for panels that reach down)
+    readonly property int dockReach: Config.data.dockEnabled && !Config.data.dockAutoHide ? 96 : 16 + frameT
     function closeAll() { launcher = false; control = false; calendar = false; gadgetMenu = null }
 }

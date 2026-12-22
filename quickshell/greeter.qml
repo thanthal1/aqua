@@ -51,6 +51,7 @@ ShellRoot {
         onLoaded: {
             try { g.info = JSON.parse(text()) } catch (e) { g.info = {} }
             if (g.info.user) UserInfo.login = g.info.user      // not `greeter`
+            UserInfo.faceFile = g.dir + "/face.png"              // the sync's copy of ~/.face
         }
     }
 

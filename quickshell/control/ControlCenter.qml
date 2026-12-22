@@ -39,11 +39,12 @@ PanelWindow {
     GlassPanel {
         id: panel
         width: 420
-        y: 64
-        // as tall as what's in it, up to the screen's room
-        height: Math.min(w.height - 64 - 96, col.implicitHeight + 16 + 20 + 20)
+        // under the bar; with the bar at the bottom, from the top corner
+        y: Ui.barBottom ? 12 + Ui.frameT : Ui.barReach
+        // as tall as what's in it, up to the screen's room (and clear of the dock)
+        height: Math.min(w.height - y - Ui.dockReach - (Ui.barBottom ? Ui.barReach : 0), col.implicitHeight + 16 + 20 + 20)
         Behavior on height { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
-        x: Ui.control ? w.width - width - 12 : w.width + 30
+        x: Ui.control ? w.width - width - 12 - Ui.frameT : w.width + 30
         Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.9 } }
         radius: Theme.r(32)
         tint: Qt.rgba(0.78, 0.94, 1.0, 0.22 - Theme.clarity * 0.1)
@@ -111,8 +112,10 @@ PanelWindow {
                     GlossOrb {
                         Layout.preferredWidth: 52; Layout.preferredHeight: 52
                         color: Theme.mint; color2: Theme.teal
-                        glyph: "󰀄"; glyphSize: 26
+                        image: UserInfo.face
+                        glyph: UserInfo.face ? "" : "󰀄"; glyphSize: 26
                         sound: ""
+                        onClicked: { Ui.control = false; Ui.openSettings("general") }
                     }
                     Column {
                         Layout.fillWidth: true
@@ -136,7 +139,7 @@ PanelWindow {
                     GlossOrb {
                         Layout.preferredWidth: 38; Layout.preferredHeight: 38
                         color: Theme.coral; color2: "#B03A30"; glyph: "󰐥"; glyphSize: 16
-                        onClicked: { Ui.control = false; Ui.launcher = true }
+                        onClicked: { Ui.control = false; Session.menu = true }
                     }
                 }
 
@@ -196,6 +199,21 @@ PanelWindow {
                         sublabel: Ui.gadgets ? "On the desktop" : "Hidden"
                         checked: Ui.gadgets; onColor: Theme.aqua
                         onToggled: Ui.gadgets = !Ui.gadgets
+                    }
+                    AquaToggle {
+                        Layout.fillWidth: true
+                        glyph: "󰖔"; label: "Night light"
+                        sublabel: NightLight.summary
+                        checked: NightLight.enabled; onColor: Theme.coral
+                        onToggled: NightLight.toggle()
+                        onPressAndHold: { Ui.control = false; Ui.openSettings("display") }
+                    }
+                    AquaToggle {
+                        Layout.fillWidth: true
+                        glyph: "󰅶"; label: "Keep awake"
+                        sublabel: Session.keepAwake ? "No sleep or lock" : "Off"
+                        checked: Session.keepAwake; onColor: Theme.lime
+                        onToggled: Session.keepAwake = !Session.keepAwake
                     }
                     AquaToggle {
                         Layout.fillWidth: true
@@ -334,16 +352,69 @@ PanelWindow {
 
                 // sliders
                 GlassPanel {
+                    id: sliders
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 104
+                    Layout.preferredHeight: sliderCol.implicitHeight + 28
+                    Behavior on Layout.preferredHeight { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                     radius: Theme.r(22); shadow: false; deep: true
+                    clip: true
+                    property bool mixer: false
+                    readonly property bool hasApps: Audio.apps.length > 0
                     ColumnLayout {
-                        anchors.fill: parent; anchors.margins: 14
-                        AquaSlider {
+                        id: sliderCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                        RowLayout {
                             Layout.fillWidth: true
-                            glyph: Audio.glyph
-                            value: Math.min(1, Audio.volume)
-                            onMoved: v => Audio.setVolume(v)
+                            spacing: 8
+                            AquaSlider {
+                                Layout.fillWidth: true
+                                glyph: Audio.glyph
+                                value: Math.min(1, Audio.volume)
+                                onMoved: v => Audio.setVolume(v)
+                            }
+                            // per-app volumes, when something's playing
+                            MiniKey {
+                                visible: sliders.hasApps
+                                glyph: "󰎆"; on: sliders.mixer
+                                onClicked: sliders.mixer = !sliders.mixer
+                            }
+                            // the microphone
+                            MiniKey {
+                                visible: Audio.source !== null
+                                glyph: Audio.inputMuted ? "󰍭" : "󰍬"; danger: Audio.inputMuted
+                                onClicked: Audio.toggleInputMute()
+                            }
+                        }
+                        // the mixer: one row per app playing sound
+                        Repeater {
+                            model: sliders.mixer ? Audio.apps : []
+                            RowLayout {
+                                id: appRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 6
+                                spacing: 8
+                                Image {
+                                    Layout.preferredWidth: 22; Layout.preferredHeight: 22; sourceSize: Qt.size(44, 44)
+                                    source: Quickshell.iconPath(Audio.appIcon(appRow.modelData), "audio-volume-high")
+                                }
+                                Label {
+                                    Layout.preferredWidth: 86
+                                    text: Audio.appName(appRow.modelData); size: 12; elide: Text.ElideRight
+                                }
+                                AquaSlider {
+                                    Layout.fillWidth: true
+                                    fill: Theme.mint
+                                    value: appRow.modelData.audio ? Math.min(1, appRow.modelData.audio.volume) : 0
+                                    opacity: appRow.modelData.audio && appRow.modelData.audio.muted ? 0.45 : 1
+                                    onMoved: v => Audio.setAppVolume(appRow.modelData, v)
+                                }
+                                MiniKey {
+                                    glyph: appRow.modelData.audio && appRow.modelData.audio.muted ? "󰝟" : "󰕾"
+                                    on: appRow.modelData.audio && appRow.modelData.audio.muted
+                                    onClicked: Audio.toggleAppMute(appRow.modelData)
+                                }
+                            }
                         }
                         AquaSlider {
                             Layout.fillWidth: true

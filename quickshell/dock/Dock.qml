@@ -22,8 +22,15 @@ PanelWindow {
     // tall enough for a magnified, bouncing icon's name bubble; only the
     // bottom 120px take input (hitArea), the rest is see-through headroom
     implicitHeight: 184
-    exclusiveZone: 82
+    exclusiveZone: autoHide ? 0 : 82
     color: "transparent"
+
+    // auto-hide (settings.dockAutoHide): it sinks below the screen edge and
+    // a 3px strip there brings it back; it stays a moment after you leave
+    readonly property bool autoHide: Config.data.dockAutoHide
+    readonly property bool shown: !autoHide || hover.hovered || holdOpen.running
+    Timer { id: holdOpen; interval: 700 }
+    readonly property real sink: shown ? 0 : 130
 
     mask: Region { item: hitArea }
     BackgroundEffect.blurRegion: Region {
@@ -69,8 +76,10 @@ PanelWindow {
 
     Item {
         id: hitArea
-        x: shelf.x - 10; width: shelf.width + 20
-        y: dock.height - 120; height: 120
+        x: dock.shown ? shelf.x - 10 : 0
+        width: dock.shown ? shelf.width + 20 : dock.width
+        height: dock.shown ? 120 : 3
+        y: dock.height - height
     }
 
     // the shelf: a glass slab with a bright front lip
@@ -79,7 +88,8 @@ PanelWindow {
         width: row.width + 36
         height: 58
         x: (dock.width - width) / 2
-        y: dock.height - height - 10
+        y: dock.height - height - 10 + dock.sink
+        Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         radius: Theme.r(22)
         glossStrength: 0.7
         tint: Qt.rgba(0.85, 0.97, 1.0, 0.26 - Theme.clarity * 0.12)
@@ -252,6 +262,6 @@ PanelWindow {
     HoverHandler {
         id: hover
         onPointChanged: dock.mouseX = hovered ? point.position.x : -1000
-        onHoveredChanged: if (!hovered) dock.mouseX = -1000
+        onHoveredChanged: if (!hovered) { dock.mouseX = -1000; if (dock.autoHide) holdOpen.restart() }
     }
 }
