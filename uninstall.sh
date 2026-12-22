@@ -106,7 +106,7 @@ if [ -f "$NIRI" ] && grep -q 'include "./aqua.kdl"' "$NIRI"; then
     fi
   fi
   # AQUA's shortcuts and generated rules: only if nothing else includes them
-  for f in shortcuts.kdl aqua-rules.kdl; do
+  for f in shortcuts.kdl aqua-rules.kdl aqua-outputs.kdl; do
     [ -f "$CFG/niri/$f" ] && ! grep -q "include \"./$f\"" "$NIRI" 2>/dev/null \
       && say "niri: $f is AQUA's; left in $CFG/niri (delete it if you like)"
   done
@@ -135,7 +135,7 @@ if [ "$PURGE" = 1 ]; then
   shopt -s nullglob
   for d in "$CFG/aqua" "$DATA/aqua" "$STATE" "$DATA/icons/Aqua" \
            "$DATA"/themes/AquaLook-* "$CFG"/Kvantum/AquaLook-* \
-           "$CFG/kitty/aqua-look.conf" "$CFG/foot/aqua-look.ini" "$CFG/niri/aqua-rules.kdl"; do
+           "$CFG/kitty/aqua-look.conf" "$CFG/foot/aqua-look.ini" "$CFG/niri/aqua-rules.kdl" "$CFG/niri/aqua-outputs.kdl" "$CFG/niri/aqua-outputs.kdl.prev"; do
     [ -e "$d" ] && { run rm -rf "$d"; [ "$DRY" = 1 ] || printf '      %s\n' "${d/#$HOME/\~}"; }
   done
   # kvantum.kvconfig: AQUA's (it names AquaGlass) goes, a backed-up one came back above

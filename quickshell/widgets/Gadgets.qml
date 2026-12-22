@@ -18,8 +18,9 @@ PanelWindow {
     id: desk
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
-    visible: primary
+    // every screen has a layer; each shows the gadgets placed on it
+    readonly property string here: modelData ? modelData.name : ""
+    readonly property bool primary: GadgetStore.onScreen(here)
 
     WlrLayershell.namespace: "aqua-gadgets"
     WlrLayershell.layer: WlrLayer.Bottom
@@ -29,7 +30,7 @@ PanelWindow {
 
     readonly property real sw: width
     readonly property real sh: height
-    readonly property bool menuOpen: Ui.gadgetMenu !== null && primary
+    readonly property bool menuOpen: Ui.gadgetMenu !== null && GadgetStore.screenOf(Ui.gadgetMenu.uid) === here
 
     // every live gadget item, for the input mask and blur regions
     property var all: []
@@ -86,6 +87,7 @@ PanelWindow {
             required property string uid
             required property string type
             required property int index
+            active: GadgetStore.screenOf(uid) === desk.here
             Component.onCompleted: setSource(GadgetStore.fileFor(type), { uid: uid, order: index })
             onLoaded: desk.collect()
         }
@@ -120,6 +122,7 @@ PanelWindow {
                     { g: "󰏫", t: "Edit…",             a: "edit",   show: menu.custom },
                     { g: "󰆏", t: "Duplicate",         a: "dup",    show: true },
                     { g: "󰈔", t: "Export as JSON",    a: "export", show: true },
+                    { g: "󰍹", t: "Move to " + (Screens.next(desk.here) ? Screens.next(desk.here).name : ""), a: "screen", show: Screens.many },
                     { g: "󰐕", t: "Add gadgets…",      a: "add",    show: true },
                     { g: "󰆴", t: "Remove",            a: "remove", show: true }
                 ].filter(r => r.show)
@@ -149,6 +152,7 @@ PanelWindow {
                             case "edit": Ui.openStudio("edit", uid); break
                             case "dup": GadgetStore.duplicate(uid); break
                             case "export": GadgetStore.exportGadget(uid); break
+                            case "screen": GadgetStore.moveToScreen(uid, Screens.next(desk.here)); break
                             case "add": Ui.openStudio("add"); break
                             case "remove": GadgetStore.remove(uid); break
                             }

@@ -12,7 +12,7 @@ PanelWindow {
     id: w
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
+    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.popup
     visible: primary && (Ui.calendar || sheet.opacity > 0.01)
     WlrLayershell.namespace: "aqua-calendar"
     WlrLayershell.layer: WlrLayer.Overlay

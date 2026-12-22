@@ -40,6 +40,9 @@ Singleton {
             property bool styleWallpaper: false     // choosing a style also changes the wallpaper
             property string accent: "#00BFEA"
             property string accentSecondary: "#79D9B0"
+            property bool setupDone: true           // false in a new install's settings: the first-run setup opens (welcome/Setup)
+            property bool wallpaperColours: false   // the accent and blues follow the wallpaper (services/WallColours)
+            property var wallColours: ({})          // what they are now: { accent, accent2, hue }
             // a folder name in ~/.local/share/aqua/wallpapers, or "auto" to rotate
             // the collection. The default is AQUA's own; if it isn't installed
             // the collection rotates instead
@@ -69,6 +72,7 @@ Singleton {
             property int lockAfterMinutes: 10
             property bool clipboardHistory: true   // the launcher's ";" list (memory only)
             property bool updateCheck: true        // look for a new AQUA release once a day
+            property string lastSeenVersion: ""    // the release whose "What's new" you've seen (welcome/WhatsNew)
             property bool autoUpdate: false        // and install it by itself, while you're away
             property int screenOffMinutes: 0       // idle minutes before the screens turn off (0 = never)
             property int suspendMinutes: 0         // idle minutes before the computer sleeps (0 = never)
@@ -126,7 +130,9 @@ Singleton {
             // Top level: lists inside a nested JsonObject don't load.
             property var barLeft: ["workspaces", "window"]
             property var barCenter: ["clock"]
-            property var barRight: ["media", "tray", "recording", "network", "volume", "battery", "notifications", "control"]
+            property var barRight: ["media", "tray", "recording", "keyboard", "network", "volume", "battery", "notifications", "control"]
+            property string mainScreen: ""          // output name; "" = the first screen
+            property var screenPrefs: ({})          // { "<output>": { bar, dock, wallpaper } }
             property bool dockEnabled: true         // false: no dock at all (the launcher and bar's taskbar instead)
             property bool dockAutoHide: false       // the dock slides away until the bottom edge is touched
             // window look, written into ~/.config/niri/aqua-rules.kdl (services/WindowRules)

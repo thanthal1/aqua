@@ -1,0 +1,28 @@
+# What's new in AQUA
+
+The newest release is at the top. After an update, AQUA shows you the notes
+for the releases you hadn't seen (Settings › About shows them again).
+
+## v0.2.0
+
+- **More than one screen.** The bar, the dock and the wallpaper are chosen per
+  screen. Popups open on the screen you clicked, gadgets can move between
+  screens, and the pets live on the main one.
+- **Displays.** Settings › Display & lock now has resolution, scale, rotation and
+  layout for each screen, plus on/off for extra ones. AQUA writes them to
+  `~/.config/niri/aqua-outputs.kdl` and checks them with `niri validate` first.
+  Screens your own `config.kdl` sets are left alone.
+- **Keyboard.** A bar widget shows your layout (click it for the next one) and
+  Caps Lock. A bubble pops up when either changes, and the lock and login
+  screens warn you when Caps Lock is on.
+- **Colours from the wallpaper.** Turn it on in Appearance and the accent and
+  blues follow your wallpaper. The Aqua look in apps follows them too.
+- **First-run setup.** A new install starts with a short welcome: style, bar,
+  dock and a few extras.
+- **What's new.** This window.
+
+## v0.1.0
+
+The first release you can share: AQUA runs on plain Arch with upstream
+Quickshell, updates itself from tagged releases (with rollback), can be
+uninstalled, and comes with two wallpapers.

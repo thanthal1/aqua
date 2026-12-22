@@ -77,6 +77,19 @@ Singleton {
     // stills of folder animations and videos, for the lock screen and login
     property var stills: ({})           // path → still jpg
 
+    // a screen's own wallpaper (Settings › Displays), if it's still there
+    function entryFor(screenName) {
+        const e = Screens.pref(screenName, "wallpaper", "")
+        return e && (names.includes(e) || folderImages.includes(e)) ? e : current
+    }
+    // image() for any entry, given that entry's meta.json
+    function imageOf(entry, phase, m) {
+        if (!entry) return ""
+        if (!Config.data.wallpaperDaylight) phase = "day"
+        if (entry.startsWith("/")) return "file://" + entry
+        if (m && m.motion) return "file://" + dir + "/" + entry + "/" + m.motion
+        return "file://" + dir + "/" + entry + "/" + phase + ".jpg" + (revision ? "?r=" + revision : "")
+    }
     function image(phase) {
         if (!current) return ""
         if (!Config.data.wallpaperDaylight) phase = "day"

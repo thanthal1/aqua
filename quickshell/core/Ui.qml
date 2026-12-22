@@ -15,6 +15,8 @@ Singleton {
     property bool wifiList: false
     property var gadgetMenu: null     // {uid, x, y}: right-click menu on a gadget
     property bool settings: false     // Settings window
+    property bool setup: false        // the first-run setup window (welcome/Setup)
+    property bool whatsNew: false     // the "What's new" window (welcome/WhatsNew)
     property string settingsPage: ""  // page id to show (settings/Pages.js)
     property int settingsSub: 0
     property string settingsKey: ""   // a setting to scroll to and highlight
@@ -29,8 +31,11 @@ Singleton {
     property string osd: ""          // "volume" | "brightness" | "aqua" | ""
     property string osdText: ""      // "aqua": the app's name
     property bool osdOn: false       // "aqua": switched on or off
-    function flashOsd(kind, text, on) { osdText = text || ""; osdOn = !!on; osd = ""; osd = kind }
-    property var focusedScreen: Quickshell.screens[0]
+    property string osdSub: ""       // "keys": the small line
+    property string osdGlyph: ""     // "keys": its glyph
+    function flashOsd(kind, text, on, sub, glyph) { osdText = text || ""; osdOn = !!on; osdSub = sub || ""; osdGlyph = glyph || ""; osd = ""; osd = kind }
+    property var focusedScreen: Quickshell.screens[0]   // kept in step with niri by shell.qml (Screens.focused)
+    property string popupName: ""                       // the screen whose bar opened a popup
     // the bar's shape (settings.bar), for the bar and whatever opens beside it
     readonly property bool barBottom: Config.data.bar.position === "bottom"
     readonly property bool barFramed: Config.data.bar.shape === "framed"

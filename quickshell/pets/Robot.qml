@@ -11,7 +11,7 @@ PanelWindow {
     id: w
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
+    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.main
     visible: primary && (robot.shown || hold.running)
     WlrLayershell.namespace: "aqua-robot"
     WlrLayershell.layer: WlrLayer.Overlay

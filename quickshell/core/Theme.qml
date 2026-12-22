@@ -16,25 +16,37 @@ Singleton {
     readonly property var pal: pack.palette
     readonly property var mat: pack.glass
 
+    // ---- colours from the wallpaper (settings.wallpaperColours) ----
+    // the style's blue family turns by the angle between the style's own
+    // accent and the wallpaper's colour; greens, gold and coral stay
+    readonly property var wall: Config.data.wallpaperColours && Config.data.wallColours && Config.data.wallColours.accent ? Config.data.wallColours : null
+    function hueOf(c) { const q = Qt.lighter(c, 1.0); return q.hslHue < 0 ? 0 : q.hslHue * 360 }
+    readonly property real wallShift: wall ? ((((wall.hue - hueOf(col(pack.accent || pal.aqua))) % 360) + 540) % 360 - 180) : 0
+    function turned(v) {
+        const q = Qt.lighter(col(v), 1.0)
+        if (!wallShift || q.hslHue < 0 || q.hslSaturation < 0.08) return q
+        return Qt.hsla((((q.hslHue * 360 + wallShift) % 360) + 360) % 360 / 360, q.hslSaturation, q.hslLightness, q.a)
+    }
+
     // ---- the palette ----
-    readonly property color aqua:  col(pal.aqua)
-    readonly property color ocean: col(pal.ocean)
+    readonly property color aqua:  turned(pal.aqua)
+    readonly property color ocean: turned(pal.ocean)
     readonly property color mint:  col(pal.mint)
     readonly property color lime:  col(pal.lime)
-    readonly property color ice:   col(pal.ice)
+    readonly property color ice:   turned(pal.ice)
     readonly property color glass: col(pal.glass)
-    readonly property color teal:  col(pal.teal)
-    readonly property color sky:   col(pal.sky)
+    readonly property color teal:  turned(pal.teal)
+    readonly property color sky:   turned(pal.sky)
 
     // deeper supporting tones
-    readonly property color abyss:   col(pal.abyss)
-    readonly property color deep:    col(pal.deep)
+    readonly property color abyss:   turned(pal.abyss)
+    readonly property color deep:    turned(pal.deep)
     readonly property color sunGold: col(pal.sunGold)
     readonly property color coral:   col(pal.coral)
 
     // accent is configurable (settings.json "accent"); choosing a style sets it
-    readonly property color accent: Config.accent
-    readonly property color accent2: Config.accentSecondary
+    readonly property color accent: wall ? wall.accent : Config.accent
+    readonly property color accent2: wall ? wall.accent2 : Config.accentSecondary
 
     // ---- glass ----
     // transparency 0..1 from settings; 1 = most see-through

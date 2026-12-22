@@ -24,7 +24,8 @@ var list = [
     { id: "screenshot",    t: "Screenshot",        g: "󰄀", d: "Opens the capture bar" },
     { id: "launcher",      t: "Launcher button",   g: "󰀻", d: "A small orb that opens the launcher" },
     { id: "power",         t: "Power",             g: "󰐥", d: "The power menu" },
-    { id: "control",       t: "Control centre",    g: "󰕮", d: "The control centre orb" }
+    { id: "control",       t: "Control centre",    g: "󰕮", d: "The control centre orb" },
+    { id: "keyboard",      t: "Keyboard",          g: "󰌌", d: "The layout you type in (click for the next), and Caps Lock. Hidden with one layout and Caps Lock off" }
 ]
 
 function byId(id) {

@@ -28,6 +28,8 @@ ColumnLayout {
                 StudioButton { glyph: "󰚰"; text: "Update"; visible: Updates.available && !Updates.dirty; enabled: !Updates.updating; onClicked: Updates.update() }
             }
         }
+        SettingRow { key: "whatsNew"; label: "What's new"; description: "The release notes (CHANGELOG.md)."
+            StudioButton { glyph: "󰚰"; text: "Show"; onClicked: Ui.whatsNew = true } }
         SettingRow { label: "Updates from"; description: "Releases are tested versions. Main gets every change as it's made, and can break."
             Choice { options: [{ v: "release", t: "Releases" }, { v: "main", t: "Main" }]; value: Updates.channel || "release"; onPicked: v => Updates.setChannel(v) } }
         SettingRow { label: "Look for updates"; description: "Once a day, with a notification when a release is out."

@@ -23,7 +23,8 @@ Item {
         brightness: Brightness.available,
         microphone: Audio.source !== null,
         taskbar: Niri.windows.values.length > 0,
-        tray: SystemTray.items.values.length > 0
+        tray: SystemTray.items.values.length > 0,
+        keyboard: Niri.layouts.length > 1 || LockKeys.caps
     })[wid] ?? true
     visible: shows && loader.status === Loader.Ready
     implicitWidth: loader.item ? loader.item.implicitWidth : 0
@@ -45,11 +46,32 @@ Item {
             tray: tray, recording: recording, network: network, bluetooth: bluetooth, volume: volume,
             microphone: microphone, brightness: brightness, battery: battery, nightLight: nightLight,
             keepAwake: keepAwake, powerProfile: powerProfile, system: system, notifications: notifications,
-            screenshot: screenshot, launcher: launcher, power: power, control: control
+            screenshot: screenshot, launcher: launcher, power: power, control: control, keyboard: keyboard
         })[w.wid] ?? null
     }
 
     // ── the widgets ─────────────────────────────────────────────────────
+    // the keyboard layout (click: the next one) and Caps Lock
+    Component {
+        id: keyboard
+        Rectangle {
+            implicitWidth: kbRow.implicitWidth + 20; implicitHeight: w.pillH
+            radius: Theme.r(height / 2)
+            color: kbMa.containsMouse ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(1, 1, 1, 0.14)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Row {
+                id: kbRow
+                anchors.centerIn: parent; spacing: 6
+                Label { visible: LockKeys.caps; text: "󰪛"; size: 15; color: Theme.sunGold; anchors.verticalCenter: parent.verticalCenter }
+                Label { visible: Niri.layouts.length > 1; text: Niri.layoutShort; size: 13; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
+            }
+            MouseArea {
+                id: kbMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: { Sound.play("toggle"); Niri.dispatch(["switch-layout", "next"]) }
+            }
+        }
+    }
     Component { id: workspaces; Workspaces { screenName: w.host.screen ? w.host.screen.name : "" } }
 
     Component {
@@ -200,7 +222,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { Sound.play("toggle"); Ui.calendar = !Ui.calendar }
+                onClicked: { Sound.play("toggle"); Ui.popupName = host.screen.name; Ui.calendar = !Ui.calendar }
             }
             SystemClock { id: sysClock; precision: SystemClock.Minutes }
         }
@@ -331,7 +353,7 @@ Item {
         StatusOrb {
             glyph: Net.glyph
             tip: Net.kind === "ethernet" ? "Ethernet" : Net.connected ? Net.ssid : Net.wifiEnabled ? "Not connected" : "Wi-Fi off"
-            onClicked: { Ui.btList = false; Ui.wifiList = true; Net.scan(); Ui.control = true }
+            onClicked: { Ui.popupName = host.screen.name; Ui.btList = false; Ui.wifiList = true; Net.scan(); Ui.control = true }
             onRightClicked: Net.setWifi(!Net.wifiEnabled)
         }
     }
@@ -342,7 +364,7 @@ Item {
             glyph: BluetoothService.enabled ? (names.length ? "󰂱" : "󰂯") : "󰂲"
             on: names.length > 0; onColor: Theme.sky
             tip: !BluetoothService.enabled ? "Bluetooth off" : names.length ? names.join(", ") : "Bluetooth on"
-            onClicked: { Ui.wifiList = false; Ui.btList = true; BluetoothService.setEnabled(true); Ui.control = true }
+            onClicked: { Ui.popupName = host.screen.name; Ui.wifiList = false; Ui.btList = true; BluetoothService.setEnabled(true); Ui.control = true }
             onRightClicked: BluetoothService.setEnabled(!BluetoothService.enabled)
         }
     }
@@ -352,7 +374,7 @@ Item {
             glyph: Audio.glyph
             tip: Audio.muted ? "Muted" : Math.round(Audio.volume * 100) + "%"
             onClicked: Audio.toggleMute()
-            onRightClicked: Ui.control = !Ui.control
+            onRightClicked: { Ui.popupName = host.screen.name; Ui.control = !Ui.control }
             onWheel: up => Audio.setVolume(Audio.volume + (up ? 0.05 : -0.05))
         }
     }
@@ -371,7 +393,7 @@ Item {
         StatusOrb {
             glyph: "󰃠"
             tip: "Brightness " + Math.round(Brightness.value * 100) + "%"
-            onClicked: Ui.control = !Ui.control
+            onClicked: { Ui.popupName = host.screen.name; Ui.control = !Ui.control }
             onWheel: up => Brightness.set(Brightness.value + (up ? 0.05 : -0.05))
         }
     }
@@ -430,7 +452,7 @@ Item {
             glyph: Ui.dnd ? "󰂛" : "󰂚"
             badge: Notifs.unread
             tip: Ui.dnd ? "Do not disturb · right-click to turn off" : Notifs.unread ? Notifs.unread + " unread" : "Notifications"
-            onClicked: Ui.control = !Ui.control
+            onClicked: { Ui.popupName = host.screen.name; Ui.control = !Ui.control }
             onRightClicked: Ui.dnd = !Ui.dnd
         }
     }
@@ -456,7 +478,7 @@ Item {
             color: Theme.coral; color2: "#B03A30"
             glyph: "󰐥"; glyphSize: 15
             active: Session.menu
-            onClicked: Session.menu = true
+            onClicked: { Ui.popupName = host.screen.name; Session.menu = true }
         }
     }
     Component {
@@ -467,7 +489,7 @@ Item {
             glyph: "󰕮"; glyphSize: 15
             active: Ui.control
             sound: "swoosh"
-            onClicked: Ui.control = !Ui.control
+            onClicked: { Ui.popupName = host.screen.name; Ui.control = !Ui.control }
         }
     }
 }

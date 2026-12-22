@@ -12,6 +12,7 @@ ColumnLayout {
     spacing: 18
     readonly property int wallpaperRows: 6      // two rows of three before "Show all"
     property bool showAllWallpapers: false
+    property string wallTarget: ""     // "" = every screen; else one output's own wallpaper
     SettingsSection {
         title: "Style"
         SettingRow { key: "style"; label: "Style"; description: "One choice sets colours, glass, corners, fonts, motion, the wallpaper's particles and sounds. Each style remembers the accent you pick while you're in it."; stacked: true
@@ -67,7 +68,12 @@ ColumnLayout {
     }
     SettingsSection {
         title: "Colour & glass"
-        SettingRow { key: "accent"; label: "Accent colour"; stacked: true
+        SettingRow { key: "wallpaperColours"; label: "Colours from the wallpaper"
+            description: Config.data.wallpaperColours
+                ? (Theme.wall ? "The accent and the blues follow the wallpaper on the main screen. Greens stay green." : "This wallpaper is too grey to take a colour from: the style's own colours stay.")
+                : "Takes the accent from the wallpaper and turns the style's blues to match. Apps on the default palette of the Aqua look follow too."
+            AquaSwitch { checked: Config.data.wallpaperColours; onToggled: Config.set("wallpaperColours", !checked) } }
+        SettingRow { key: "accent"; label: "Accent colour"; stacked: true; visible: !Theme.wall
             Swatches { value: Config.data.accent; onPicked: c => Config.set("accent", c) } }
         SettingRow { key: "transparency"; label: "Glass clarity"; description: "Frosted (left) to crystal clear (right)."
             ValueSlider { width: 300; value: Config.data.transparency; onMoved: v => Config.set("transparency", v) } }
@@ -79,6 +85,12 @@ ColumnLayout {
         SettingRow { key: "wallpaper"; label: "Wallpaper"; description: "Pick one, rotate them all, or add any image, GIF or video. AQUA's own follow the sun with dawn, day, dusk and night versions; an image you add gets those too, made in the background. GIFs and videos play silently on a loop, and pause when the screen is locked or in Eco."; stacked: true
             ColumnLayout {
                 spacing: 8
+                // more than one screen: pick for all of them, or for one
+                Choice {
+                    visible: Screens.many
+                    options: [{ v: "", t: "All screens" }].concat(Screens.list.map(x => ({ v: x.name, t: x.name })))
+                    value: page.wallTarget; onPicked: v => page.wallTarget = v
+                }
                 Flow {
                     Layout.preferredWidth: 600
                     spacing: 10
@@ -96,8 +108,9 @@ ColumnLayout {
                         Item {
                             id: card
                             required property string modelData
-                            readonly property bool on: Config.data.wallpaper === modelData
-                                                       || (Config.data.wallpaper !== "auto" && Wallpapers.current === modelData)
+                            readonly property bool on: page.wallTarget
+                                ? Wallpapers.entryFor(page.wallTarget) === modelData
+                                : Config.data.wallpaper === modelData || (Config.data.wallpaper !== "auto" && Wallpapers.current === modelData)
                             readonly property bool fromFolder: modelData.startsWith("/")
                             readonly property bool making: Wallpapers.grading === modelData || Wallpapers.gradeQueue.includes(modelData)
                             width: 156; height: 116
@@ -167,7 +180,11 @@ ColumnLayout {
                                     }
                                 }
                                 MouseArea { id: cardMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { Sound.play("toggle"); Config.set("wallpaper", card.modelData) } }
+                                    onClicked: {
+                                        Sound.play("toggle")
+                                        if (page.wallTarget) Screens.setPref(page.wallTarget, "wallpaper", card.modelData === Wallpapers.current ? "" : card.modelData)
+                                        else Config.set("wallpaper", card.modelData)
+                                    } }
                                 GlossOrb {
                                     visible: !card.fromFolder && card.modelData !== Wallpapers.defaultName && (cardMa.containsMouse || hovered)
                                     anchors { top: parent.top; right: parent.right; margins: 6 }

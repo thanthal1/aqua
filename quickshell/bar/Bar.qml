@@ -124,7 +124,7 @@ PanelWindow {
         active: Ui.launcher
         sound: "swoosh"
         onClicked: Ui.launcher = !Ui.launcher
-        onRightClicked: Ui.control = !Ui.control
+        onRightClicked: { Ui.popupName = bar.screen.name; Ui.control = !Ui.control }
         // spinning light ring
         Canvas {
             id: ring

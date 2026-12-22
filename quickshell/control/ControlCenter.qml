@@ -18,7 +18,7 @@ PanelWindow {
     id: w
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
+    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.popup
     visible: primary && (Ui.control || panel.x < w.width - 2)
 
     WlrLayershell.namespace: "aqua-control"

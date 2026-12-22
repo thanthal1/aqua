@@ -157,7 +157,15 @@ def load():
     except (OSError, ValueError):
         d = {}
     w = d.get("windows", {}) or {}
+    # colours from the wallpaper: a palette turned to its hue (sky's is 192°),
+    # which apps on the default palette use
+    wc = d.get("wallColours") or {}
+    wall = bool(d.get("wallpaperColours")) and "hue" in wc and "accent" in wc
+    if wall:
+        shift = ((float(wc["hue"]) - 192) + 540) % 360 - 180
+        PALETTES["wallpaper"] = {"shift": round(shift), "sat": 1.0, "light": 0.0, "tint": (wc["accent"], wc.get("accent2", wc["accent"]))}
     return {
+        "wall": wall,
         "all": bool(w.get("aquaAll", False)),
         "style": w.get("aquaStyle", "sky") if w.get("aquaStyle") in PALETTES else "sky",
         "strength": max(0.0, min(1.0, float(w.get("aquaStrength", 0.5)))),
@@ -172,7 +180,8 @@ def is_on(st, app):
 
 def style_of(st, app):
     s = st["rules"].get(app, {}).get("aquaStyle")
-    return s if s in PALETTES else st["style"]
+    s = s if s in PALETTES else st["style"]
+    return "wallpaper" if s == "sky" and st.get("wall") else s
 
 
 def strength_of(st, app):

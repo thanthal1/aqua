@@ -185,6 +185,12 @@ Item {
                     }
                 }
             }
+            // Caps Lock on: say so, before a password gets refused for it
+            Label {
+                anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+                visible: LockKeys.caps
+                text: "󰪛 Caps"; size: 12; font.weight: Font.Bold; color: Theme.sunGold
+            }
             Label {
                 anchors.centerIn: parent
                 visible: owner.password.length === 0

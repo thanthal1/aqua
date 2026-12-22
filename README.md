@@ -251,6 +251,10 @@ One choice changes the whole look. AQUA ships nine styles, all from the
 | Clipboard | The launcher's `;` history: the last 50 texts copied, in memory only. Skips what password managers mark secret. |
 | Polkit | AQUA's polkit agent. Requests for administrator rights come to a glass password sheet (`control/AuthDialog.qml`). |
 | UserInfo | Display name from passwd, and the profile picture (`~/.face`). |
+| Screens | Which screen is the main one, and what each screen gets (bar, dock, wallpaper), from `screenPrefs`. Popups open on the screen you clicked, else the focused one. |
+| Outputs | niri's outputs (`niri msg --json outputs`) and the Displays settings: resolution, scale, rotation, position beside the main screen, off. Writes `~/.config/niri/aqua-outputs.kdl`, checked with `niri validate` (the old file comes back if it fails). Screens your `config.kdl` already sets are skipped, since niri doesn't merge `output` sections. |
+| LockKeys | Caps and Num Lock, from the keyboard LEDs in `/sys/class/leds`. |
+| WallColours | "Colours from the wallpaper": the strongest colour of the main screen's wallpaper (`scripts/aqua-wallcolours.py`, ImageMagick), pulled into Aero range. Theme turns the style's blues to it; the Aqua look's default palette follows. |
 
 ### Wallpapers
 
@@ -647,7 +651,24 @@ IPC:
 ### OSD (`osd/`)
 
 Volume and brightness show as a glass bubble that fills with liquid. The
-Aqua look shortcut uses the same bubble, full or drained.
+Aqua look shortcut uses the same bubble, full or drained, and so do a
+keyboard layout switch and Caps Lock going on or off.
+
+### More than one screen
+
+Each screen gets its own bar, dock and wallpaper, set in Settings › Bar,
+Appearance (the "All screens / <screen>" choice above the wallpapers) and
+Display & lock. The main screen has the pets and new gadgets go to the
+screen you're on; a gadget's right-click menu moves it to the next screen.
+Display & lock also sets each screen's resolution, scale, rotation and where
+it sits beside the main one (see Outputs above).
+
+### Welcome and What's new (`welcome/`)
+
+A new install opens a short setup: style, bar, dock and a few extras
+(`setupDone` in settings; an install from before it counts as done).
+After an update, AQUA shows the `CHANGELOG.md` notes for the releases you
+hadn't seen (`lastSeenVersion`). Settings › About shows them again.
 
 ### Lock screen (`lock/`)
 
@@ -994,11 +1015,16 @@ control center.
 | `appRules` | `{ "<app-id>": { "opacity", "inactiveOpacity", "blur", "floating", "noBorder" } }` |
 | `worldClocks` | `[{ "name", "tz" }]` |
 | `pets.*` | per-pet on/off |
+| `mainScreen` | the main screen's output name; empty = the first |
+| `screenPrefs` | per screen: `{ "<output>": { "bar", "dock", "wallpaper", "output": { "mode", "scale", "transform", "side", "off" } } }` |
+| `wallpaperColours`, `wallColours` | colours from the wallpaper on/off, and what they are now (written by AQUA) |
+| `setupDone`, `lastSeenVersion` | the first-run setup has run; the release whose notes you've seen |
 | `widgets.*` | only read once, to fill the gadget list on first run; gadgets are now managed in the Studio (`desktop-gadgets.json`) |
 
 IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`,
 and for this round's additions `power`, `session reboot|poweroff|logout|lock|suspend`, `keepAwake`,
 `nightLight`, `micMute`, `emoji`, `clipboard`, `launcherQuery <text>` and `setFace <file>` (`""` removes it).
+Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Caps and Num Lock), `setup` and `whatsnew`.
 
 ---
 
@@ -1296,6 +1322,12 @@ and for this round's additions `power`, `session reboot|poweroff|logout|lock|sus
 - the niri config validates;
 - the installer runs cleanly and idempotently;
 - locking and unlocking with a real password (tried by the user).
+- a wallpaper per screen; the per-screen Display & lock section; AQUA's
+  `aqua-outputs.kdl` written, validated and emptied again;
+- colours from the wallpaper (Eco turned the accent and blues green, the
+  control centre followed), and grey pictures leaving the style alone;
+- the keyboard widget's state over IPC, the Caps hint's LED read;
+- the setup's first page, and "What's new" after a simulated update.
 
 **Not yet verified:**
 
@@ -1305,7 +1337,15 @@ and for this round's additions `power`, `session reboot|poweroff|logout|lock|sus
 - The niri custom open/close shaders compiling on every GPU. niri falls back
   to its default animation if a shader fails, and logs it.
 - Dolphin/Strawberry with AquaGlass, and Firefox's chrome (needs a Firefox restart).
-- Multi-monitor layouts (gadgets and pets go to the first screen only).
+- **More than one screen**: only one was available. Bars, docks, popups
+  and gadgets per screen, moving gadgets, and the positions written for a
+  second screen are untested on real hardware. One screen still works, a
+  wallpaper per screen was seen to change, and writing `aqua-outputs.kdl`
+  (scale) validated and applied.
+- Keyboard layouts with more than one layout set (this machine has one);
+  Caps Lock reads 0/1 from the LED, but its bubble wasn't seen.
+- Clicking through the setup's pages: the first page was seen, and the
+  rest load without errors.
   The default gadget layout is composed for a ~1645×1028 logical screen;
   on other sizes, drag the gadgets where you like.
 - The AquaPod with a real track playing (only the idle state was seen).

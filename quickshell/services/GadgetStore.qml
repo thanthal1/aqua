@@ -67,7 +67,17 @@ Singleton {
     function newUid() { return Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36) }
     function list() { return a.instances.map(i => ({ uid: i.uid, type: i.type, title: title(i), x: i.x, y: i.y })) }
     function get(uid) { return a.instances.find(i => i.uid === uid) || null }
-    function screenWidth() { const s = Quickshell.screens[0]; return s ? s.width : 1600 }
+    function screenWidth() { const s = Screens.main; return s ? s.width : 1600 }
+    // the screen a gadget sits on (an unplugged one's go to the main screen)
+    function screenOf(uid) { const i = get(uid); return Screens.nameOrMain(i ? i.screen : "") }
+    function onScreen(name) { return a.instances.some(i => Screens.nameOrMain(i.screen) === name) }
+    function moveToScreen(uid, scr) {
+        if (!scr) return
+        persist(a.instances.map(i => i.uid !== uid ? i : Object.assign({}, i, {
+            screen: scr.name,
+            x: Math.max(0, Math.min(i.x, scr.width - 120)), y: Math.max(0, Math.min(i.y, scr.height - 120)) })))
+        Sound.play("swoosh", 0.5)
+    }
     function homeOf(type) {
         const c = info(type); if (!c) return [200, 200]
         return [c.home[0] < 0 ? screenWidth() + c.home[0] : c.home[0], c.home[1]]
@@ -77,7 +87,8 @@ Singleton {
     function add(type, spec, x, y) {
         if (type !== "custom" && !info(type)) return ""
         const h = homeOf(type)
-        const inst = { uid: newUid(), type: type, x: Math.round(x !== undefined ? x : h[0]), y: Math.round(y !== undefined ? y : h[1]) }
+        const inst = { uid: newUid(), type: type, x: Math.round(x !== undefined ? x : h[0]), y: Math.round(y !== undefined ? y : h[1]),
+                       screen: Screens.many && Ui.focusedScreen ? Ui.focusedScreen.name : "" }
         if (type === "custom") { const sp = spec || blankSpec(); inst.spec = sanitize(sp, sp.trusted === true) }
         persist(a.instances.concat([inst]))
         model.append({ uid: inst.uid, type: inst.type })

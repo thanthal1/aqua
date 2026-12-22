@@ -21,6 +21,25 @@ Singleton {
     property var workspaces: ({ values: [] })
     readonly property var focusedWindow: windows.values.find(w => w.focused) ?? null
     readonly property var focusedWorkspace: workspaces.values.find(w => w.focused) ?? null
+    // keyboard layouts (niri's xkb settings): their names, and the one in use
+    property var layouts: []
+    property int layoutIdx: 0
+    readonly property string layoutName: layouts[layoutIdx] ?? ""
+    // a short tag for the bar: EN, DE, FR… (two of one language: what's in brackets)
+    readonly property var langCodes: ({ English: "EN", German: "DE", French: "FR", Spanish: "ES", Italian: "IT", Portuguese: "PT",
+        Russian: "RU", Ukrainian: "UA", Polish: "PL", Czech: "CZ", Slovak: "SK", Swedish: "SE", Norwegian: "NO", Danish: "DK",
+        Finnish: "FI", Dutch: "NL", Japanese: "JP", Korean: "KR", Chinese: "CN", Arabic: "AR", Hebrew: "HE", Greek: "GR",
+        Turkish: "TR", Hungarian: "HU", Romanian: "RO", Bulgarian: "BG", Serbian: "RS", Croatian: "HR", Slovenian: "SI",
+        Estonian: "EE", Latvian: "LV", Lithuanian: "LT", Icelandic: "IS", Irish: "IE", Persian: "FA", Hindi: "HI", Thai: "TH",
+        Vietnamese: "VN", Belgian: "BE", Swiss: "CH", Esperanto: "EO" })
+    function layoutCode(name) {
+        const lang = (name || "").split(" (")[0]
+        const code = langCodes[lang] ?? lang.slice(0, 2).toUpperCase()
+        const same = layouts.filter(l => l.split(" (")[0] === lang).length > 1
+        const m = /\(([^)]+)\)/.exec(name || "")
+        return same && m ? m[1].split(",")[0].slice(0, 6) : code
+    }
+    readonly property string layoutShort: layoutCode(layoutName)
 
     // run a niri action: Niri.dispatch(["focus-window", "--id", "3"])
     function dispatch(args) { Quickshell.execDetached(["niri", "msg", "action"].concat(args)) }
@@ -105,6 +124,11 @@ Singleton {
         } else if (ev.WorkspaceActiveWindowChanged) {
             const w = _ws[ev.WorkspaceActiveWindowChanged.workspace_id]
             if (w) w.activeWindowId = ev.WorkspaceActiveWindowChanged.active_window_id ?? 0
+        } else if (ev.KeyboardLayoutsChanged) {
+            const k = ev.KeyboardLayoutsChanged.keyboard_layouts
+            layouts = k.names || []; layoutIdx = k.current_idx || 0
+        } else if (ev.KeyboardLayoutSwitched) {
+            layoutIdx = ev.KeyboardLayoutSwitched.idx
         } else if (ev.WorkspaceUrgencyChanged) {
             const w = _ws[ev.WorkspaceUrgencyChanged.id]; if (w) w.urgent = ev.WorkspaceUrgencyChanged.urgent
         }

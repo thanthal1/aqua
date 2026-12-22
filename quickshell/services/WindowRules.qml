@@ -157,7 +157,7 @@ Singleton {
     // doesn't make niri reparse its config 60 times a second
     onTextChanged: { writer.restart(); recolour.restart() }
     // the web stylesheet also depends on these, which don't touch the rules
-    readonly property var pageInputs: [Config.data.windows.aquaPageWallpaper, Config.data.wallpaper]
+    readonly property var pageInputs: [Config.data.windows.aquaPageWallpaper, Config.data.wallpaper, Config.data.wallpaperColours, JSON.stringify(Config.data.wallColours)]
     onPageInputsChanged: recolour.restart()
 
     // the inside of apps: GTK and Kvantum themes, Firefox pages, terminal

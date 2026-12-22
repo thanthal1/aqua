@@ -9,9 +9,50 @@ import qs.settings
 ColumnLayout {
     spacing: 18
     SettingsSection {
-        title: "Screen"
+        title: "Brightness"
         SettingRow { key: "brightness"; label: "Brightness"; description: Brightness.available ? "" : "No backlight control found (brightnessctl)"
             ValueSlider { width: 300; enabled: Brightness.available; value: Brightness.value; glyph: "󰃠"; fill: Theme.sunGold; onMoved: v => Brightness.set(Math.max(0.02, v)) } }
+    }
+    // ── screens: one section each ────────────────────────────────────────
+    Component.onCompleted: Outputs.refresh()
+    Repeater {
+        model: Screens.list
+        SettingsSection {
+            id: scr
+            required property var modelData
+            required property int index
+            readonly property string n: modelData.name
+            readonly property bool mine: !Outputs.own.includes(n)       // config.kdl doesn't set it
+            readonly property var w: Outputs.want(n)
+            readonly property bool isMain: modelData === Screens.main
+            title: Screens.many ? Screens.label(modelData) : "Screen: " + Screens.label(modelData)
+            description: Outputs.summary(n) + (mine ? "" : ". Your niri config.kdl sets this screen, so its resolution, scale and position stay there.")
+            SettingRow { key: scr.index === 0 ? "mainScreen" : ""; label: "Main screen"; visible: Screens.many
+                description: "The pets live here, and the lock and login screens show its wallpaper."
+                AquaSwitch { checked: scr.isMain; onToggled: if (!scr.isMain) Config.set("mainScreen", scr.n) } }
+            SettingRow { label: "Bar"; visible: Screens.many
+                AquaSwitch { checked: Screens.pref(scr.n, "bar", true); onToggled: Screens.setPref(scr.n, "bar", !checked ? "" : false) } }
+            SettingRow { label: "Dock"; visible: Screens.many && Config.data.dockEnabled
+                AquaSwitch { checked: Screens.pref(scr.n, "dock", true); onToggled: Screens.setPref(scr.n, "dock", !checked ? "" : false) } }
+            SettingRow { label: "Resolution"; visible: scr.mine && Outputs.resolutions(scr.n).length > 1
+                Choice { options: Outputs.resolutions(scr.n).slice(0, 4); value: scr.w.mode || Outputs.currentMode(scr.n)
+                         onPicked: v => Outputs.set(scr.n, "mode", v) } }
+            SettingRow { label: "Scale"; visible: scr.mine
+                description: "How big everything is. niri applies it straight away."
+                ValueSlider { width: 300; from: 1; to: 3; step: 0.25; glyph: "󰍉"
+                    value: scr.w.scale || (Outputs.outputs[scr.n] && Outputs.outputs[scr.n].logical ? Outputs.outputs[scr.n].logical.scale : 1)
+                    format: v => v.toFixed(2) + "×"
+                    onMoved: v => Outputs.set(scr.n, "scale", Math.round(v * 4) / 4) } }
+            SettingRow { label: "Rotation"; visible: scr.mine
+                Choice { options: [{ v: "normal", t: "None" }, { v: "90", t: "90°" }, { v: "180", t: "180°" }, { v: "270", t: "270°" }]
+                         value: scr.w.transform || "normal"; onPicked: v => Outputs.set(scr.n, "transform", v === "normal" ? "" : v) } }
+            SettingRow { label: "Where it is"; visible: scr.mine && Screens.many && !scr.isMain
+                description: "Beside the main screen, so the pointer crosses where you expect."
+                Choice { options: [{ v: "left", t: "Left" }, { v: "right", t: "Right" }, { v: "above", t: "Above" }, { v: "below", t: "Below" }]
+                         value: scr.w.side || ""; onPicked: v => Outputs.set(scr.n, "side", v) } }
+            SettingRow { label: "Turned on"; visible: scr.mine && Screens.many && !scr.isMain
+                AquaSwitch { checked: !scr.w.off; onToggled: Outputs.set(scr.n, "off", checked ? true : "") } }
+        }
     }
     SettingsSection {
         title: "Night light"

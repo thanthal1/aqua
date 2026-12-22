@@ -12,7 +12,7 @@ PanelWindow {
     id: w
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
+    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.popup
     readonly property var flow: Polkit.flow
     visible: Polkit.active || sheet.opacity > 0.01
 

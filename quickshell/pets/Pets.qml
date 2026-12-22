@@ -16,7 +16,7 @@ PanelWindow {
     id: pets
     required property var modelData
     screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Quickshell.screens[0]
+    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.main
     visible: primary && Theme.animate
 
     WlrLayershell.namespace: "aqua-pets"

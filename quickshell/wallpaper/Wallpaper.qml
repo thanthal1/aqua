@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Particles
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.core
 import qs.services
@@ -27,7 +28,17 @@ PanelWindow {
     color: "#04263F"
 
     property real t: 0
-    readonly property var meta: Wallpapers.meta
+    // this screen's own wallpaper, or the one everywhere else shows
+    readonly property string entry: Wallpapers.entryFor(modelData ? modelData.name : "")
+    readonly property bool own: entry !== Wallpapers.current
+    property var ownMeta: Wallpapers.defaultMeta
+    onEntryChanged: ownMeta = Wallpapers.defaultMeta
+    FileView {
+        path: win.own && win.entry && !win.entry.startsWith("/") ? Wallpapers.dir + "/" + win.entry + "/meta.json" : ""
+        printErrors: false
+        onLoaded: { try { win.ownMeta = Object.assign({}, Wallpapers.defaultMeta, JSON.parse(text())) } catch (e) {} }
+    }
+    readonly property var meta: own ? ownMeta : Wallpapers.meta
     readonly property real motion: Math.max(0.3, Theme.motion)
     readonly property bool raining: Config.data.weatherReactive && (Weather.kind === "rain" || Weather.kind === "storm")
     readonly property bool snowing: Config.data.weatherReactive && Weather.kind === "snow"
@@ -45,14 +56,14 @@ PanelWindow {
     }
 
     // ---- the photograph, cross-faded between variants/wallpapers ---------
-    readonly property string src: Wallpapers.image(Daylight.shownPhase)
+    readonly property string src: own ? Wallpapers.imageOf(entry, Daylight.shownPhase, ownMeta) : Wallpapers.image(Daylight.shownPhase)
     property bool flip: false
     onSrcChanged: {
         if (!src) return
         // each photo keeps the layout of the wallpaper it shows, so a
         // cross-fade between two differently framed ones stays right
         const into = flip ? imgA : imgB
-        into.entry = Wallpapers.current
+        into.entry = win.entry
         into.source = src
         flip = !flip
     }

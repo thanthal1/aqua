@@ -24,9 +24,10 @@ PanelWindow {
     mask: Region {}
     BackgroundEffect.blurRegion: Region { x: bubble.x; y: bubble.y; width: bubble.width; height: bubble.height; radius: Theme.r(bubble.width / 2) }
 
-    readonly property bool aqua: Ui.osd === "aqua"
+    readonly property bool keys: Ui.osd === "keys"       // a layout switch, Caps Lock
+    readonly property bool aqua: Ui.osd === "aqua" || keys
     readonly property real level: aqua ? (Ui.osdOn ? 0.78 : 0.1) : Ui.osd === "brightness" ? Brightness.value : Math.min(1, Audio.volume)
-    readonly property string glyph: aqua ? "󰖌" : Ui.osd === "brightness" ? "󰃠" : Audio.glyph
+    readonly property string glyph: keys ? Ui.osdGlyph : aqua ? "󰖌" : Ui.osd === "brightness" ? "󰃠" : Audio.glyph
 
     Connections { target: Ui; function onOsdChanged() { if (Ui.osd) hide.restart() } }
     Connections { target: Audio; function onChanged() { if (Ui.osd === "volume") hide.restart() } }
@@ -100,8 +101,8 @@ PanelWindow {
             Glyph { anchors.horizontalCenter: parent.horizontalCenter; text: w.glyph; size: 44 }
             Label { anchors.horizontalCenter: parent.horizontalCenter; visible: !w.aqua; text: Math.round(w.level * 100); display: true; size: 26; font.weight: Font.Bold }
             // the Aqua look: on/off, and which app
-            Label { anchors.horizontalCenter: parent.horizontalCenter; visible: w.aqua; text: Ui.osdOn ? "Aqua on" : "Aqua off"; display: true; size: 20; font.weight: Font.Bold }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; visible: w.aqua; text: Ui.osdText; size: 12
+            Label { anchors.horizontalCenter: parent.horizontalCenter; visible: w.aqua; text: w.keys ? Ui.osdText : Ui.osdOn ? "Aqua on" : "Aqua off"; display: true; size: 20; font.weight: Font.Bold }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; visible: w.aqua; text: w.keys ? Ui.osdSub : Ui.osdText; size: 12
                     width: Math.min(implicitWidth, 130); elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter }
         }
     }

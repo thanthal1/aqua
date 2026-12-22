@@ -17,6 +17,7 @@ import qs.launcher
 import qs.dock
 import qs.control
 import qs.osd
+import qs.welcome
 import qs.lock
 import qs.widgets
 import qs.pets
@@ -44,6 +45,19 @@ ShellRoot {
     readonly property int batteryWatch: BatteryAlerts.warned      // starts the low-battery warnings
     readonly property bool nightLightOn: NightLight.enabled        // and night light
     readonly property int clipboardItems: Clipboard.items.length   // and the clipboard history
+    readonly property int screenCount: Object.keys(Outputs.outputs).length   // and niri's screen settings file
+    readonly property bool wallColoursOn: WallColours.on                      // and colours from the wallpaper
+    // a bubble when the layout changes, or Caps Lock goes on or off
+    property bool keysReady: false
+    Timer { running: true; interval: 3000; onTriggered: keysReady = true }
+    Connections {
+        target: Niri
+        function onLayoutIdxChanged() { if (keysReady && Niri.layouts.length > 1) Ui.flashOsd("keys", Niri.layoutShort, true, Niri.layoutName, "󰌌") }
+    }
+    Connections {
+        target: LockKeys
+        function onCapsChanged() { if (keysReady) Ui.flashOsd("keys", "Caps Lock", LockKeys.caps, LockKeys.caps ? "on" : "off", "󰪛") }
+    }
     onFocusedWsChanged: if (wsReady && focusedWs) Sound.play("workspace", 0.5)
     Timer { running: true; interval: 3000; onTriggered: root.wsReady = true }
 
@@ -51,10 +65,11 @@ ShellRoot {
 
     Variants { model: Quickshell.screens; Wallpaper {} }
     Variants { model: Quickshell.screens; Gadgets {} }
-    Variants { model: Quickshell.screens; Bar {} }
+    Variants { model: Screens.barScreens; Bar {} }
     Variants { model: Quickshell.screens; Popups {} }
-    Variants { model: Config.data.dockEnabled ? Quickshell.screens : []; Dock {} }
-    Variants { model: Ui.barFramed ? Quickshell.screens : []; BarFrame {} }
+    Variants { model: Config.data.dockEnabled ? Screens.dockScreens : []; Dock {} }
+    Variants { model: Ui.barFramed ? Screens.barScreens : []; BarFrame {} }
+    Binding { target: Ui; property: "focusedScreen"; value: Screens.focused }
     Variants { model: Quickshell.screens; Launcher {} }
     Variants { model: Quickshell.screens; ControlCenter {} }
     Variants { model: Quickshell.screens; CalendarPopup {} }
@@ -67,6 +82,10 @@ ShellRoot {
     Lock {}
     GadgetStudio {}
     Settings {}
+    Setup {}
+    WhatsNew {}
+    // a new install: the setup, once the desktop is up
+    Timer { running: !Config.data.setupDone; interval: 2500; onTriggered: Ui.setup = true }
 
     // a pop when an app's window closes, in time with niri's bubble-pop
     // close animation. Compares the window list with the last one; the
@@ -116,6 +135,19 @@ ShellRoot {
         // open Settings, optionally at a page: general appearance windows connections sound display desktop dock about
         function settings(page: string): void { Ui.openSettings(page || "general") }
         function closeSettings(): void { Ui.settings = false }
+        // the first-run setup, again
+        function setup(): void { Ui.setup = !Ui.setup }
+        // the release notes
+        function whatsnew(): void { Ui.whatsNew = !Ui.whatsNew }
+        // the keyboard: layouts, the one in use, Caps and Num Lock, as JSON
+        function keyboard(): string {
+            return JSON.stringify({ layouts: Niri.layouts, current: Niri.layoutName, short: Niri.layoutShort, caps: LockKeys.caps, num: LockKeys.num })
+        }
+        // every screen and what it gets, as JSON
+        function screens(): string {
+            return JSON.stringify(Screens.list.map(x => ({ name: x.name, model: x.model, main: x === Screens.main, focused: x === Screens.focused,
+                bar: Screens.pref(x.name, "bar", true), dock: Screens.pref(x.name, "dock", true), wallpaper: Wallpapers.entryFor(x.name) })))
+        }
         // pick an app's palette (sky, lagoon, leaf, aurora, pearl) and turn
         // its Aqua look on
         function aquaPalette(appId: string, palette: string): string {
