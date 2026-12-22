@@ -135,9 +135,11 @@ window-rule {
     open-focused true
 }
 
-// the shell's own windows (Gadget Studio, Settings): floating glass
+// the shell's own windows (Gadget Studio, Settings, setup, What's new): floating glass
 window-rule {
     match title="^AQUA (Gadget Studio|Settings)$"
+    match title="^Welcome to AQUA$"
+    match title="^What's new in AQUA$"
     open-floating true
     geometry-corner-radius 22
     clip-to-geometry true

@@ -80,20 +80,7 @@ Scope {
             Shortcut { sequence: "Ctrl+Backtab"; onActivated: win.step(-1) }
 
             // ── glass body ──────────────────────────────────────────────
-            Rectangle {
-                anchors.fill: parent
-                radius: Theme.r(22)
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Theme.alpha(Theme.deep, 0.78) }
-                    GradientStop { position: 0.5; color: Theme.alpha(Theme.ocean, 0.60) }
-                    GradientStop { position: 1; color: Theme.alpha(Theme.deep, 0.86) }
-                }
-                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
-                Rectangle {
-                    x: 1; y: 1; width: parent.width - 2; height: 80; radius: Theme.r(21)
-                    gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.28) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) } }
-                }
-            }
+            WindowGlass { anchors.fill: parent }
 
             // ── sidebar ─────────────────────────────────────────────────
             Rectangle {

@@ -3,6 +3,16 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.2
+
+- **Readable windows.** The welcome and What's new windows are solid frosted
+  glass. Before, they were clear whenever they had focus.
+- **Lock screen.** Restart and Shut down are there too, not just on the login
+  screen. They ask for a second click, since your apps are still open.
+- **Login screen.** It runs its own copy of AQUA, which updates don't touch.
+  Settings › About now says when that copy is behind and how to update it. If
+  you don't see the desktop picker there, run `./install.sh --greeter`.
+
 ## v0.2.1
 
 - **Fedora, Ubuntu and Debian.** `./install.sh --packages` now installs with

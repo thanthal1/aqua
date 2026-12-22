@@ -25,7 +25,7 @@ Scope {
             readonly property int pages: 5
             function finish() { Config.set("setupDone", true); Ui.setup = false }
 
-            GlassPanel { anchors.fill: parent; radius: Theme.r(26); shadow: false }
+            WindowGlass { anchors.fill: parent; solid: true }
             ColumnLayout {
                 anchors { fill: parent; margins: 36 }
                 spacing: 18
@@ -50,7 +50,7 @@ Scope {
                     display: true; size: 30; font.weight: Font.Bold; horizontalAlignment: Text.AlignHCenter
                 }
                 Label {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; color: Theme.textDim
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(1, 1, 1, 0.9)
                     text: [
                         "A Frutiger Aero desktop for niri: glass, water, light and a lot of bubbles. Four quick choices, and everything here can be changed later in Settings.",
                         "A style sets the colours, glass, corners, fonts, motion and sounds at once.",
@@ -62,6 +62,15 @@ Scope {
                 // ── the pages ──
                 Item {
                     Layout.fillWidth: true; Layout.fillHeight: true
+
+                    // the choices sit on a darker card
+                    Rectangle {
+                        visible: win.page > 0
+                        anchors { fill: parent; leftMargin: -14; rightMargin: -14 }
+                        radius: Theme.r(16)
+                        color: Qt.rgba(0, 0.05, 0.18, 0.38)
+                        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                    }
 
                     // 0: welcome
                     GlossOrb { visible: win.page === 0; anchors.centerIn: parent; width: 120; height: 120; glyph: "󰖌"; glyphSize: 54; mouseArea.enabled: false }

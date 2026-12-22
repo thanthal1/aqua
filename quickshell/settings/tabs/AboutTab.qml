@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.core
 import qs.components
 import qs.services
@@ -9,6 +10,14 @@ import qs.settings
 ColumnLayout {
     spacing: 18
     Component.onCompleted: if (!Updates.current) Updates.check()
+    // the login screen's root-owned copy (aqua-greeter-install.sh): is it this version?
+    Process {
+        id: loginCopy
+        property bool stale: false
+        running: true
+        command: ["sh", "-c", "i=/usr/local/share/aqua/quickshell; [ -f $i/greeter.qml ] || exit 0; for f in greeter.qml lock core services components scripts; do diff -rq \"$1/$f\" \"$i/$f\" >/dev/null 2>&1 || exit 7; done", "sh", Quickshell.shellDir]
+        onExited: code => stale = code === 7
+    }
     SettingsSection {
         SettingRow { key: "about"; label: "AQUA"; description: "A Frutiger Aero desktop for niri, built on Quickshell. Glass, water, light and a lot of bubbles."
             GlossOrb { width: 56; height: 56; glyph: "󰖌"; glyphSize: 26; mouseArea.enabled: false } }
@@ -28,6 +37,9 @@ ColumnLayout {
                 StudioButton { glyph: "󰚰"; text: "Update"; visible: Updates.available && !Updates.dirty; enabled: !Updates.updating; onClicked: Updates.update() }
             }
         }
+        SettingRow { key: "loginCopy"; label: "Login screen"; visible: loginCopy.stale
+            description: "It runs its own copy of AQUA, and that copy is older than this one. To update it, run in a terminal:  " + Quickshell.shellDir.replace(/^\/home\/[^/]+/, "~") + "/scripts/aqua-greeter-install.sh  with sudo."
+            StudioButton { glyph: "󰆏"; text: "Copy command"; onClicked: Quickshell.clipboardText = "sudo " + Quickshell.shellDir + "/scripts/aqua-greeter-install.sh" } }
         SettingRow { key: "whatsNew"; label: "What's new"; description: "The release notes (CHANGELOG.md)."
             StudioButton { glyph: "󰚰"; text: "Show"; onClicked: Ui.whatsNew = true } }
         SettingRow { label: "Updates from"; description: "Releases are tested versions. Main gets every change as it's made, and can break."

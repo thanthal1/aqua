@@ -69,7 +69,7 @@ Scope {
             onClosed: win.done()
             function done() { Config.set("lastSeenVersion", wn.tag); wn.shown = ""; Ui.whatsNew = false }
 
-            GlassPanel { anchors.fill: parent; radius: Theme.r(26); shadow: false }
+            WindowGlass { anchors.fill: parent; solid: true }
             ColumnLayout {
                 anchors { fill: parent; margins: 32 }
                 spacing: 14
@@ -82,15 +82,22 @@ Scope {
                         Label { text: "AQUA " + wn.tag; color: Theme.textDim; size: 13 }
                     }
                 }
-                Flickable {
+                // the notes, on a darker card
+                Rectangle {
                     Layout.fillWidth: true; Layout.fillHeight: true
-                    clip: true; contentHeight: body.implicitHeight
-                    boundsBehavior: Flickable.StopAtBounds
-                    Label {
-                        id: body
-                        width: parent.width
-                        text: wn.shown; textFormat: Text.MarkdownText; wrapMode: Text.WordWrap; size: 14
-                        onLinkActivated: l => Qt.openUrlExternally(l)
+                    radius: Theme.r(16)
+                    color: Qt.rgba(0, 0.05, 0.18, 0.38)
+                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                    Flickable {
+                        anchors { fill: parent; margins: 18 }
+                        clip: true; contentHeight: body.implicitHeight
+                        boundsBehavior: Flickable.StopAtBounds
+                        Label {
+                            id: body
+                            width: parent.width
+                            text: wn.shown; textFormat: Text.MarkdownText; wrapMode: Text.WordWrap; size: 14
+                            onLinkActivated: l => Qt.openUrlExternally(l)
+                        }
                     }
                 }
                 RowLayout {

@@ -294,14 +294,22 @@ Item {
 
     // bottom-left: now playing; bottom-right: battery
     Item {
-        anchors { left: parent.left; bottom: parent.bottom; margins: 36 }
+        anchors { left: parent.left; bottom: parent.bottom; margins: 36; bottomMargin: 146 }   // above the power orbs
         width: 380; height: 150
         visible: !surface.greeter && Media.player !== null
         MediaCard { anchors.fill: parent }
     }
-    // the login screen: restart and shut down, bottom left
+    // restart and shut down, bottom left. Under the lock your windows are still
+    // open, so there it takes a second click (and the preview does nothing)
     Row {
-        visible: surface.greeter
+        id: powerOrbs
+        property string armed: ""
+        Timer { id: disarm; interval: 4000; onTriggered: powerOrbs.armed = "" }
+        function press(cmd) {
+            if (!surface.greeter && armed !== cmd) { armed = cmd; disarm.restart(); return }
+            armed = ""
+            if (surface.greeter || Session.locked) Quickshell.execDetached(["systemctl", cmd])
+        }
         anchors { left: parent.left; bottom: parent.bottom; margins: 40 }
         spacing: 18
         Repeater {
@@ -315,9 +323,11 @@ Item {
                     color: Theme.accent; color2: Theme.teal
                     glyph: String.fromCodePoint(parent.modelData.g); glyphSize: 22
                     sound: ""; halo: false
-                    onClicked: Quickshell.execDetached(["systemctl", parent.modelData.cmd])
+                    onClicked: powerOrbs.press(parent.modelData.cmd)
                 }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.t; size: 12; color: surface.inkDim }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; size: 12
+                        readonly property bool armed: powerOrbs.armed === parent.modelData.cmd
+                        text: armed ? "Click again" : parent.modelData.t; color: armed ? Theme.sunGold : surface.inkDim }
             }
         }
     }
