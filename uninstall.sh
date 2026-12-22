@@ -147,4 +147,5 @@ else
   say "      ./uninstall.sh --purge deletes them."
 fi
 [ -x /usr/local/bin/aqua-greeter ] && warn "The login screen is still AQUA's: sudo $AQUA/quickshell/scripts/aqua-greeter-install.sh --remove"
+ls "${XDG_CACHE_HOME:-$HOME/.cache}"/aqua/build/*.files &>/dev/null && warn "Quickshell/niri built from source are still in /usr/local (niri is your desktop: remove it only after switching): $AQUA/scripts/aqua-build.sh --uninstall"
 say "Done. Log out and back in. The AQUA folder ($AQUA) can be deleted."

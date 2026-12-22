@@ -25,15 +25,28 @@ and what is still unverified.
 
 ## Install
 
-**Requirements:** Arch Linux or an Arch-based system (CachyOS, EndeavourOS…)
-running [niri](https://github.com/YaLTeR/niri). Everything AQUA needs is in
-Arch's own repos, including upstream Quickshell (`quickshell`). The
-noctalia-qs fork (CachyOS's `noctalia-qs`) works too: it provides `quickshell`.
+**Requirements:** a Linux with [niri](https://github.com/YaLTeR/niri) 26.04 or
+newer, and [Quickshell](https://quickshell.org) 0.3 (upstream, or CachyOS's
+`noctalia-qs` fork). `./install.sh --packages` sets both up, plus everything
+else, on these:
 
-**Other distros** aren't supported yet. Only `--packages` is Arch-only (it
-uses pacman and Arch's package names); the rest of `install.sh` runs anywhere
-once niri, Quickshell and the other programs in its `PKGS` list are
-installed by hand.
+| Distro | Packages from | Built from source | Status |
+|---|---|---|---|
+| Arch, CachyOS, EndeavourOS, Manjaro | pacman, Arch's repos | nothing | the one AQUA is made on |
+| Fedora 43 and newer | dnf; Quickshell from the [COPR](https://copr.fedorainfracloud.org/coprs/errornointernet/quickshell/) | nothing | names checked on Fedora 42 |
+| Fedora 42 | dnf (niri 26.04 is packaged) | Quickshell | installed and built in a clean Fedora 42 |
+| Ubuntu 26.04, Debian 13 | apt (Ubuntu needs `universe`) | Quickshell and niri | Ubuntu 26.04: installed, built, and AQUA ran in its niri; Debian 13: names checked |
+| openSUSE Tumbleweed | zypper | Quickshell if it isn't packaged | names not checked |
+
+On the others the build (`scripts/aqua-build.sh`, pinned to Quickshell
+v0.3.2 and niri v26.04, installed to `/usr/local`) takes 10–20 minutes. Run
+it again after your distro updates Qt: Quickshell uses Qt's private APIs.
+`scripts/aqua-build.sh --uninstall` removes it. Fonts a distro doesn't have
+(Nunito, JetBrainsMono Nerd Font) go into `~/.local/share/fonts/aqua`.
+Debian keeps the laptop-speaker firmware (`firmware-sof-signed`) in
+`non-free-firmware`; enable that if you have no sound. Anything else
+(Gentoo, Void, NixOS…): install what `PKGS` in `install.sh` lists, then
+run `./install.sh` without `--packages`.
 
 ```bash
 git clone https://github.com/thanthal1/aqua.git ~/aqua
@@ -44,10 +57,12 @@ cd ~/aqua && git checkout "$(git tag -l 'v*' --sort=-v:refname | head -1)"
 The second line puts you on the newest release instead of `main`, which
 is where AQUA is developed and can be broken on any given day.
 
-- `--packages` installs the dependencies with pacman (needs sudo). They
-  include `sof-firmware` and `bluez`, because many laptops have no sound or
+- `--packages` installs the dependencies (needs sudo), with the distro's
+  own package manager, and builds what it lacks (above). They include the
+  sound firmware and `bluez`, because many laptops have no sound or
   Bluetooth without them. It also enables `bluetooth.service`. If pacman
-  fails, the installer stops there and changes nothing else.
+  fails, the installer stops there and changes nothing else; on the others
+  it names the packages it couldn't get and carries on.
 - `--start` swaps the running shell for AQUA inside an existing niri session.
 - `--greeter` also makes AQUA's lock screen the login screen (greetd).
 - Without flags it only places configs, which is safe to re-run.

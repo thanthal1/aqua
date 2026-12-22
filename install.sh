@@ -7,7 +7,8 @@
 #   ~/.local/state/aqua/backup/<timestamp>/
 #
 #   ./install.sh               configs, sounds, cursors, shaders, wallpapers
-#   ./install.sh --packages    also pacman-install the dependencies (sudo)
+#   ./install.sh --packages    also install the dependencies (sudo): pacman, apt,
+#                              dnf or zypper; builds what the distro lacks
 #   ./install.sh --start       also (re)start the shell in the running niri
 #   ./install.sh --greeter     also make the lock screen the login screen
 #                              (greetd; sudo). Again after updating, to update it
@@ -43,44 +44,170 @@ link() {
   ln -s "$src" "$dest"
 }
 
-# All from Arch's own repos (core/extra). The shell runtime is upstream
-# Quickshell; the noctalia-qs fork (CachyOS) provides `quickshell` too, so
-# either satisfies it.
-PKGS=(
-  niri quickshell xdg-desktop-portal-gnome
-  qt6-declarative qt6-multimedia qt6-shadertools qt6-5compat
-  pipewire wireplumber sof-firmware brightnessctl playerctl networkmanager bluez bluez-utils
-  upower power-profiles-daemon libnotify wl-clipboard grim wf-recorder ffmpeg wlsunset
-  imagemagick python-numpy python-gobject xdg-utils curl xorg-xcursorgen librsvg
-  kitty foot fuzzel swaylock cava mpv
-  papirus-icon-theme qt6ct kvantum
-  ttf-opensans ttf-nunito ttf-jetbrains-mono-nerd noto-fonts-emoji
-)
+# ── what AQUA needs, per package manager ────────────────────────────────
+# Checked against Arch, Debian 13, Ubuntu 26.04 and Fedora 42 (openSUSE
+# Tumbleweed from its package names, untested). What a distro lacks:
+#   Quickshell: Fedora 43+ from the COPR its packager keeps; elsewhere built
+#     from source (scripts/aqua-build.sh)
+#   niri: Debian and Ubuntu don't have 26.04: built from source too
+#   the Nunito and JetBrainsMono Nerd fonts: fetched into ~/.local/share/fonts
+if command -v pacman &>/dev/null; then PM=pacman
+elif command -v apt-get &>/dev/null; then PM=apt
+elif command -v dnf &>/dev/null; then PM=dnf
+elif command -v zypper &>/dev/null; then PM=zypper
+else PM=""; fi
+
+case "$PM" in
+  pacman)
+    # The shell runtime is upstream Quickshell; the noctalia-qs fork (CachyOS)
+    # provides `quickshell` too, so either satisfies it.
+    PKGS=(
+      niri quickshell xdg-desktop-portal-gnome
+      qt6-declarative qt6-multimedia qt6-shadertools qt6-5compat
+      pipewire wireplumber sof-firmware brightnessctl playerctl networkmanager bluez bluez-utils
+      upower power-profiles-daemon libnotify wl-clipboard grim wf-recorder ffmpeg wlsunset
+      imagemagick python-numpy python-gobject xdg-utils curl xorg-xcursorgen librsvg
+      kitty foot fuzzel swaylock cava mpv
+      papirus-icon-theme qt6ct kvantum
+      ttf-opensans ttf-nunito ttf-jetbrains-mono-nerd noto-fonts-emoji
+    ) ;;
+  apt)
+    PKGS=(
+      xdg-desktop-portal-gnome git
+      qml6-module-qtquick qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-effects
+      qml6-module-qtquick-particles qml6-module-qtquick-controls qml6-module-qtquick-window
+      qml6-module-qtqml-workerscript qml6-module-qtmultimedia qt6-shader-baker qt6-svg-plugins
+      pipewire wireplumber pipewire-pulse brightnessctl playerctl network-manager bluez
+      upower power-profiles-daemon libnotify-bin wl-clipboard grim wf-recorder ffmpeg wlsunset
+      imagemagick python3-numpy python3-gi xdg-utils curl tar xz-utils x11-apps librsvg2-bin fontconfig
+      kitty foot fuzzel swaylock cava mpv
+      papirus-icon-theme qt6ct qt6-style-kvantum
+      fonts-open-sans fonts-jetbrains-mono fonts-noto-color-emoji
+    )
+    OPTIONAL=(firmware-sof-signed) ;;   # Debian: in non-free-firmware
+  dnf)
+    PKGS=(
+      xdg-desktop-portal-gnome git niri
+      qt6-qtdeclarative qt6-qtmultimedia qt6-qtshadertools qt6-qtsvg
+      pipewire wireplumber alsa-sof-firmware brightnessctl playerctl NetworkManager bluez
+      upower libnotify wl-clipboard grim wf-recorder ffmpeg-free wlsunset
+      ImageMagick python3-numpy python3-gobject xdg-utils curl tar xz xcursorgen librsvg2-tools fontconfig
+      kitty foot fuzzel swaylock cava mpv
+      papirus-icon-theme qt6ct kvantum
+      open-sans-fonts jetbrains-mono-fonts google-noto-color-emoji-fonts
+    ) ;;
+  zypper)
+    PKGS=(
+      xdg-desktop-portal-gnome git niri
+      qt6-declarative-imports qt6-multimedia-imports qt6-shadertools qt6-svg
+      pipewire wireplumber sof-firmware brightnessctl playerctl NetworkManager bluez
+      upower libnotify-tools wl-clipboard grim wf-recorder ffmpeg wlsunset
+      ImageMagick python3-numpy python3-gobject xdg-utils curl tar xz xcursorgen rsvg-convert fontconfig
+      kitty foot fuzzel swaylock cava mpv
+      papirus-icon-theme qt6ct kvantum-qt6
+      google-opensans-fonts jetbrains-mono-fonts noto-coloremoji-fonts
+    ) ;;
+  *) PKGS=() ;;
+esac
+OPTIONAL=("${OPTIONAL[@]:-}")
+
+# which of these aren't installed (pacman -T and rpm count what other packages provide)
+missing_pkgs() {
+  case "$PM" in
+    pacman) pacman -T "$@" || true ;;
+    apt) for p in "$@"; do dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || echo "$p"; done ;;
+    dnf|zypper) for p in "$@"; do rpm -q --whatprovides "$p" &>/dev/null || echo "$p"; done ;;
+  esac
+}
+install_pkgs() {
+  case "$PM" in
+    pacman) sudo pacman -S --needed --noconfirm "$@" ;;
+    apt) sudo apt-get install -y "$@" ;;
+    dnf) sudo dnf install -y "$@" ;;
+    zypper) sudo zypper --non-interactive install "$@" ;;
+  esac
+}
+refresh_pkgs() {
+  case "$PM" in
+    apt) sudo apt-get update ;;
+    dnf) sudo dnf makecache ;;
+    zypper) sudo zypper --non-interactive refresh ;;
+  esac
+}
+# niri must be new enough for AQUA's config (26.04: include, and what it sets)
+niri_ok() { command -v niri &>/dev/null && [ "$(niri --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 | tr -d .)" -ge 2604 ] 2>/dev/null; }
+qs_ok() { command -v qs &>/dev/null; }
 
 # ── 1. packages ──────────────────────────────────────────────────────────
 if [ "$WANT_PKGS" = 1 ]; then
-  say "Installing packages"
-  # pacman -T lists what isn't installed, counting what other packages provide
-  mapfile -t missing < <(pacman -T "${PKGS[@]}" || true)
+  [ -n "$PM" ] || { warn "No pacman, apt, dnf or zypper here: install what PKGS in this script lists yourself."; exit 1; }
+  say "Installing packages ($PM)"
+  [ "$PM" = pacman ] || refresh_pkgs
+  mapfile -t missing < <(missing_pkgs "${PKGS[@]}")
   if [ "${#missing[@]}" -gt 0 ]; then
     say "Installing: ${missing[*]}"
-    if ! sudo pacman -S --needed --noconfirm "${missing[@]}"; then
-      warn "pacman couldn't install them. Nothing else was changed."
-      warn "Fix that (pacman -Syu first is often it), then run ./install.sh --packages again."
-      exit 1
+    if ! install_pkgs "${missing[@]}"; then
+      if [ "$PM" = pacman ]; then
+        warn "pacman couldn't install them. Nothing else was changed."
+        warn "Fix that (pacman -Syu first is often it), then run ./install.sh --packages again."
+        exit 1
+      fi
+      # one by one, to name the ones this release doesn't have
+      bad=()
+      for p in "${missing[@]}"; do install_pkgs "$p" &>/dev/null || bad+=("$p"); done
+      [ "${#bad[@]}" -eq 0 ] || warn "Couldn't install: ${bad[*]}  (AQUA runs without most of these; see README › Other distros)"
     fi
   fi
-  systemctl is-enabled power-profiles-daemon &>/dev/null || sudo systemctl enable --now power-profiles-daemon || true
+  for p in "${OPTIONAL[@]}"; do
+    [ -n "$p" ] && [ -n "$(missing_pkgs "$p")" ] && { install_pkgs "$p" &>/dev/null || warn "Optional, not installed: $p (Debian: enable non-free-firmware for laptop speakers)"; }
+  done
+  # power profiles: Fedora ships tuned-ppd, which offers the same service; keep it
+  if { [ "$PM" = dnf ] || [ "$PM" = zypper ]; } && [ -n "$(missing_pkgs tuned-ppd power-profiles-daemon | grep -c . | grep -x 2)" ]; then
+    install_pkgs power-profiles-daemon &>/dev/null || warn "Couldn't install power-profiles-daemon (the power profile switch needs it)"
+  fi
+
+  # the runtime and the compositor, where the distro has no (new enough) package
+  if ! qs_ok; then
+    if [ "$PM" = dnf ] && [ "$(rpm -E %fedora 2>/dev/null)" -ge 43 ] 2>/dev/null; then
+      say "Quickshell from the COPR (errornointernet/quickshell, its Fedora packager)"
+      sudo dnf install -y dnf-plugins-core &>/dev/null || true
+      sudo dnf copr enable -y errornointernet/quickshell && install_pkgs quickshell || true
+    elif [ "$PM" = zypper ]; then
+      install_pkgs quickshell &>/dev/null || true
+    fi
+    qs_ok || { say "Quickshell isn't packaged here: building it"; "$AQUA/scripts/aqua-build.sh" quickshell; }
+  fi
+  if ! niri_ok; then
+    say "niri 26.04 isn't packaged here: building it"
+    "$AQUA/scripts/aqua-build.sh" niri
+  fi
+
+  # fonts the distro lacks: Nunito (Google Fonts) and JetBrainsMono Nerd Font
+  FONTS="$DATA/fonts/aqua"
+  if ! fc-list : family 2>/dev/null | grep "Nunito" >/dev/null; then
+    say "Font: Nunito (Google Fonts, OFL)"
+    mkdir -p "$FONTS"
+    curl -fsSL -o "$FONTS/Nunito[wght].ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf" || warn "Couldn't fetch Nunito"
+  fi
+  if ! fc-list : family 2>/dev/null | grep "JetBrainsMono Nerd Font" >/dev/null; then
+    say "Font: JetBrainsMono Nerd Font (OFL)"
+    mkdir -p "$FONTS/jetbrains-nerd"
+    curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" | tar -xJ -C "$FONTS/jetbrains-nerd" || warn "Couldn't fetch JetBrainsMono Nerd Font"
+  fi
+  command -v fc-cache &>/dev/null && fc-cache -f "$DATA/fonts" &>/dev/null || true
+
+  systemctl is-enabled power-profiles-daemon &>/dev/null || sudo systemctl enable --now power-profiles-daemon 2>/dev/null || true
   # Bluetooth: the daemon, and the radio many laptops boot soft-blocked
   systemctl is-enabled bluetooth &>/dev/null || sudo systemctl enable --now bluetooth || true
   command -v rfkill &>/dev/null && sudo rfkill unblock bluetooth || true
 fi
 
-if command -v pacman &>/dev/null; then
-  mapfile -t still < <(pacman -T "${PKGS[@]}" || true)
+if [ -n "$PM" ]; then
+  mapfile -t still < <(missing_pkgs "${PKGS[@]}")
   [ "${#still[@]}" -gt 0 ] && warn "Not installed yet: ${still[*]}  (./install.sh --packages installs them)"
 fi
-command -v qs &>/dev/null || { warn "There's no Quickshell (qs): run ./install.sh --packages"; }
+qs_ok || warn "There's no Quickshell (qs): run ./install.sh --packages"
+niri_ok || warn "AQUA needs niri 26.04 or newer: run ./install.sh --packages"
 
 # ── 2. the shell ─────────────────────────────────────────────────────────
 say "Quickshell config → $CFG/quickshell/aqua"

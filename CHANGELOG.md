@@ -3,6 +3,14 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.1
+
+- **Fedora, Ubuntu and Debian.** `./install.sh --packages` now installs with
+  dnf and apt (zypper too, untested) as well as pacman. It builds Quickshell
+  and niri from source where a distro doesn't package them
+  (`scripts/aqua-build.sh`), and fetches the fonts it lacks. Tested with full
+  installs in clean Ubuntu 26.04 and Fedora 42.
+
 ## v0.2.0
 
 - **More than one screen.** The bar, the dock and the wallpaper are chosen per
