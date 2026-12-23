@@ -8,9 +8,8 @@
 
 input {
     keyboard {
-        xkb {
-            layout "us"
-        }
+        // No layout named here: niri uses the system's (localectl). To pick one
+        // just for niri: xkb { layout "de" }
         numlock
     }
     touchpad {

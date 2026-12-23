@@ -2,9 +2,8 @@
 // symlinked from the aqua repo's niri/). Previous config: config.kdl.pre-aqua
 input {
     keyboard {
-        xkb {
-            layout "us"
-        }
+        // No layout named here: niri uses the system's (localectl). To pick one
+        // just for niri: xkb { layout "de" }
     }
     touchpad {
         tap
