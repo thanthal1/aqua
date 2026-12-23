@@ -263,30 +263,18 @@ Singleton {
     }
     function refreshLibrary() { if (!libProc.running) libProc.running = true }
 
-    // ── storage + first-run migration ────────────────────────────────────
+    // ── storage ────────────────────────────────────────────────────────
     function rebuildModel() {
         model.clear()
         for (const i of a.instances) if (i.type === "custom" || info(i.type)) model.append({ uid: i.uid, type: i.type })
         ready = true
-    }
-    // First run: every built-in that was switched on in settings.json, at
-    // its old saved position or its default home.
-    function migrate() {
-        const list = []
-        for (const c of catalogue) {
-            if (Config.data.widgets[c.type] === false) continue
-            const p = GadgetState.pos(c.type), h = homeOf(c.type)
-            list.push({ uid: newUid(), type: c.type, x: p ? p.x : h[0], y: p ? p.y : h[1] })
-        }
-        persist(list)
-        rebuildModel()
     }
     FileView {
         id: file_
         path: st.file
         blockWrites: false
         onLoaded: if (!st.ready) st.rebuildModel()   // only once: later reloads must not rebuild the desktop
-        onLoadFailed: err => { if (err === FileViewError.FileNotFound) st.migrate() }
+        onLoadFailed: err => { if (err === FileViewError.FileNotFound) { st.persist([]); st.rebuildModel() } }   // a new install: an empty desktop
         JsonAdapter { id: a; property var instances: [] }
     }
 }

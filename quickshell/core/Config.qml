@@ -84,30 +84,6 @@ Singleton {
                 { "name": "London", "tz": "Europe/London" },
                 { "name": "New York", "tz": "America/New_York" }
             ]
-            property JsonObject widgets: JsonObject {
-                property bool analogClock: true
-                property bool digitalClock: true
-                property bool weather: true
-                property bool calendar: true
-                property bool music: true
-                property bool system: true
-                property bool network: true
-                property bool battery: true
-                property bool aquarium: true
-                property bool plant: true
-                property bool photo: true
-                property bool worldClock: true
-                property bool moon: true
-                property bool speed: true
-                property bool visualizer: true
-                property bool quote: true
-                property bool bubbles: true
-                property bool lavaLamp: true
-                property bool globe: true
-                property bool fishFacts: true
-                property bool mascot: true
-                property bool happiness: true
-            }
             // the top bar (bar/Bar.qml)
             property JsonObject nightLight: JsonObject {
                 property bool enabled: false

@@ -3,6 +3,13 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.3
+
+- **An empty desktop to start with.** New installs have no gadgets until you
+  add some in the Gadget Studio (Mod+Shift+G). Your own desktop stays as it is.
+- **Your keyboard layout.** New installs and the login screen use the system's
+  layout instead of always US.
+
 ## v0.2.2
 
 - **Readable windows.** The welcome and What's new windows are solid frosted

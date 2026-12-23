@@ -752,8 +752,8 @@ saved. Mod+G hides them all.
 **Managing them.** What's on the desktop is a list of *instances* in
 `~/.config/aqua/desktop-gadgets.json`, each with a type, a position and,
 for custom gadgets, a spec. Add as many as you like, including the same
-built-in twice. On first run the list was filled from the old
-`settings.json → widgets` switches and saved positions.
+built-in twice. A new install starts with none: add them in the Gadget
+Studio (Mod+Shift+G).
 
 - **Hover a gadget:** a × in its corner removes it, as in Vista's sidebar;
   custom gadgets also get a wrench that opens them in the Studio.
@@ -1034,7 +1034,6 @@ control center.
 | `screenPrefs` | per screen: `{ "<output>": { "bar", "dock", "wallpaper", "output": { "mode", "scale", "transform", "side", "off" } } }` |
 | `wallpaperColours`, `wallColours` | colours from the wallpaper on/off, and what they are now (written by AQUA) |
 | `setupDone`, `lastSeenVersion` | the first-run setup has run; the release whose notes you've seen |
-| `widgets.*` | only read once, to fill the gadget list on first run; gadgets are now managed in the Studio (`desktop-gadgets.json`) |
 
 IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`,
 and for this round's additions `power`, `session reboot|poweroff|logout|lock|suspend`, `keepAwake`,
