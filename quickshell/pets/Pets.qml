@@ -47,7 +47,7 @@ PanelWindow {
         x: pets.sw * 0.7; y: pets.sh * 0.5
         property real phase: 0
         property real pulse: 1
-        NumberAnimation on phase { from: 0; to: Math.PI * 2; duration: 2200; loops: Animation.Infinite; running: jelly.visible && Theme.ambient }
+        NumberAnimation on phase { from: 0; to: Math.PI * 2; duration: 2200; loops: Animation.Infinite; running: jelly.visible && Theme.desktopAmbient }
         Behavior on x { NumberAnimation { duration: 3800; easing.type: Easing.InOutSine } }
         Behavior on y { NumberAnimation { duration: 1600; easing.type: Easing.OutQuad } }
         Timer {
@@ -126,13 +126,13 @@ PanelWindow {
             width: f.width; height: f.height
             y: pets.dockTop - 120 - index * 26
             property real wobble: 0
-            SequentialAnimation on wobble { loops: Animation.Infinite; running: Theme.ambient
+            SequentialAnimation on wobble { loops: Animation.Infinite; running: Theme.desktopAmbient
                 NumberAnimation { to: 8; duration: 900 + index * 200; easing.type: Easing.InOutSine }
                 NumberAnimation { to: -8; duration: 900 + index * 200; easing.type: Easing.InOutSine } }
             transform: Translate { y: swimmer.wobble }
             Fish { id: f; width: 50 - swimmer.index * 4; height: 28 - swimmer.index * 2; c1: swimmer.pal[0]; c2: swimmer.pal[1]; facingLeft: !swimmer.ltr }
             SequentialAnimation on x {
-                loops: Animation.Infinite; running: Theme.ambient
+                loops: Animation.Infinite; running: Theme.desktopAmbient
                 PauseAnimation { duration: 4000 + swimmer.index * 2500 }
                 NumberAnimation { from: swimmer.ltr ? -80 : pets.sw + 80; to: swimmer.ltr ? pets.sw + 80 : -80
                     duration: 16000 + swimmer.index * 3000; easing.type: Easing.InOutSine }
@@ -185,11 +185,11 @@ PanelWindow {
         y: pets.sh * (Wallpapers.meta.waterline || 0.62) - 26
         property bool ltr: true
         Emoji { anchors.centerIn: parent; text: "🐧"; font.pixelSize: 24; transform: Scale { origin.x: 17; xScale: (!penguin.ltr) ? -1 : 1 }
-            SequentialAnimation on rotation { loops: Animation.Infinite; running: Theme.ambient
+            SequentialAnimation on rotation { loops: Animation.Infinite; running: Theme.desktopAmbient
                 NumberAnimation { to: 9; duration: 260 } NumberAnimation { to: -9; duration: 260 } } }
         SequentialAnimation on x {
             loops: Animation.Infinite
-            running: penguin.visible && Theme.ambient
+            running: penguin.visible && Theme.desktopAmbient
             PauseAnimation { duration: 5000 }
             NumberAnimation { from: 90; to: pets.sw * 0.45; duration: 30000 }
             PauseAnimation { duration: 6000 }
@@ -212,10 +212,10 @@ PanelWindow {
             SequentialAnimation on y { running: cat.chasing; loops: Animation.Infinite
                 NumberAnimation { to: -4; duration: 140 } NumberAnimation { to: 0; duration: 140 } } }
         Emoji { visible: !cat.chasing; x: 30; y: -18; text: "💤"; font.pixelSize: 16
-            SequentialAnimation on opacity { loops: Animation.Infinite; running: !cat.chasing && Theme.ambient
+            SequentialAnimation on opacity { loops: Animation.Infinite; running: !cat.chasing && Theme.desktopAmbient
                 NumberAnimation { to: 0.2; duration: 1200 } NumberAnimation { to: 1; duration: 1200 } } }
         Timer {
-            interval: 60; running: cat.visible && (cat.chasing || Theme.ambient); repeat: true
+            interval: 60; running: cat.visible && (cat.chasing || Theme.desktopAmbient); repeat: true
             onTriggered: {
                 let tx = cat.chasing ? Pointer.x - 22 : 60
                 let ty = cat.chasing ? Pointer.y + 12 : pets.dockTop - 40
@@ -241,7 +241,7 @@ PanelWindow {
             transform: Scale { origin.x: 18; xScale: 0.55 + 0.45 * Math.abs(Math.sin(fly.t * 18)) } }
         SequentialAnimation {
             loops: Animation.Infinite
-            running: fly.visible && Theme.ambient
+            running: fly.visible && Theme.desktopAmbient
             PauseAnimation { duration: 25000 }
             ScriptAction { script: fly.baseY = pets.rnd(160, pets.sh - 300) }
             NumberAnimation { target: fly; property: "t"; from: 0; to: 1; duration: 14000 }
@@ -263,7 +263,7 @@ PanelWindow {
             Repeater { model: 2; Rectangle { width: 5; height: 7; radius: 2.5; color: "#0A2540" } } }
         SequentialAnimation {
             loops: Animation.Infinite
-            running: blob.visible && Theme.ambient
+            running: blob.visible && Theme.desktopAmbient
             PauseAnimation { duration: 15000 }
             // climb the right edge
             ScriptAction { script: { blob.x = pets.sw - 36 } }

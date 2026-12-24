@@ -87,7 +87,8 @@ PanelWindow {
                                 visible: parent.isToday
                                 color: Theme.accent; sound: ""
                                 SequentialAnimation on scale {
-                                    running: Theme.animate; loops: Animation.Infinite
+                                    // every day has an orb, and a hidden one still animates
+                                    running: isToday && Ui.calendar && Theme.ambient; loops: Animation.Infinite
                                     NumberAnimation { to: 1.08; duration: 1400; easing.type: Easing.InOutSine }
                                     NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }
                                 }

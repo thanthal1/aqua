@@ -110,6 +110,19 @@ Singleton {
     // ambient = motion that loops forever on its own (sheens, swimming,
     // bobbing, bubbles). Eco pauses it; transitions and hovers still animate.
     readonly property bool ambient: animate && perf !== "eco"
+    // the same, for what lives on the desktop: also rests behind windows
+    // (the Studio previews gadgets, so they keep moving while it's open)
+    readonly property bool desktopAmbient: ambient && (!Ui.desktopCovered || Ui.studio)
+    // A slow shared clock, in seconds, for the bar's endless little motions.
+    // An animation of its own redraws the bar, and the blur behind it, at
+    // the screen's full rate; these are slow enough not to need it.
+    property real beat: 0
+    Timer {
+        interval: perf === "max" ? 33 : 66
+        running: ambient && !Session.locked
+        repeat: true
+        onTriggered: beat = (beat + interval / 1000) % 86400
+    }
     readonly property int fps: perf === "eco" ? 20 : perf === "balanced" ? 40 : 60
 
     // helpers

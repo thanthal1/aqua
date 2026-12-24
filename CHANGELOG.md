@@ -3,6 +3,19 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.5
+
+- **Far less work in the background.** With a window over the desktop and
+  Power saver on, the shell went from 28% of a CPU core to 2%. The
+  wallpaper, gadgets and pets now rest while windows cover them, and carry
+  on when you can see them.
+- Eco (and Power saver) now really pauses the wallpaper's bubbles, fireflies,
+  rain and snow, as its setting says. A click still pops some.
+- The bar's small motions, the AquaPod's spectrum, the calendar and the lock
+  screen's preview no longer run when there's nothing to show.
+- CPU, memory, network and brightness are read without starting programs.
+- The spectrum moves only while a media player is playing.
+
 ## v0.2.4
 
 - **Apps remember your logins.** `./install.sh --packages` installs

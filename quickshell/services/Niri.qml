@@ -44,6 +44,37 @@ Singleton {
     // run a niri action: Niri.dispatch(["focus-window", "--id", "3"])
     function dispatch(args) { Quickshell.execDetached(["niri", "msg", "action"].concat(args)) }
 
+    // ── is the desktop covered? ─────────────────────────────────────────
+    // True for a screen whose windows hide most of it (the tiled ones
+    // together, or the active floating one). The wallpaper, gadgets and pets
+    // hold still then: redrawing them behind a window costs as much as in
+    // front of you. The overview shows every desktop, so nothing counts.
+    property bool overview: false
+    readonly property real coverShare: 0.7
+    function _covers(screen) {
+        if (!available || overview) return false
+        const ws = workspaces.values.find(w => w.output === screen.name && w.active)
+        if (!ws) return false
+        let tiled = 0, floating = 0
+        for (const w of windows.values) {
+            if (w.workspaceId !== ws.id) continue
+            if (!w.isFloating) tiled += w.area
+            else if (w.id === ws.activeWindowId) floating = w.area
+        }
+        return Math.max(tiled, floating) >= coverShare * screen.width * screen.height
+    }
+    readonly property var coveredNow: {
+        const c = {}
+        for (const s of Quickshell.screens) c[s.name] = _covers(s)
+        return JSON.stringify(c)
+    }
+    // settles first, so opening a window or changing workspace doesn't
+    // freeze the picture halfway through
+    property var covered: ({})
+    onCoveredNowChanged: coverSoon.restart()
+    Timer { id: coverSoon; interval: 600; running: true; onTriggered: n.covered = JSON.parse(n.coveredNow) }
+    readonly property bool allCovered: Quickshell.screens.length > 0 && Quickshell.screens.every(s => covered[s.name] === true)
+
     component Win: QtObject {
         property int id: 0
         property string title: ""
@@ -53,6 +84,7 @@ Singleton {
         property bool focused: false
         property bool isFloating: false
         property bool urgent: false
+        property real area: 0        // its tile, in square pixels
     }
     component Ws: QtObject {
         property int id: 0
@@ -74,6 +106,11 @@ Singleton {
         o.id = j.id; o.title = j.title || ""; o.appId = j.app_id || ""; o.pid = j.pid || 0
         o.workspaceId = j.workspace_id ?? -1; o.focused = !!j.is_focused
         o.isFloating = !!j.is_floating; o.urgent = !!j.is_urgent
+        _fillLayout(o, j.layout)
+    }
+    function _fillLayout(o, l) {
+        const s = l && (l.tile_size || l.window_size)
+        o.area = s ? s[0] * s[1] : 0
     }
     function _fillWs(o, j) {
         o.id = j.id; o.idx = j.idx; o.name = j.name || ""; o.output = j.output || ""
@@ -108,6 +145,10 @@ Singleton {
         } else if (ev.WindowFocusChanged) {
             const id = ev.WindowFocusChanged.id
             for (const k in _win) _win[k].focused = _win[k].id === id
+        } else if (ev.WindowLayoutsChanged) {
+            for (const c of ev.WindowLayoutsChanged.changes) if (_win[c[0]]) _fillLayout(_win[c[0]], c[1])
+        } else if (ev.OverviewOpenedOrClosed) {
+            overview = ev.OverviewOpenedOrClosed.is_open
         } else if (ev.WindowUrgencyChanged) {
             const o = _win[ev.WindowUrgencyChanged.id]; if (o) o.urgent = ev.WindowUrgencyChanged.urgent
         } else if (ev.WorkspacesChanged) {

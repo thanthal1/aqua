@@ -118,27 +118,34 @@ Singleton {
         }
     }
     Timer { id: knownSoon; interval: 800; running: true; onTriggered: knownProc.running = true }
-    Process {
-        id: dev
-        command: ["cat", "/proc/net/dev"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let rx = 0, tx = 0
-                for (const l of text.split("\n").slice(2)) {
-                    const m = l.trim().split(/[:\s]+/)
-                    if (m.length < 10 || m[0] === "lo") continue
-                    rx += parseFloat(m[1]); tx += parseFloat(m[9])
-                }
-                if (n.lastRx >= 0) {
-                    n.rxRate = Math.max(0, rx - n.lastRx) / 2
-                    n.txRate = Math.max(0, tx - n.lastTx) / 2
-                    const h = n.rxHistory.slice(-39); h.push(n.rxRate + n.txRate); n.rxHistory = h
-                }
-                n.lastRx = rx; n.lastTx = tx
-            }
+    FileView { id: dev; path: "/proc/net/dev"; printErrors: false; blockLoading: true }
+    function sample() {
+        dev.reload()
+        let rx = 0, tx = 0
+        for (const l of dev.text().split("\n").slice(2)) {
+            const m = l.trim().split(/[:\s]+/)
+            if (m.length < 10 || m[0] === "lo") continue
+            rx += parseFloat(m[1]); tx += parseFloat(m[9])
         }
+        if (n.lastRx >= 0) {
+            n.rxRate = Math.max(0, rx - n.lastRx) / 2
+            n.txRate = Math.max(0, tx - n.lastTx) / 2
+            const h = n.rxHistory.slice(-39); h.push(n.rxRate + n.txRate); n.rxHistory = h
+        }
+        n.lastRx = rx; n.lastTx = tx
     }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: status.running = true }
-    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: dev.running = true }
+    // NetworkManager says when something changes; the slow timer is for the
+    // signal strength, and in case the monitor isn't there
+    Process {
+        id: monitor
+        running: true
+        command: ["nmcli", "monitor"]
+        stdout: SplitParser { onRead: monitorSoon.restart() }
+        onRunningChanged: if (!running) monitorAgain.restart()
+    }
+    Timer { id: monitorAgain; interval: 10000; onTriggered: monitor.running = true }
+    Timer { id: monitorSoon; interval: 300; onTriggered: status.running = true }
+    Timer { interval: 20000; running: true; repeat: true; triggeredOnStart: true; onTriggered: status.running = true }
+    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: n.sample() }
     Timer { id: refreshSoon; interval: 1500; onTriggered: status.running = true }
 }

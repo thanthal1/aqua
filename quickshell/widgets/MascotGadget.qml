@@ -23,7 +23,7 @@ Gadget {
         width: 90; height: 110
         anchors.horizontalCenter: parent.horizontalCenter
         y: 50 - g.hop
-        SequentialAnimation on scale { running: Theme.ambient && g.k !== "night"; loops: Animation.Infinite
+        SequentialAnimation on scale { running: Theme.desktopAmbient && g.k !== "night"; loops: Animation.Infinite
             NumberAnimation { to: 1.04; duration: 900; easing.type: Easing.InOutSine } NumberAnimation { to: 0.97; duration: 900; easing.type: Easing.InOutSine } }
         Shape {
             anchors.fill: parent

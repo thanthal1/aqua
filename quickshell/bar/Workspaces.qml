@@ -37,12 +37,8 @@ Item {
                     width: parent.width + 12; height: parent.height + 12; radius: Theme.r(height / 2)
                     color: Theme.alpha(Theme.accent, 0.35)
                     visible: cell.modelData.focused
-                    opacity: 0.5
-                    SequentialAnimation on opacity {
-                        running: cell.modelData.focused && Theme.ambient; loops: Animation.Infinite
-                        NumberAnimation { to: 0.9; duration: 1600; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 0.4; duration: 1600; easing.type: Easing.InOutSine }
-                    }
+                    // breathes, a breath every 3.2 seconds
+                    opacity: cell.modelData.focused ? 0.65 - 0.25 * Math.cos(Theme.beat / 3.2 * 2 * Math.PI) : 0.5
                 }
                 Rectangle {
                     id: sphere

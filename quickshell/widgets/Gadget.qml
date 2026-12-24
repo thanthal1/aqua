@@ -41,7 +41,7 @@ Item {
     // idle float
     property real bob: 0
     SequentialAnimation on bob {
-        running: Theme.ambient && Theme.motion >= 1 && !drag.active && !g.preview
+        running: Theme.desktopAmbient && Theme.motion >= 1 && !drag.active && !g.preview
         loops: Animation.Infinite
         NumberAnimation { to: -3; duration: 2600 + (g.order * 337) % 1500; easing.type: Easing.InOutSine }
         NumberAnimation { to: 0; duration: 2600 + (g.order * 337) % 1500; easing.type: Easing.InOutSine }

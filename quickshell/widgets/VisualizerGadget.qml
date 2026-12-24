@@ -16,8 +16,9 @@ Gadget {
     // the woofers follow the lowest third of the spectrum
     readonly property var bass: AudioBars.bars(6)
     readonly property real thump: Math.min(1, (bass[0] + bass[1]) * 0.6)
-    onVisibleChanged: visible ? AudioBars.use("visualizer") : AudioBars.unuse("visualizer")
-    Component.onCompleted: if (visible) AudioBars.use("visualizer")
+    readonly property bool wanted: visible && !Ui.desktopCovered
+    onWantedChanged: wanted ? AudioBars.use("visualizer") : AudioBars.unuse("visualizer")
+    Component.onCompleted: if (wanted) AudioBars.use("visualizer")
     Component.onDestruction: AudioBars.unuse("visualizer")
     AeroBody {
         anchors.fill: parent
@@ -65,7 +66,7 @@ Gadget {
             x: 136; y: 22; width: parent.width - 272; height: parent.height - 44
             radius: Theme.r(14); cell: 1.8; pad: 6
             LcdText { col: 1; row: 0; level: 0.7; text: Media.playing ? "♪ " + Math.round(Audio.volume * 100) : "♪ IDLE" }
-            Spectrum { x: lcd.cell; y: 10 * lcd.cell; width: (lcd.cols - 2) * lcd.cell; height: (lcd.rows - 10) * lcd.cell; bars: 12; gap: lcd.cell }
+            Spectrum { x: lcd.cell; y: 10 * lcd.cell; width: (lcd.cols - 2) * lcd.cell; height: (lcd.rows - 10) * lcd.cell; bars: 12; gap: lcd.cell; onDesktop: true }
         }
     }
 }

@@ -18,10 +18,10 @@ Gadget {
         x: 15; y: 0; width: 130; height: 130
         source: "../assets/bubble.svg"
         sourceSize: Qt.size(260, 260)
-        SequentialAnimation on scale { running: Theme.ambient; loops: Animation.Infinite
+        SequentialAnimation on scale { running: Theme.desktopAmbient; loops: Animation.Infinite
             NumberAnimation { to: 1.05; duration: 1500; easing.type: Easing.InOutSine }
             NumberAnimation { to: 0.97; duration: 1500; easing.type: Easing.InOutSine } }
-        SequentialAnimation on y { running: Theme.ambient; loops: Animation.Infinite
+        SequentialAnimation on y { running: Theme.desktopAmbient; loops: Animation.Infinite
             NumberAnimation { to: -6; duration: 2100; easing.type: Easing.InOutSine }
             NumberAnimation { to: 0; duration: 2100; easing.type: Easing.InOutSine } }
         MouseArea {

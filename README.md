@@ -178,7 +178,8 @@ disables all of it at once. *Performance* › Eco pauses the ambient loops
 (swimming, sheens, bobbing, bubbles: anything gated on `Theme.ambient`) and
 drops the wallpaper's light to 8 frames a second; transitions and hovers still
 play. When the laptop is in Power saver, AQUA switches to Eco by itself
-(Settings › General › Eco in Power saver).
+(Settings › General › Eco in Power saver). In every mode, the
+wallpaper, gadgets and pets rest while windows cover most of the screen.
 
 **Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
 spectrum bars, a speed gauge and a sun-lit globe.

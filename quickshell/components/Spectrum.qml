@@ -13,8 +13,10 @@ Item {
 
     readonly property var levels: AudioBars.bars(sp.bars)
     readonly property string who: "spectrum-" + Math.random()
-    onVisibleChanged: visible ? AudioBars.use(who) : AudioBars.unuse(who)
-    Component.onCompleted: if (visible) AudioBars.use(who)
+    property bool onDesktop: false      // part of a gadget: rests behind windows
+    readonly property bool wanted: visible && !(onDesktop && Ui.desktopCovered)
+    onWantedChanged: wanted ? AudioBars.use(who) : AudioBars.unuse(who)
+    Component.onCompleted: if (wanted) AudioBars.use(who)
     Component.onDestruction: AudioBars.unuse(who)
     Row {
         anchors.fill: parent

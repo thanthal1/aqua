@@ -129,18 +129,17 @@ PanelWindow {
         Canvas {
             id: ring
             anchors.fill: parent
-            property real a: 0
             onPaint: {
                 const c = getContext("2d"); c.reset()
                 const r = width / 2 - 3
-                const g = c.createConicalGradient(width / 2, height / 2, a)
+                const g = c.createConicalGradient(width / 2, height / 2, 0)
                 g.addColorStop(0, "rgba(255,255,255,0.95)"); g.addColorStop(0.18, "rgba(185,237,115,0.0)")
                 g.addColorStop(0.5, "rgba(255,255,255,0.0)"); g.addColorStop(0.62, "rgba(121,217,176,0.8)"); g.addColorStop(0.8, "rgba(255,255,255,0.0)")
                 c.strokeStyle = g; c.lineWidth = 2.2
                 c.beginPath(); c.arc(width / 2, height / 2, r, 0, Math.PI * 2); c.stroke()
             }
-            NumberAnimation on a { from: 0; to: Math.PI * 2; duration: 6000; loops: Animation.Infinite; running: Theme.ambient }
-            onAChanged: requestPaint()
+            // painted once, then turned: a turn every 6 seconds
+            rotation: -Theme.beat * 60 % 360
         }
         // the AQUA mark: a droplet/leaf
         Glyph {

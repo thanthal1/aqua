@@ -63,6 +63,7 @@ ShellRoot {
 
     id: root
 
+    Binding { target: Ui; property: "desktopCovered"; value: Niri.allCovered }
     Variants { model: Quickshell.screens; Wallpaper {} }
     Variants { model: Quickshell.screens; Gadgets {} }
     Variants { model: Screens.barScreens; Bar {} }

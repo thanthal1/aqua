@@ -94,10 +94,11 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
             color: "#04263F"
-            LockFace { anchors.fill: parent; owner: root }
+            // only while it's open: hidden, its bubbles would still animate
+            Loader { anchors.fill: parent; active: root.preview && !Session.locked; focus: true; sourceComponent: LockFace { owner: root } }
             Text { anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 14 } text: "PREVIEW: not locked · type your password to test it · Esc closes"; color: "white"; opacity: 0.7; font.pixelSize: 13 }
             Item { focus: true; Keys.onEscapePressed: root.preview = false }
-            Timer { running: parent.visible; interval: 60000; onTriggered: root.preview = false }
+            Timer { running: root.preview; interval: 60000; onTriggered: root.preview = false }
         }
     }
 

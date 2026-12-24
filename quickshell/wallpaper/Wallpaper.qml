@@ -42,6 +42,16 @@ PanelWindow {
     readonly property real motion: Math.max(0.3, Theme.motion)
     readonly property bool raining: Config.data.weatherReactive && (Weather.kind === "rain" || Weather.kind === "storm")
     readonly property bool snowing: Config.data.weatherReactive && Weather.kind === "snow"
+    // Moving water costs a redraw of the whole screen every frame, so it
+    // rests while windows hide it, and while the screen is locked. The lock
+    // screen has a picture of its own.
+    readonly property bool resting: Session.locked || (Niri.covered[modelData ? modelData.name : ""] === true)
+    // the particles redraw at the screen's full rate for as long as they
+    // run, so Eco leaves them out (a click still makes a burst: `playful`)
+    readonly property bool lively: Theme.ambient && !resting
+    property bool playful: false
+    Timer { id: playEnds; interval: 2600; onTriggered: win.playful = false }
+    function play() { if (Theme.animate && !Theme.ambient) { playful = true; playEnds.restart() } }
     function zx(z) { return z[0] * width }
     function zy(z) { return z[1] * height }
     function zw(z) { return (z[2] - z[0]) * width }
@@ -50,7 +60,7 @@ PanelWindow {
     Timer {
         // eco (and Power saver): the light drifts at 8 frames a second
         interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : Math.min(Theme.fps, 30)))
-        running: Theme.animate
+        running: Theme.animate && !win.resting
         repeat: true
         onTriggered: win.t += interval / 1000 * win.motion
     }
@@ -74,8 +84,8 @@ PanelWindow {
         layout: Wallpapers.layoutOf(entry)
         kind: Wallpapers.kindOf(source)
         // a GIF or video moves only while it's the one showing, the screen
-        // isn't locked, and motion is on (Eco or 0% animation pauses it)
-        playing: front && Theme.ambient && !Session.locked
+        // isn't locked or covered, and motion is on (Eco or 0% animation pauses it)
+        playing: front && win.lively
         Behavior on opacity { NumberAnimation { duration: Math.max(1, Theme.lazy * 2); easing.type: Easing.InOutSine } }
     }
     Photo { id: imgA; front: !win.flip; opacity: win.flip ? 0 : 1 }
@@ -103,7 +113,7 @@ PanelWindow {
     }
 
     // ---- particles -------------------------------------------------------
-    ParticleSystem { id: ps; running: Theme.animate }
+    ParticleSystem { id: ps; running: Theme.ambient || win.playful; paused: running && win.resting }
 
     // bubbles rising inside the underwater zone, fading as they near the surface
     Item {
@@ -118,6 +128,7 @@ PanelWindow {
     readonly property bool inZone: pkind === "bubbles"
     Emitter {
         system: ps; group: "bubble"
+        enabled: Theme.ambient
         x: win.inZone ? bubbleZone.x : 0; width: win.inZone ? bubbleZone.width : win.width
         y: win.falling ? -40 : win.inZone ? bubbleZone.y + bubbleZone.height - 20 : win.height - 20; height: 20
         emitRate: ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
@@ -149,6 +160,7 @@ PanelWindow {
         Emitter {
             required property var modelData
             system: ps; group: "drop"
+            enabled: Theme.ambient
             x: modelData[0] * win.width - 20; y: modelData[1] * win.height - 10
             width: 40; height: 20
             emitRate: 9 * win.motion
@@ -173,13 +185,13 @@ PanelWindow {
             opacity: 0
             visible: Theme.animate
             SequentialAnimation on opacity {
-                running: Theme.ambient; loops: Animation.Infinite
+                running: Theme.ambient; paused: running && win.resting; loops: Animation.Infinite
                 PauseAnimation { duration: 1500 + index * 1700 }
                 NumberAnimation { to: 1; duration: 450; easing.type: Easing.OutQuad }
                 NumberAnimation { to: 0; duration: 900; easing.type: Easing.InQuad }
                 PauseAnimation { duration: 3800 }
             }
-            RotationAnimation on rotation { running: Theme.ambient; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
+            RotationAnimation on rotation { running: Theme.ambient; paused: running && win.resting; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
         }
     }
 
@@ -188,7 +200,7 @@ PanelWindow {
         system: ps; group: "firefly"
         anchors { left: parent.left; right: parent.right }
         y: 0; height: parent.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05)
-        enabled: Daylight.daylight < 0.3
+        enabled: Theme.ambient && Daylight.daylight < 0.3
         emitRate: 2.5; lifeSpan: 7000; lifeSpanVariation: 3000
         size: 12; sizeVariation: 10
         velocity: PointDirection { xVariation: 15; yVariation: 10 }
@@ -201,7 +213,7 @@ PanelWindow {
         system: ps; group: "rain"
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: -200 }
         height: 4
-        enabled: win.raining
+        enabled: Theme.ambient && win.raining
         emitRate: Weather.kind === "storm" ? 260 : 140
         lifeSpan: 1400
         size: 28; sizeVariation: 14
@@ -212,7 +224,7 @@ PanelWindow {
         system: ps; group: "snow"
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 4
-        enabled: win.snowing
+        enabled: Theme.ambient && win.snowing
         emitRate: 40; lifeSpan: 14000
         size: 8; sizeVariation: 8
         velocity: AngleDirection { angle: 95; angleVariation: 20; magnitude: 70; magnitudeVariation: 30 }
@@ -224,7 +236,7 @@ PanelWindow {
         color: "#E6FAFF"
         opacity: 0
         SequentialAnimation on opacity {
-            running: Weather.kind === "storm" && Config.data.weatherReactive && Theme.ambient
+            running: Weather.kind === "storm" && Config.data.weatherReactive && win.lively
             loops: Animation.Infinite
             PauseAnimation { duration: 14000 }
             NumberAnimation { to: 0.5; duration: 60 }
@@ -262,14 +274,14 @@ PanelWindow {
         property real lastX: 0
         onPositionChanged: m => {
             Pointer.x = m.x; Pointer.y = m.y; Pointer.onDesktop = true
-            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) }
+            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; if (Theme.ambient) { trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) } }
         }
         onExited: Pointer.onDesktop = false
         onClicked: m => {
             if (m.button === Qt.MiddleButton) { Daylight.cyclePhase(); Sound.play("swoosh"); return }
             if (m.button === Qt.RightButton) { Ui.openStudio("add"); Sound.play("swoosh"); return }
             pop.x = m.x; pop.y = m.y
-            pop.burst(26)
+            win.play(); pop.burst(26)
             Sound.play("bubble")
             Stats.bubblesPopped += 26
         }

@@ -45,7 +45,7 @@ Gadget {
                 source: "../assets/bubble.svg"; sourceSize: Qt.size(24, 24)
                 width: 5 + (index % 3) * 3; height: width
                 x: 8 + (index * 23) % (inside.width - 16)
-                NumberAnimation on y { from: inside.height; to: inside.height * (1 - g.pct); duration: 1800 + index * 330; loops: Animation.Infinite; running: Theme.ambient }
+                NumberAnimation on y { from: inside.height; to: inside.height * (1 - g.pct); duration: 1800 + index * 330; loops: Animation.Infinite; running: Theme.desktopAmbient }
             }
         }
     }

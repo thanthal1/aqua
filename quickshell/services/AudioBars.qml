@@ -6,7 +6,7 @@ import qs.core
 
 // The audio spectrum every visualiser draws: AudioBars.bars(n) gives n
 // levels, 0–1, low notes first. Only runs while something showing it is
-// visible (use() / unuse()).
+// visible (use() / unuse()), and music is playing.
 //
 // Two sources, same output:
 //   - the noctalia-qs fork's PwAudioSpectrum, when the runtime has it;
@@ -18,7 +18,8 @@ Singleton {
     readonly property int count: 32
     property var values: []
     property var users: ({})
-    readonly property bool active: Object.keys(users).length > 0 && Theme.animate
+    // Listening costs a little even in silence, so only while something plays.
+    readonly property bool active: Object.keys(users).length > 0 && Theme.animate && Media.playing
 
     function use(who) { if (!(who in users)) { const u = Object.assign({}, users); u[who] = 1; users = u } }
     function unuse(who) { if (who in users) { const u = Object.assign({}, users); delete u[who]; users = u } }
@@ -57,8 +58,7 @@ Singleton {
     // cava: one line per frame, "12;340;…;" out of 1000
     Process {
         id: cava
-        // a process costs a little even in silence: only while music plays
-        running: ab.active && !ab.pw && Media.playing
+        running: ab.active && !ab.pw
         command: ["cava", "-p", Quickshell.shellDir + "/services/cava-raw.conf"]
         stdout: SplitParser {
             onRead: line => {

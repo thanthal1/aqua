@@ -28,11 +28,21 @@ Singleton {
                 const f = text.trim().split(",")
                 if (f.length >= 5 && f[1] === "backlight") {
                     const nv = parseInt(f[2]) / parseInt(f[4])
-                    b.available = true
+                    b.available = true; b.max = parseInt(f[4]) || 1
+                    b.device = "/sys/class/backlight/" + f[0] + "/brightness"
                     if (Math.abs(nv - b.value) > 0.005) { b.value = nv; b.changed() }
                 }
             }
         }
     }
-    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: b.refresh() }
+    // brightnessctl names the device once; after that its file is read here
+    property string device: ""
+    FileView { id: level; path: b.device; printErrors: false; blockLoading: true }
+    function poll() {
+        if (!device) { refresh(); return }
+        level.reload()
+        const nv = parseInt(level.text()) / b.max
+        if (!isNaN(nv) && Math.abs(nv - b.value) > 0.005) { b.value = nv; b.changed() }
+    }
+    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: b.poll() }
 }

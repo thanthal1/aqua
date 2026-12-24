@@ -15,27 +15,38 @@ Singleton {
     property var prev: null
     property real uptimeH: 0
 
+    // read in this process: starting programs every two seconds cost more
+    // than everything else the idle shell did
+    component Reader: FileView { printErrors: false; blockLoading: true }
+    Reader { id: statFile; path: "/proc/stat" }
+    Reader { id: memFile; path: "/proc/meminfo" }
+    Reader { id: upFile; path: "/proc/uptime" }
+    property var zones: []
+    Variants { id: temps; model: s.zones; Reader { required property string modelData; path: modelData } }
     Process {
-        id: p
-        command: ["sh", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1; cut -d' ' -f1 /proc/uptime"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const l = text.trim().split("\n")
-                const c = l[0].split(/\s+/).slice(1).map(Number)
-                const idle = c[3] + c[4], total = c.reduce((a, b) => a + b, 0)
-                if (s.prev) {
-                    const dt = total - s.prev.total, di = idle - s.prev.idle
-                    s.cpu = dt > 0 ? Math.max(0, Math.min(1, 1 - di / dt)) : 0
-                    const h = s.cpuHistory.slice(-39); h.push(s.cpu); s.cpuHistory = h
-                }
-                s.prev = { total: total, idle: idle }
-                const mt = parseInt(l[1].split(/\s+/)[1]), ma = parseInt(l[2].split(/\s+/)[1])
-                s.memTotalGb = mt / 1048576; s.memUsedGb = (mt - ma) / 1048576
-                s.mem = (mt - ma) / mt
-                if (l[3] && !isNaN(parseInt(l[3]))) s.temp = parseInt(l[3]) / 1000
-                if (l[4]) s.uptimeH = parseFloat(l[4]) / 3600
-            }
-        }
+        running: true
+        command: ["sh", "-c", "ls /sys/class/thermal/thermal_zone*/temp 2>/dev/null"]
+        stdout: StdioCollector { onStreamFinished: s.zones = text.split("\n").filter(l => l) }
     }
-    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: p.running = true }
+    function sample() {
+        for (const f of [statFile, memFile, upFile]) f.reload()
+        const c = statFile.text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number)
+        if (c.length > 4) {
+            const idle = c[3] + c[4], total = c.reduce((a, b) => a + b, 0)
+            if (s.prev) {
+                const dt = total - s.prev.total, di = idle - s.prev.idle
+                s.cpu = dt > 0 ? Math.max(0, Math.min(1, 1 - di / dt)) : 0
+                const h = s.cpuHistory.slice(-39); h.push(s.cpu); s.cpuHistory = h
+            }
+            s.prev = { total: total, idle: idle }
+        }
+        const m = memFile.text(), kb = k => { const r = m.match(new RegExp("^" + k + ":\\s+(\\d+)", "m")); return r ? Number(r[1]) : 0 }
+        const mt = kb("MemTotal"), ma = kb("MemAvailable")
+        if (mt > 0) { s.memTotalGb = mt / 1048576; s.memUsedGb = (mt - ma) / 1048576; s.mem = (mt - ma) / mt }
+        s.uptimeH = (parseFloat(upFile.text()) || 0) / 3600
+        let hot = 0
+        for (const z of temps.instances) { z.reload(); hot = Math.max(hot, parseInt(z.text()) || 0) }
+        if (hot > 0) s.temp = hot / 1000
+    }
+    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: s.sample() }
 }

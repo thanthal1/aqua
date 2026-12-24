@@ -18,7 +18,7 @@ Gadget {
     property real pos: 0
     Timer {
         interval: 1000; repeat: true; triggeredOnStart: true
-        running: g.visible && g.pl !== null
+        running: g.visible && g.pl !== null && !Ui.desktopCovered
         onTriggered: { if (g.pl) { g.pl.positionChanged(); g.pos = g.pl.position || 0 } }
     }
     function mmss(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }
@@ -57,7 +57,7 @@ Gadget {
             Spectrum {
                 x: 70 * lcd.cell; y: 9 * lcd.cell
                 width: (lcd.cols - 71) * lcd.cell; height: 15 * lcd.cell
-                bars: 12; gap: lcd.cell
+                bars: 12; gap: lcd.cell; onDesktop: true
             }
             // what's playing it
             LcdText { col: 1; row: 28; level: 0.45
