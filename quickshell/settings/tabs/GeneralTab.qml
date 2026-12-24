@@ -57,5 +57,7 @@ ColumnLayout {
             Choice { options: [{ v: "eco", t: "Eco" }, { v: "balanced", t: "Balanced" }, { v: "max", t: "Max" }]; value: Config.data.performance; onPicked: v => Config.set("performance", v) } }
         SettingRow { key: "ecoOnPowerSaver"; label: "Eco in Power saver"; description: Theme.powerSaver && Config.data.ecoOnPowerSaver !== false ? "On now: the laptop is in Power saver, so AQUA is in Eco whatever the choice above." : "When the laptop is in Power saver, AQUA switches to Eco by itself."
             AquaSwitch { checked: Config.data.ecoOnPowerSaver !== false; onToggled: Config.set("ecoOnPowerSaver", !checked) } }
+        SettingRow { key: "terminalReady"; label: "Keep the terminal ready"; description: "One kitty waits in the background, so terminals open at once. It uses about 80 MB of memory. Off from the next login."
+            AquaSwitch { checked: Config.data.terminalReady !== false; onToggled: Config.set("terminalReady", !checked) } }
     }
 }

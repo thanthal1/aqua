@@ -10,22 +10,22 @@
 
 binds {
     // ── AQUA shell ──
-    Mod+D                  hotkey-overlay-title="AQUA launcher" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "launcher"; }
-    Mod+Space              hotkey-overlay-title="AQUA launcher" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "launcher"; }
-    Mod+A                  hotkey-overlay-title="Control Center" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "control"; }
-    Mod+G                  hotkey-overlay-title="Show/hide gadgets" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "gadgets"; }
-    Mod+I                  hotkey-overlay-title="AQUA Settings" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "settings" ""; }
-    Mod+Shift+G            hotkey-overlay-title="Gadget Studio" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "studio"; }
-    Mod+Shift+A            hotkey-overlay-title="Aqua look for this app" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "aquaLook" ""; }
-    Mod+N                  hotkey-overlay-title="Do not disturb" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "dnd"; }
-    Mod+W                  hotkey-overlay-title="Wallpaper: next time of day" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "phase"; }
-    Mod+Shift+W            hotkey-overlay-title="Wallpaper: next picture" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "wallpaper"; }
-    Mod+Escape             hotkey-overlay-title="Lock" { spawn "qs" "-c" "aqua" "ipc" "call" "lock" "lock"; }
-    Mod+Alt+L              hotkey-overlay-title="Lock" { spawn "qs" "-c" "aqua" "ipc" "call" "lock" "lock"; }
+    Mod+D                  hotkey-overlay-title="AQUA launcher" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "launcher"; }
+    Mod+Space              hotkey-overlay-title="AQUA launcher" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "launcher"; }
+    Mod+A                  hotkey-overlay-title="Control Center" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "control"; }
+    Mod+G                  hotkey-overlay-title="Show/hide gadgets" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "gadgets"; }
+    Mod+I                  hotkey-overlay-title="AQUA Settings" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "settings" ""; }
+    Mod+Shift+G            hotkey-overlay-title="Gadget Studio" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "studio"; }
+    Mod+Shift+A            hotkey-overlay-title="Aqua look for this app" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "aquaLook" ""; }
+    Mod+N                  hotkey-overlay-title="Do not disturb" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "dnd"; }
+    Mod+W                  hotkey-overlay-title="Wallpaper: next time of day" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "phase"; }
+    Mod+Shift+W            hotkey-overlay-title="Wallpaper: next picture" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "wallpaper"; }
+    Mod+Escape             hotkey-overlay-title="Lock" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "lock" "lock"; }
+    Mod+Alt+L              hotkey-overlay-title="Lock" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "lock" "lock"; }
     Mod+Shift+Escape       hotkey-overlay-title="Fallback lock (swaylock)" { spawn "swaylock" "-f"; }
 
     // ── apps ──
-    Mod+Return             hotkey-overlay-title="Terminal (kitty)" { spawn "kitty"; }
+    Mod+Return             hotkey-overlay-title="Terminal (kitty)" { spawn "kitty" "-1" "--instance-group" "aqua"; }
     Mod+Shift+Return       hotkey-overlay-title="Terminal (foot)" { spawn "foot"; }
     Mod+E                  hotkey-overlay-title="Files" { spawn "dolphin"; }
     Mod+B                  hotkey-overlay-title="Browser" { spawn "firefox"; }
@@ -78,20 +78,20 @@ binds {
     Mod+Period             { expel-window-from-column; }
 
     // ── screenshots (AQUA's capture bar: Tab switches to recording) ──
-    Print                  hotkey-overlay-title="Screenshot" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "capture"; }
-    Mod+Shift+S            hotkey-overlay-title="Screenshot" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "capture"; }
-    Mod+Print              hotkey-overlay-title="Screenshot the window" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "screenshotWindow"; }
+    Print                  hotkey-overlay-title="Screenshot" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "capture"; }
+    Mod+Shift+S            hotkey-overlay-title="Screenshot" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "capture"; }
+    Mod+Print              hotkey-overlay-title="Screenshot the window" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "screenshotWindow"; }
 
     // ── screen recording (press again to stop) ──
-    Mod+Shift+R            hotkey-overlay-title="Record the screen" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
-    Ctrl+Print             hotkey-overlay-title="Record the screen" { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "record"; }
+    Mod+Shift+R            hotkey-overlay-title="Record the screen" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "record"; }
+    Ctrl+Print             hotkey-overlay-title="Record the screen" { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "record"; }
 
     // ── hardware keys: routed through the shell for the glass OSD + sounds ──
-    XF86AudioRaiseVolume   allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "volume" "0.05"; }
-    XF86AudioLowerVolume   allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "volume" "-0.05"; }
-    XF86AudioMute          allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "mute"; }
-    XF86MonBrightnessUp    allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "brightness" "0.05"; }
-    XF86MonBrightnessDown  allow-when-locked=true { spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "brightness" "-0.05"; }
+    XF86AudioRaiseVolume   allow-when-locked=true { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "volume" "0.05"; }
+    XF86AudioLowerVolume   allow-when-locked=true { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "volume" "-0.05"; }
+    XF86AudioMute          allow-when-locked=true { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "mute"; }
+    XF86MonBrightnessUp    allow-when-locked=true { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "brightness" "0.05"; }
+    XF86MonBrightnessDown  allow-when-locked=true { spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "brightness" "-0.05"; }
     XF86AudioPlay          allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioNext          allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioPrev          allow-when-locked=true { spawn "playerctl" "previous"; }

@@ -121,7 +121,9 @@ Scope {
         onFileChanged: greeterSync.restart()
     }
 
+    readonly property alias ipc: lockIpc
     IpcHandler {
+        id: lockIpc
         target: "lock"
         function lock(): void { Session.lock() }
         function isLocked(): bool { return Session.locked }

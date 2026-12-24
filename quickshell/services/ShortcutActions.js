@@ -3,9 +3,12 @@
 // Settings › Shortcuts and to offer them when making a new one.
 //
 // A shortcut's action is niri's own text, e.g. `focus-workspace 3;` or
-// `spawn "qs" "-c" "aqua" "ipc" "call" "aqua" "launcher";`.
+// `spawn "~/.config/quickshell/aqua/scripts/aqua-do.sh" "aqua" "launcher";`.
 
-// AQUA's own commands: `qs -c aqua ipc call <target> <fn> [arg]`
+// AQUA's own commands: `aqua-do.sh <target> <fn> [arg]`, or the slower
+// `qs -c aqua ipc call <target> <fn> [arg]`. aqua-shortcuts.py corrects the
+// path if the config folder is somewhere else.
+var DO = "~/.config/quickshell/aqua/scripts/aqua-do.sh"
 var aqua = [
     { fn: "launcher", t: "Open the launcher" },
     { fn: "emoji", t: "Emoji picker" },
@@ -118,12 +121,16 @@ function quote(s) { return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, 
 
 // action text for each kind of shortcut
 function aquaAction(a) {
-    var w = ["qs", "-c", "aqua", "ipc", "call", a.target || "aqua", a.fn]
+    var w = [DO, a.target || "aqua", a.fn]
     if (a.arg !== undefined) w.push(a.arg)
     return "spawn " + w.map(quote).join(" ") + ";"
 }
-function appAction(id) { return "spawn " + ["qs", "-c", "aqua", "ipc", "call", "aqua", "launch", id].map(quote).join(" ") + ";" }
-function commandAction(cmd) { return "spawn " + ["sh", "-c", cmd].map(quote).join(" ") + ";" }
+function appAction(id) { return "spawn " + [DO, "aqua", "launch", id].map(quote).join(" ") + ";" }
+function commandAction(cmd) {
+    // one kitty for every window: the next one opens much sooner
+    if (cmd.trim() === "kitty") return 'spawn "kitty" "-1" "--instance-group" "aqua";'
+    return "spawn " + ["sh", "-c", cmd].map(quote).join(" ") + ";"
+}
 function niriAction(id, arg) {
     var a = niriById[id]
     if (!a || !a.arg) return id + ";"
@@ -136,8 +143,10 @@ function parse(action) {
     if (!w.length) return { kind: "other" }
     if (w[0] === "spawn") {
         var s = w.slice(1)
-        if (s.length >= 6 && s[0] === "qs" && s[1] === "-c" && s[2] === "aqua" && s[3] === "ipc" && s[4] === "call") {
-            var target = s[5], fn = s[6], arg = s[7]
+        var at = /(^|\/)aqua-do\.sh$/.test(s[0] || "") ? 1
+               : s[0] === "qs" && s[1] === "-c" && s[2] === "aqua" && s[3] === "ipc" && s[4] === "call" ? 5 : 0
+        if (at && s.length > at) {
+            var target = s[at], fn = s[at + 1], arg = s[at + 2]
             if (target === "aqua" && fn === "launch") return { kind: "app", app: arg || "" }
             for (var i = 0; i < aqua.length; i++) {
                 var a = aqua[i]
@@ -146,6 +155,7 @@ function parse(action) {
             }
             return { kind: "aqua", entry: { fn: fn, target: target, arg: arg, t: "AQUA: " + fn + (arg ? " " + arg : "") } }
         }
+        if (s[0] === "kitty" && s.slice(1).join(" ") === "-1 --instance-group aqua") return { kind: "command", command: "kitty", raw: true }
         if (s.length === 3 && s[0] === "sh" && s[1] === "-c") return { kind: "command", command: s[2] }
         return { kind: "command", command: s.map(function (x) { return /\s/.test(x) ? quote(x) : x }).join(" "), raw: true }
     }

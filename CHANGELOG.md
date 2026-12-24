@@ -3,6 +3,18 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.6
+
+- **Shortcuts answer at once.** A key press reaches the shell in about 3 ms
+  instead of 64: a small script (`aqua-do.sh`) passes it on, where a whole
+  program used to start each time, volume keys included. Your existing
+  shortcuts are switched over once; the old file is kept as
+  `shortcuts.kdl.pre-direct`.
+- **Terminals open faster.** One kitty waits in the background, so a new
+  window takes a fifth of the time. It uses about 80 MB of memory, and all
+  kitty windows now share one program. Settings › General › Keep the
+  terminal ready turns the waiting one off.
+
 ## v0.2.5
 
 - **Far less work in the background.** With a window over the desktop and

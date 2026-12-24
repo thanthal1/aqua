@@ -26,6 +26,7 @@ var entries = [
     ["general", 0, "location", "Weather location", "city place forecast"],
     ["general", 0, "performance", "Performance", "battery eco max particles frame rate speed"],
     ["general", 0, "ecoOnPowerSaver", "Eco in Power saver", "battery power saver profile eco slow cpu"],
+    ["general", 0, "terminalReady", "Keep the terminal ready", "kitty terminal fast start background memory preload"],
     ["shortcuts", 0, "", "Keyboard shortcuts", "keys keybinds keybindings hotkeys bindings niri super"],
     ["shortcuts", 0, "", "Add a shortcut", "new keybind hotkey custom command app launch"],
     ["general", 0, "shotFolder", "Screenshots folder", "screenshot screen shot capture print picture saved pictures where clipboard"],

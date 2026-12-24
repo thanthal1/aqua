@@ -27,8 +27,10 @@ Singleton {
         const look = WindowRules.lookForEntry(entry)
         const cmd = entry.command ? Array.from(entry.command) : []
         const keyring = electron.includes(entry.id)
+        const oneKitty = entry.id === "kitty" && cmd.length > 0 && !cmd.includes("-1") && !cmd.includes("--single-instance")
+        if (oneKitty) cmd.splice(1, 0, ...kittyShared)
         if (keyring) cmd.splice(cmd.includes("--") ? cmd.indexOf("--") : cmd.length, 0, "--password-store=gnome-libsecret")
-        if ((look || keyring) && cmd.length && !entry.runInTerminal) {
+        if ((look || keyring || oneKitty) && cmd.length && !entry.runInTerminal) {
             const env = {}
             if (look) env.GTK_THEME = look.theme
             if (look && look.light) env.ADW_DEBUG_COLOR_SCHEME = "prefer-light"
@@ -44,6 +46,19 @@ Singleton {
         a.launched(entry.id)
     }
     signal launched(string id)
+
+    // ── the terminal, ready ─────────────────────────────────────────────
+    // kitty takes most of a second to start, but a running one opens another
+    // window in a fifth of that. So one waits, with no window, from shortly
+    // after login (settings.terminalReady; about 80 MB). It's started apart
+    // from the shell: restarting AQUA must not close your terminals.
+    readonly property var kittyShared: ["-1", "--instance-group", "aqua"]
+    Timer {
+        interval: 8000; running: Config.data.terminalReady !== false
+        onTriggered: Quickshell.execDetached({ workingDirectory: Quickshell.env("HOME"), command: ["sh", "-c",
+            'command -v kitty >/dev/null || exit 0; pgrep -u "$(id -u)" -f "^([^ ]*/)?kitty -1 --instance-group aqua --start-as=hidden" >/dev/null && exit 0; '
+            + 'exec kitty -1 --instance-group aqua --start-as=hidden >/dev/null 2>&1'] })
+    }
 
     // Electron apps don't know niri, so without being told they save logins
     // nowhere (scripts/aqua-electron.py). Looked up again when apps change.

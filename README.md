@@ -1026,6 +1026,7 @@ control center.
 | `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
 | `transparency` | 0 (frosted) … 1 (clear glass) |
 | `performance` | `"max"`, `"balanced"` or `"eco"` (ambient motion paused, slower wallpaper light) |
+| `terminalReady` | `true`: one kitty waits in the background (`kitty -1 --instance-group aqua`), so terminals open at once |
 | `ecoOnPowerSaver` | `true`: the Power saver profile switches AQUA to Eco |
 | `sounds`, `soundVolume` | |
 | `typingSounds`, `typingVolume` | bubble pops while typing, in any app; volume on top of `soundVolume` |
@@ -1048,6 +1049,11 @@ control center.
 | `screenPrefs` | per screen: `{ "<output>": { "bar", "dock", "wallpaper", "output": { "mode", "scale", "transform", "side", "off" } } }` |
 | `wallpaperColours`, `wallColours` | colours from the wallpaper on/off, and what they are now (written by AQUA) |
 | `setupDone`, `lastSeenVersion` | the first-run setup has run; the release whose notes you've seen |
+
+Shortcuts use `scripts/aqua-do.sh <target> <function> [argument]` instead of
+the IPC below. It takes the same words but only writes a line to a pipe the
+shell listens on, so it needs about 3 ms where starting `qs` needs 60 or more.
+It prints no answer, and falls back to `qs ipc` when nothing is listening.
 
 IPC: `qs -c aqua ipc call aqua <launcher|control|calendar|gadgets|dnd|phase|wallpaper|volume 0.05|brightness 0.05|sound bubble>`,
 and for this round's additions `power`, `session reboot|poweroff|logout|lock|suspend`, `keepAwake`,

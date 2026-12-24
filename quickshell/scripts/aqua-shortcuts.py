@@ -11,6 +11,9 @@ usage:
   aqua-shortcuts.py save JSON     rewrite shortcuts.kdl from JSON ({"groups": [...]}),
                                   only if niri accepts the result
   aqua-shortcuts.py reset         back to AQUA's defaults (the old file is kept)
+  aqua-shortcuts.py speed-up      once: point AQUA's shortcuts at aqua-do.sh, which
+                                  answers faster than `qs ipc call`, and share one
+                                  kitty between windows (the old file is kept)
   aqua-shortcuts.py path          where the file is
 
 Every write is checked first: the whole niri config is copied to a scratch
@@ -33,6 +36,19 @@ FILE = os.path.join(NIRI, "shortcuts.kdl")
 INCLUDE = 'include "./shortcuts.kdl"'
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 DEFAULTS = os.path.join(REPO, "niri", "shortcuts.kdl")
+
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "aqua")
+# how shortcuts.kdl reaches the shell. niri expands the ~
+DO = "~/.config/quickshell/aqua/scripts/aqua-do.sh"
+DO_HERE = os.path.join(os.path.dirname(NIRI), "quickshell", "aqua", "scripts", "aqua-do.sh")
+
+
+def localise(text):
+    """The same text, with aqua-do.sh where this config folder has it."""
+    if os.path.realpath(DO_HERE) == os.path.realpath(os.path.expanduser(DO)):
+        return text
+    return text.replace(quote(DO), quote(DO_HERE))
+
 
 HEADER = """\
 // Keyboard shortcuts: AQUA's and niri's, all in one place.
@@ -310,7 +326,7 @@ def ensure():
             a, b = blocks[0]
             shortcuts = render(parse_binds(toks, a, b))
         elif os.path.exists(DEFAULTS):
-            shortcuts = open(DEFAULTS).read()
+            shortcuts = localise(open(DEFAULTS).read())
         else:
             shortcuts = render([])
     else:
@@ -388,7 +404,7 @@ def save(data):
             if norm in seen:
                 return {"ok": False, "error": f"{k} is used twice"}
             seen[norm] = True
-    text = render(groups)
+    text = localise(render(groups))
     err = validate(text)
     if err:
         return {"ok": False, "error": err}
@@ -400,7 +416,7 @@ def save(data):
 def reset():
     if not os.path.exists(DEFAULTS):
         return {"ok": False, "error": "AQUA's default shortcuts aren't installed (" + DEFAULTS + ")"}
-    text = open(DEFAULTS).read()
+    text = localise(open(DEFAULTS).read())
     err = ensure()
     if err:
         return {"ok": False, "error": err}
@@ -413,6 +429,29 @@ def reset():
     return {"ok": True, "file": FILE}
 
 
+def speed_up():
+    """Only the words that start the command change; keys, titles, comments and
+    layout stay as they are. Done once, so changing them back sticks."""
+    mark = os.path.join(STATE, "shortcuts-direct")
+    if os.path.exists(mark):
+        return {"ok": True, "changed": 0}
+    if not os.path.exists(FILE) or not os.access(DO_HERE, os.X_OK):
+        return {"ok": False, "error": "no shortcuts.kdl, or no aqua-do.sh, yet"}
+    old = open(FILE).read()
+    new, a = re.subn(r'"qs"[ \t]+"-c"[ \t]+"aqua"[ \t]+"ipc"[ \t]+"call"(?=[ \t]+"(?:aqua|lock)")', lambda m: quote(DO), old)
+    new, b = re.subn(r'spawn[ \t]+"kitty"[ \t]*;', 'spawn "kitty" "-1" "--instance-group" "aqua";', new)
+    new = localise(new)
+    if new != old:
+        err = validate(new)
+        if err:
+            return {"ok": False, "error": err}
+        shutil.copy(FILE, FILE + ".pre-direct")
+        write_atomic(FILE, new)
+    os.makedirs(STATE, exist_ok=True)
+    open(mark, "w").close()
+    return {"ok": True, "changed": a + b}
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "list":
@@ -422,6 +461,8 @@ def main(argv):
         print(json.dumps(save(json.loads(raw))))
     elif cmd == "reset":
         print(json.dumps(reset()))
+    elif cmd == "speed-up":
+        print(json.dumps(speed_up()))
     elif cmd == "path":
         print(FILE)
     elif cmd == "render-config":       # used to make AQUA's defaults from a config.kdl

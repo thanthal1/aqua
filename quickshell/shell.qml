@@ -80,7 +80,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; CapturePicker {} }
     Variants { model: Quickshell.screens; SessionMenu {} }
     Variants { model: Quickshell.screens; AuthDialog {} }
-    Lock {}
+    Lock { id: lockUi }
     GadgetStudio {}
     Settings {}
     Setup {}
@@ -105,7 +105,30 @@ ShellRoot {
     }
 
     // keybinds reach the shell through IPC: `qs -c aqua ipc call <target> <fn>`
+    // or, for shortcuts, down a direct line: scripts/aqua-do.sh writes
+    // "target<tab>function<tab>argument<tab>" and it lands here
+    Process {
+        id: line
+        running: true
+        command: [Quickshell.shellDir + "/scripts/aqua-do.sh", "--listen"]
+        stdout: SplitParser { onRead: l => root.told(l) }
+        onRunningChanged: if (!running) lineAgain.restart()
+    }
+    // existing shortcuts move to it once (the old file: shortcuts.kdl.pre-direct)
+    Timer { interval: 4000; running: true; onTriggered: Quickshell.execDetached(["python3", "-I", Quickshell.shellDir + "/scripts/aqua-shortcuts.py", "speed-up"]) }
+    Timer { id: lineAgain; interval: 3000; onTriggered: line.running = true }
+    function told(l) {
+        const w = l.split("\t"), target = w[0], fn = w[1] || ""
+        const args = w.slice(2, -1).map(x => /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : x)
+        const h = target === "aqua" ? aquaIpc : target === "lock" ? lockUi.ipc : null
+        if (!h || fn === "destroy" || typeof h[fn] !== "function" || h[fn].length !== args.length) {
+            console.warn("aqua-do: don't know \"" + w.join(" ").trim() + "\"")
+            return
+        }
+        h[fn](...args)
+    }
     IpcHandler {
+        id: aquaIpc
         target: "aqua"
         // a profile picture from a file (cropped square to ~/.face); "" removes it
         function setFace(path: string): void { if (path) UserInfo.setFace(path); else UserInfo.removeFace() }
