@@ -294,7 +294,8 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   supply) is the default.
 - **A wallpaper folder.** Settings › Appearance › Wallpaper folder points
   at any folder; its images (up to 200) join the thumbnails and Rotate all,
-  and new files show up within 30 seconds. Settings shows two rows and a
+  and new files show up when you open Settings, or within 30 seconds while
+  it's open. Settings shows two rows and a
   *Show all* card; thumbnails are small copies made once in the background
   (`~/.cache/aqua/wallpaper-thumbs`). They're used as they are, with
   no time-of-day versions, since grading a whole folder would take hours.

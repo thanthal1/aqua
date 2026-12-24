@@ -86,6 +86,7 @@ Singleton {
     // `applied(id, wantsWallpaper)`: true = pick this style's own set.
     function apply(id) {
         const p = info(id)
+        if (!p) rescan()     // a pack added just now? it's there on the next try
         if (!p || patcher.running) return false
         const d = Config.data
         const mem = Object.assign({}, st.memory)
@@ -187,8 +188,18 @@ for d, user in ((sys.argv[1], False), (sys.argv[2], True)):
                   "windows": p.get("windows", "sky"), "wallpapers": p.get("wallpapers", [])}
 print(json.dumps(sorted(out.values(), key=lambda x: (x["order"], x["name"]))))
 `, st.builtinDir, st.userDir]
-        stdout: StdioCollector { onStreamFinished: { try { st.list = JSON.parse(text) } catch (e) {} } }
+        // the list is only replaced when it really changed: everything that
+        // depends on it (the wallpapers among them) is worked out again then
+        stdout: StdioCollector { onStreamFinished: {
+            if (text === st.listText) return
+            try { st.list = JSON.parse(text); st.listText = text } catch (e) {}
+        } }
     }
+    property string listText: ""
     function rescan() { scan.running = true }
-    Timer { interval: 60000; running: true; repeat: true; triggeredOnStart: true; onTriggered: scan.running = true }
+    onIdChanged: if (list.length && !info(id)) rescan()
+    // often while you can see the list, seldom otherwise
+    readonly property bool shown: Ui.settings || Ui.setup
+    onShownChanged: if (shown) rescan()
+    Timer { interval: st.shown ? 60000 : 900000; running: true; repeat: true; triggeredOnStart: true; onTriggered: st.rescan() }
 }

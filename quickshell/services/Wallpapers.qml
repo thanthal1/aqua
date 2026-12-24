@@ -134,14 +134,39 @@ Singleton {
     property var thumbs: ({})       // source path → thumbnail path
     property var thumbBatch: ({})
     property bool thumbAgain: false
-    function makeThumbs() {
-        if (thumber.running) { thumbAgain = true; return }
+    property var thumbMade: ({})    // source path → the size and mtime its thumbnail was made from
+    // One `stat` looks at every file, and only new or changed ones go on to
+    // the script. (It used to start four programs per wallpaper each time.)
+    function checkThumbs() {
+        if (stats.running || thumber.running) { thumbAgain = true; return }
         const files = all.map(source)
         if (!files.length) return
+        stats.command = ["stat", "-c", "%s-%Y|%n", "--"].concat(files)
+        stats.running = true
+    }
+    Process {
+        id: stats
+        stdout: StdioCollector { onStreamFinished: {
+            const todo = []
+            for (const line of text.split("\n")) {
+                const i = line.indexOf("|")
+                if (i < 1) continue
+                const sig = line.slice(0, i), f = line.slice(i + 1)
+                if (w.thumbMade[f] === sig) continue
+                w.thumbMade[f] = sig
+                todo.push(f, Qt.md5(f + "|" + sig).toString().slice(0, 20))
+            }
+            if (todo.length) w.makeThumbs(todo)
+        } }
+        onExited: if (!thumber.running) w.thumbsDone()
+    }
+    function thumbsDone() { if (thumbAgain) { thumbAgain = false; Qt.callLater(checkThumbs) } }
+    // todo: path, thumbnail name, path, thumbnail name…
+    function makeThumbs(todo) {
         thumber.command = ["bash", "-c",
-            'out="$1"; shift; mkdir -p "$out"\n'
-            + 'for f; do [ -f "$f" ] || continue\n'
-            + '  k=$(printf "%s|%s" "$f" "$(stat -c %s-%Y "$f")" | md5sum | cut -c1-20); t="$out/$k.jpg"; s=""\n'
+            'out="$1"; shift; [ -d "$out" ] || mkdir -p "$out"\n'
+            + 'while [ $# -ge 2 ]; do f="$1"; k="$2"; shift 2; [ -f "$f" ] || continue\n'
+            + '  t="$out/$k.jpg"; s=""\n'
             + '  case "${f,,}" in\n'
             // a video: a representative frame; a GIF or WebP: its first. Both
             // also get a screen-sized still for the lock and login screens.
@@ -153,7 +178,7 @@ Singleton {
             + '  [ -s "$t" ] || nice -n 15 magick -define jpeg:size=640x400 "${s:-$f}[0]" -auto-orient -thumbnail "320x200^" -gravity center -extent 320x200 -quality 82 "$t" 2>/dev/null || continue\n'
             + '  printf "%s\\t%s\\t%s\\n" "$f" "$t" "$s"\n'
             + 'done',
-            "sh", thumbDir].concat(files)
+            "sh", thumbDir].concat(todo)
         thumber.running = true
     }
     Process {
@@ -165,7 +190,7 @@ Singleton {
             if (f[2] && w.stills[f[0]] !== f[2]) { const s = Object.assign({}, w.stills); s[f[0]] = f[2]; w.stills = s }
             if (!thumbFlush.running) thumbFlush.start()
         } }
-        onExited: { thumbFlush.stop(); w.flushThumbs(); if (w.thumbAgain) { w.thumbAgain = false; w.makeThumbs() } }
+        onExited: { thumbFlush.stop(); w.flushThumbs(); w.thumbsDone() }
     }
     // hand new thumbnails to the grid in batches, not one rebuild per image
     function flushThumbs() {
@@ -173,10 +198,10 @@ Singleton {
         thumbs = Object.assign({}, thumbs, thumbBatch); thumbBatch = ({})
     }
     Timer { id: thumbFlush; interval: 400; onTriggered: w.flushThumbs() }
-    onAllChanged: makeThumbs()
-    Component.onCompleted: makeThumbs()
-    onRevisionChanged: makeThumbs()
-    // a list only replaces the old one when it really changed: the 30 s rescan
+    // (later: one change can work out `all` several times over)
+    onAllChanged: Qt.callLater(checkThumbs)
+    onRevisionChanged: Qt.callLater(checkThumbs)
+    // a list only replaces the old one when it really changed: the rescan
     // used to rebuild every thumbnail card each time
     function same(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]) }
     function label(entry) { return entry.startsWith("/") ? entry.split("/").pop() : entry }
@@ -328,6 +353,7 @@ Singleton {
             const a = rows.filter(r => r.endsWith("\tA")).map(r => r.split("\t")[0])
             if (!w.same(a, w.animatedFiles)) w.animatedFiles = a
             if (!w.same(l, w.folderImages)) w.folderImages = l
+            Qt.callLater(w.checkThumbs)     // a picture may have been replaced
         } }
     }
     // choosing a style brings its own wallpaper, if you let it
@@ -374,6 +400,7 @@ Singleton {
             const m = rows.filter(r => r.endsWith("\tM")).map(r => r.split("\t")[0])
             if (!w.same(m, w.movingSets)) w.movingSets = m
             if (!w.same(l, w.names)) w.names = l
+            Qt.callLater(w.checkThumbs)
         } }
     }
     FileView {
@@ -384,7 +411,13 @@ Singleton {
         onFileChanged: { reload(); w.revision += 1 }
         onLoaded: { try { w.meta = Object.assign({}, w.defaultMeta, JSON.parse(text()), { _folder: w.folder }) } catch (e) {} }
     }
-    Timer { interval: 30000; running: true; repeat: true; triggeredOnStart: true
-            onTriggered: { scan.running = true; if (w.watchedFolder) folderScan.running = true } }
+    // Look for new wallpapers often while you can see the list, seldom
+    // otherwise, and at once when you pick one that isn't known yet.
+    function rescan() { scan.running = true; if (watchedFolder) folderScan.running = true }
+    readonly property bool shown: Ui.settings || Ui.setup
+    onShownChanged: if (shown) rescan()
+    readonly property string picked: Config.data.wallpaper
+    onPickedChanged: if (picked && picked !== "auto" && !names.includes(picked) && !folderImages.includes(picked)) rescan()
+    Timer { interval: w.shown ? 30000 : 900000; running: true; repeat: true; triggeredOnStart: true; onTriggered: w.rescan() }
     Timer { interval: (Config.data.rotateHours || 3) * 3600 * 1000; running: w.pool.length > 1; repeat: true; onTriggered: w.next() }
 }

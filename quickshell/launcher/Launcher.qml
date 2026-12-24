@@ -243,7 +243,7 @@ PanelWindow {
                     color: Theme.textDark
                     selectionColor: Theme.accent
                     clip: true
-                    onTextChanged: { w.query = text; w.sel = 0 }
+                    onTextChanged: { w.query = text; w.sel = 0; grid.positionViewAtBeginning() }
                     Text {
                         anchors.fill: parent
                         visible: !parent.text.length
@@ -317,8 +317,10 @@ PanelWindow {
                 clip: true
                 cellWidth: width / w.cols
                 cellHeight: 118
-                model: w.gridModel
-                currentIndex: w.sel
+                // keeps the tiles that still match as you type, instead of
+                // building every one again
+                model: ScriptModel { values: w.gridModel }
+                currentIndex: -1        // w.sel is the highlight; the view mustn't follow a tile that moves
                 boundsBehavior: Flickable.StopAtBounds
                 delegate: Item {
                     id: tile

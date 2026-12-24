@@ -3,6 +3,16 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## Unreleased
+
+- **Less work in the background.** AQUA looked at every wallpaper's
+  thumbnail again twice a minute, whether or not anything had changed. With
+  75 wallpapers that took more CPU than the rest of the idle shell. Now only
+  new or changed pictures are looked at.
+- New wallpapers and styles are looked for when you open Settings and while
+  it's open, not all day long.
+- The launcher keeps the results that still match as you type.
+
 ## v0.2.6
 
 - **Shortcuts answer at once.** A key press reaches the shell in about 3 ms
