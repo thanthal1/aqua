@@ -16,6 +16,9 @@
 #   - keeps the current login screen as /etc/aqua-greeter/fallback: it runs
 #     whenever AQUA's can't start
 #   - points greetd at aqua-greeter (the old file: config.toml.pre-aqua)
+#   - if gnome-keyring is installed and greetd's PAM file doesn't have it yet
+#     (Arch's doesn't, Debian's and Fedora's do): logging in unlocks your saved
+#     app logins. Both lines are optional, so they can't keep you out.
 # greetd isn't restarted: the new login screen shows from the next login.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo." >&2; exit 1; }
@@ -24,10 +27,16 @@ AQUA="$(dirname "$QS")"
 GREETD=/etc/greetd/config.toml
 CONF=/etc/aqua-greeter
 LIB=/var/lib/aqua-greeter
+PAM=/etc/pam.d/greetd
+PAM_NOTE="# AQUA: unlock saved app logins (gnome-keyring) with the login password"
 
 if [ "${1:-}" = "--remove" ]; then
   if [ -f "$GREETD.pre-aqua" ]; then cp -f "$GREETD.pre-aqua" "$GREETD"; echo "greetd: back to the previous login screen"; fi
   rm -rf /usr/local/share/aqua/quickshell /usr/local/bin/aqua-greeter "$CONF" "$LIB"
+  # only the lines this script added
+  if grep -qxF "$PAM_NOTE" "$PAM" 2>/dev/null; then
+    sed -i "/^# AQUA: unlock saved app logins/,+2{/^# AQUA: unlock\|pam_gnome_keyring/d}" "$PAM"
+  fi
   echo "AQUA's login screen is removed (from the next login)."
   exit 0
 fi
@@ -104,6 +113,12 @@ if s2 == s and 'aqua-greeter' not in s:
 open(p, "w").write(s2)
 PY
 echo "5/5  greetd runs AQUA's login screen from the next login (old file: $GREETD.pre-aqua)"
+
+# saved app logins open with the login password
+if command -v gnome-keyring-daemon >/dev/null && [ -f "$PAM" ] && ! grep -q pam_gnome_keyring "$PAM"; then
+  printf '%s\n' "$PAM_NOTE" "-auth      optional     pam_gnome_keyring.so" "-session   optional     pam_gnome_keyring.so auto_start" >> "$PAM"
+  echo "     logging in unlocks your saved app logins (gnome-keyring)"
+fi
 
 # the first snapshot, as the user
 sudo -u "$user" HOME="$uhome" USER="$user" "$QS/scripts/aqua-greeter-sync.sh" || true

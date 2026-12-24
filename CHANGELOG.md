@@ -3,6 +3,15 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.4
+
+- **Apps remember your logins.** `./install.sh --packages` installs
+  gnome-keyring, where apps save them, and your login password unlocks it.
+  AQUA tells Electron apps (Discord, VS Code and the like) to use it, which
+  they don't do by themselves on niri. If you have AQUA already, run
+  `./install.sh --packages --greeter`, log out and in, then sign in to your
+  apps once more.
+
 ## v0.2.3
 
 - **An empty desktop to start with.** New installs have no gadgets until you

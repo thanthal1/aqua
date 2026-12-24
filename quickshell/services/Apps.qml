@@ -26,9 +26,12 @@ Singleton {
         // light scheme
         const look = WindowRules.lookForEntry(entry)
         const cmd = entry.command ? Array.from(entry.command) : []
-        if (look && cmd.length && !entry.runInTerminal) {
-            const env = { GTK_THEME: look.theme }
-            if (look.light) env.ADW_DEBUG_COLOR_SCHEME = "prefer-light"
+        const keyring = electron.includes(entry.id)
+        if (keyring) cmd.splice(cmd.includes("--") ? cmd.indexOf("--") : cmd.length, 0, "--password-store=gnome-libsecret")
+        if ((look || keyring) && cmd.length && !entry.runInTerminal) {
+            const env = {}
+            if (look) env.GTK_THEME = look.theme
+            if (look && look.light) env.ADW_DEBUG_COLOR_SCHEME = "prefer-light"
             Quickshell.execDetached({ command: cmd, environment: env,
                                       workingDirectory: entry.workingDirectory || Quickshell.env("HOME") })
         } else
@@ -41,6 +44,18 @@ Singleton {
         a.launched(entry.id)
     }
     signal launched(string id)
+
+    // Electron apps don't know niri, so without being told they save logins
+    // nowhere (scripts/aqua-electron.py). Looked up again when apps change.
+    property var electron: []
+    readonly property int appCount: all.length
+    onAppCountChanged: electronSoon.restart()
+    Timer { id: electronSoon; interval: 2000; running: true; onTriggered: electronProc.running = true }
+    Process {
+        id: electronProc
+        command: ["python3", "-I", Quickshell.shellDir + "/scripts/aqua-electron.py"]
+        stdout: StdioCollector { onStreamFinished: { try { a.electron = JSON.parse(text) } catch (e) {} } }
+    }
 
     // ── warming ─────────────────────────────────────────────────────────
     // When you're about to open an app (hovering it in the dock, or it's the

@@ -669,6 +669,19 @@ Volume and brightness show as a glass bubble that fills with liquid. The
 Aqua look shortcut uses the same bubble, full or drained, and so do a
 keyboard layout switch and Caps Lock going on or off.
 
+### Saved logins
+
+niri has nowhere for apps to save logins, so `install.sh --packages`
+installs gnome-keyring. Your login password unlocks it: Debian's and
+Fedora's greetd are set up for that, and on Arch `--greeter` adds the two
+lines to `/etc/pam.d/greetd`. GDM, SDDM and LightDM do it themselves. With
+automatic login there's no password to unlock it with, so it asks.
+
+Browsers use the keyring as they are. Electron apps pick by the desktop's
+name, don't know niri, and then save nothing. So the launcher and dock start
+them with `--password-store=gnome-libsecret` (`scripts/aqua-electron.py`
+finds them). From a terminal, a keybind or autostart, add that yourself.
+
 ### More than one screen
 
 Each screen gets its own bar, dock and wallpaper, set in Settings › Bar,
@@ -1356,6 +1369,9 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
   second screen are untested on real hardware. One screen still works, a
   wallpaper per screen was seen to change, and writing `aqua-outputs.kdl`
   (scale) validated and applied.
+- **gnome-keyring opening at login** (the PAM lines are in place, but no login
+  has gone through them yet). Tested in a throwaway keyring: Chromium saves
+  its key under niri, Electron 44 only with the flag.
 - Keyboard layouts with more than one layout set (this machine has one);
   Caps Lock reads 0/1 from the LED, but its bubble wasn't seen.
 - Clicking through the setup's pages: the first page was seen, and the

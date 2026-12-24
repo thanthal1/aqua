@@ -44,6 +44,7 @@ link() {
   ln -s "$src" "$dest"
 }
 
+# gnome-keyring: where apps save their logins (niri has nothing of its own)
 # ── what AQUA needs, per package manager ────────────────────────────────
 # Checked against Arch, Debian 13, Ubuntu 26.04 and Fedora 42 (openSUSE
 # Tumbleweed from its package names, untested). What a distro lacks:
@@ -62,7 +63,7 @@ case "$PM" in
     # The shell runtime is upstream Quickshell; the noctalia-qs fork (CachyOS)
     # provides `quickshell` too, so either satisfies it.
     PKGS=(
-      niri quickshell xdg-desktop-portal-gnome
+      niri quickshell xdg-desktop-portal-gnome gnome-keyring
       qt6-declarative qt6-multimedia qt6-shadertools qt6-5compat
       pipewire wireplumber sof-firmware brightnessctl playerctl networkmanager bluez bluez-utils
       upower power-profiles-daemon libnotify wl-clipboard grim wf-recorder ffmpeg wlsunset
@@ -73,7 +74,7 @@ case "$PM" in
     ) ;;
   apt)
     PKGS=(
-      xdg-desktop-portal-gnome git
+      xdg-desktop-portal-gnome gnome-keyring libpam-gnome-keyring git
       qml6-module-qtquick qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-effects
       qml6-module-qtquick-particles qml6-module-qtquick-controls qml6-module-qtquick-window
       qml6-module-qtqml-workerscript qml6-module-qtmultimedia qt6-shader-baker qt6-svg-plugins
@@ -87,7 +88,7 @@ case "$PM" in
     OPTIONAL=(firmware-sof-signed) ;;   # Debian: in non-free-firmware
   dnf)
     PKGS=(
-      xdg-desktop-portal-gnome git niri
+      xdg-desktop-portal-gnome gnome-keyring gnome-keyring-pam git niri
       qt6-qtdeclarative qt6-qtmultimedia qt6-qtshadertools qt6-qtsvg
       pipewire wireplumber alsa-sof-firmware brightnessctl playerctl NetworkManager bluez
       upower libnotify wl-clipboard grim wf-recorder ffmpeg-free wlsunset
@@ -98,7 +99,7 @@ case "$PM" in
     ) ;;
   zypper)
     PKGS=(
-      xdg-desktop-portal-gnome git niri
+      xdg-desktop-portal-gnome gnome-keyring gnome-keyring-pam git niri
       qt6-declarative-imports qt6-multimedia-imports qt6-shadertools qt6-svg
       pipewire wireplumber sof-firmware brightnessctl playerctl NetworkManager bluez
       upower libnotify-tools wl-clipboard grim wf-recorder ffmpeg wlsunset
