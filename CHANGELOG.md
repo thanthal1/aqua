@@ -3,7 +3,7 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
-## Unreleased
+## v0.2.7
 
 - **Arrange the control center yourself.** The pencil at its top lets you
   drag, resize, remove and add tiles, then save. There are three new ones to
