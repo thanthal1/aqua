@@ -3,7 +3,7 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
-## Unreleased
+## v0.2.10
 
 - **New desktop pets.** Animated, glossy animals (Microsoft's Fluent Emoji)
   instead of plain emoji, and each belongs somewhere now: the fish and the
