@@ -174,11 +174,13 @@ scaling on hover and press.
 **Motion is water, not marbles.** Things inflate with `OutBack` or
 `OutElastic`, drift on long sine loops, and settle. Nothing spins for no reason.
 Every duration goes through `Theme.ms()`, so the *Motion* setting scales or
-disables all of it at once. *Performance* › Eco pauses the ambient loops
+disables all of it at once. Reduced *Effects* pause the ambient loops
 (swimming, sheens, bobbing, bubbles: anything gated on `Theme.ambient`) and
-drops the wallpaper's light to 8 frames a second; transitions and hovers still
-play. When the laptop is in Power saver, AQUA switches to Eco by itself
-(Settings › General › Eco in Power saver). In every mode, the
+drop the wallpaper's light to 8 frames a second; transitions and hovers still
+play. It's in Settings › General › Effects (Reduced, Standard, Full) and is a
+tile in the control center, for gaming, say: unlike the computer's own power
+mode, it doesn't slow the computer down. In Power saver, AQUA reduces its
+effects by itself (Settings › General › Reduce effects in Power saver). In every mode, the
 wallpaper, gadgets and pets rest while windows cover most of the screen.
 
 **Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
@@ -318,7 +320,7 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   mov) can be the wallpaper, from **Add an image…** or the wallpaper folder.
   It plays silently on a loop, with the particles on top, and the fit and
   framing options apply (Tile fills for a video).
-  - It pauses while the screen is locked and in Eco, and only the wallpaper
+  - It pauses while the screen is locked and with Reduced effects, and only the wallpaper
     showing plays during a cross-fade.
   - Added to the collection, it keeps its file as `motion.<ext>` (named in
     `meta.json`) beside still frames, and isn't graded: there are no
@@ -431,11 +433,11 @@ them too.
 
 A right-side glass panel with:
 
-- user (your profile picture; click it for Settings), uptime, battery, lock,
-  and power (the power menu);
-- toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power profile,
-  Gadgets, Night light (hold it for its settings), Keep awake, Screenshot and
-  Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
+- user (your profile picture; click it for Settings), uptime, battery, edit
+  (the pencil), settings, lock, and power (the power menu);
+- toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power mode, Gadgets,
+  Reduced effects, Night light (hold it for its settings), Keep awake,
+  Screenshot and Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
   works too; `qs -c aqua ipc call aqua wifi` / `bluetooth` open them):
   - **Wi-Fi:** nearby networks, the one you're on highlighted, saved ones
     marked. A new secured network opens a password field in its row. The
@@ -447,6 +449,15 @@ A right-side glass panel with:
   are playing sound, a mixer button that opens a slider and mute per app;
 - a media card with album-art reflection and a spectrum;
 - notification history.
+
+**Yours to arrange.** The pencil (or Settings › Bar & dock › Arrange the
+control center) turns on editing: drag things to move them, **−** removes, the
+corner button changes the size (a quarter, half or all of the width), and the
+shelf below adds what isn't there, including a microphone, next-wallpaper and
+clipboard tile. Save keeps it, Cancel or Escape doesn't, and *Reset to AQUA's
+own* starts over. It's saved as `controlItems`. `ControlItems.js` lists what
+there is, `ControlItem.qml` draws it and `EditCover.qml` is the editing layer,
+which only exists while you edit. Things you remove aren't made at all.
 
 Appearance and per-window settings used to be here too. They live in
 Settings now (Appearance, Windows), which kept this panel short. The panel
@@ -493,7 +504,7 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 
 | Page | What's on it |
 |---|---|
-| General | 24-hour clock, units, weather location, performance, Eco in Power saver |
+| General | 24-hour clock, units, weather location, effects (Reduced, Standard, Full), reduced effects in Power saver |
 | Appearance | accent colour, glass clarity, animation, wallpaper (rotate or pick one, interval, weather-reactive), time-of-day preview |
 | Windows | focused/unfocused opacity, corners, frost; **Aqua look** (every app, palette, strength); per-app rules: Aqua look and its palette, opacity, glass, float, border, dim (same as the control center) |
 | Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
@@ -1026,9 +1037,10 @@ control center.
 | `weatherReactive` | rain/snow/lightning on the desktop |
 | `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
 | `transparency` | 0 (frosted) … 1 (clear glass) |
-| `performance` | `"max"`, `"balanced"` or `"eco"` (ambient motion paused, slower wallpaper light) |
+| `performance` | the effects: `"max"` (Full), `"balanced"` (Standard) or `"eco"` (Reduced: ambient motion paused, slower wallpaper light) |
+| `controlItems` | the control center, in order: `"wifi"`, or `"wifi:s"` with a size (`s` quarter, `m` half, `w` full); `[]` is AQUA's own arrangement, `["none"]` an empty one |
 | `terminalReady` | `true`: one kitty waits in the background (`kitty -1 --instance-group aqua`), so terminals open at once |
-| `ecoOnPowerSaver` | `true`: the Power saver profile switches AQUA to Eco |
+| `ecoOnPowerSaver` | `true`: the Power saver profile reduces AQUA's effects |
 | `sounds`, `soundVolume` | |
 | `typingSounds`, `typingVolume` | bubble pops while typing, in any app; volume on top of `soundVolume` |
 | `recordAudio`, `recordCountdown`, `recordFolder` | screen recordings: `"off"`, `"system"` or `"mic"`; the 3-2-1; `""` = `~/Videos/Recordings` |

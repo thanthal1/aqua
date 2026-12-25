@@ -7,6 +7,8 @@ Item {
     property string glyph: ""
     property string label: ""
     property string sublabel: ""
+    property string short: ""           // its name when there's only room for a word
+    readonly property bool compact: width > 0 && width < 120    // a glyph over a short name
     property bool checked: false
     property color onColor: Theme.accent
     property bool expandable: false     // shows a › that opens a picker
@@ -38,7 +40,15 @@ Item {
                 GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0.02) * Theme.glassGloss) }
             }
         }
+        Column {
+            visible: tg.compact
+            anchors.centerIn: parent
+            spacing: 3
+            Glyph { text: tg.glyph; size: 22; anchors.horizontalCenter: parent.horizontalCenter }
+            Label { text: tg.short || tg.label; size: 10; width: bg.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
+        }
         Row {
+            visible: !tg.compact
             anchors.left: parent.left; anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
@@ -53,7 +63,7 @@ Item {
     MouseArea {
         id: ma
         anchors.fill: parent
-        anchors.rightMargin: tg.expandable ? 40 : 0
+        anchors.rightMargin: tg.expandable && !tg.compact ? 40 : 0
         cursorShape: Qt.PointingHandCursor
         onClicked: { Sound.play("toggle"); tg.toggled() }
         onPressAndHold: tg.pressAndHold()
@@ -61,7 +71,7 @@ Item {
 
     // the › : its own hit area, split from the switch by a hairline
     Item {
-        visible: tg.expandable
+        visible: tg.expandable && !tg.compact
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
         width: 40
         Rectangle { anchors { left: parent.left; verticalCenter: parent.verticalCenter }

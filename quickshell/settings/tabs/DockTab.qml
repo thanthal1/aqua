@@ -137,6 +137,11 @@ ColumnLayout {
     }
 
     SettingsSection {
+        title: "Control center"
+        SettingRow { key: "controlItems"; label: "Arrange the control center"; description: "Move, resize, remove or add its tiles. The pencil at its top does the same."
+            StudioButton { glyph: "󰏫"; text: "Edit…"; onClicked: Ui.editControl() } }
+    }
+    SettingsSection {
         title: "Dock"
         SettingRow { key: "dockEnabled"; label: "Show the dock"
             description: "Off: no dock at all. niri doesn't need one: the launcher opens apps, and the bar's Taskbar widget shows what's open."

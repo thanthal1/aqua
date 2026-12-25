@@ -52,10 +52,10 @@ ColumnLayout {
             StudioButton { glyph: "󰃢"; text: "Clear history (" + Clipboard.items.length + ")"; onClicked: Clipboard.clear() } }
     }
     SettingsSection {
-        title: "Performance"
-        SettingRow { key: "performance"; label: "Performance"; description: "Eco pauses the ambient motion (swimming, sheens, bubbles) and slows the wallpaper's light; opening, closing and hover animations stay. Max is everything at full tilt."
-            Choice { options: [{ v: "eco", t: "Eco" }, { v: "balanced", t: "Balanced" }, { v: "max", t: "Max" }]; value: Config.data.performance; onPicked: v => Config.set("performance", v) } }
-        SettingRow { key: "ecoOnPowerSaver"; label: "Eco in Power saver"; description: Theme.powerSaver && Config.data.ecoOnPowerSaver !== false ? "On now: the laptop is in Power saver, so AQUA is in Eco whatever the choice above." : "When the laptop is in Power saver, AQUA switches to Eco by itself."
+        title: "Effects and speed"
+        SettingRow { key: "performance"; label: "Effects"; description: "How much AQUA moves by itself. Reduced leaves more of the computer for games and other apps: no drifting, swimming or bubbles, and a slower wallpaper. Windows and buttons still animate, and it never slows the computer itself."
+            Choice { options: [{ v: "eco", t: "Reduced" }, { v: "balanced", t: "Standard" }, { v: "max", t: "Full" }]; value: Config.data.performance; onPicked: v => Config.setEffects(v) } }
+        SettingRow { key: "ecoOnPowerSaver"; label: "Reduce effects in Power saver"; description: Theme.reducedByPower ? "On now: the computer is in Power saver, so effects are reduced whatever you chose above." : "Power saver is the computer's own mode, and slows it down to save energy. AQUA can reduce its effects along with it."
             AquaSwitch { checked: Config.data.ecoOnPowerSaver !== false; onToggled: Config.set("ecoOnPowerSaver", !checked) } }
         SettingRow { key: "terminalReady"; label: "Keep the terminal ready"; description: "One kitty waits in the background, so terminals open at once. It uses about 80 MB of memory. Off from the next login."
             AquaSwitch { checked: Config.data.terminalReady !== false; onToggled: Config.set("terminalReady", !checked) } }

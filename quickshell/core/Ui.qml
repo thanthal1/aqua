@@ -13,6 +13,8 @@ Singleton {
     property bool dnd: false
     property bool btList: false       // Bluetooth device list open in the control center
     property bool wifiList: false
+    property bool controlEdit: false  // arranging what's in the control center
+    function editControl() { wifiList = false; btList = false; settings = false; controlEdit = true; control = true }
     property var gadgetMenu: null     // {uid, x, y}: right-click menu on a gadget
     property bool settings: false     // Settings window
     property bool setup: false        // the first-run setup window (welcome/Setup)

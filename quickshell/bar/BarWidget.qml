@@ -418,7 +418,7 @@ Item {
             readonly property var prof: PowerProfiles.profile
             glyph: prof === PowerProfile.Performance ? "󰓅" : prof === PowerProfile.PowerSaver ? "󰌪" : "󰾅"
             on: prof !== PowerProfile.Balanced; onColor: prof === PowerProfile.Performance ? Theme.coral : Theme.lime
-            tip: prof === PowerProfile.Performance ? "Performance" : prof === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
+            tip: "Power mode: " + (prof === PowerProfile.Performance ? "Performance" : prof === PowerProfile.PowerSaver ? "Power saver" : "Balanced")
             onClicked: PowerProfiles.profile = prof === PowerProfile.Balanced ? PowerProfile.PowerSaver
                 : prof === PowerProfile.PowerSaver && PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.Balanced
         }

@@ -18,7 +18,7 @@ var list = [
     { id: "battery",       t: "Battery",           g: "󰁹", d: "Liquid battery capsule (laptops)" },
     { id: "nightLight",    t: "Night light",       g: "󰖔", d: "Click turns it on or off" },
     { id: "keepAwake",     t: "Keep awake",        g: "󰅶", d: "Click turns it on or off" },
-    { id: "powerProfile",  t: "Power profile",     g: "󰾅", d: "Click cycles saver, balanced, performance" },
+    { id: "powerProfile",  t: "Power mode",        g: "󰾅", d: "The computer's own speed: Power saver, Balanced, Performance" },
     { id: "system",        t: "CPU & memory",      g: "󰍛", d: "How busy the computer is" },
     { id: "notifications", t: "Notifications",     g: "󰂚", d: "Unread count; right-click for Do not disturb" },
     { id: "screenshot",    t: "Screenshot",        g: "󰄀", d: "Opens the capture bar" },

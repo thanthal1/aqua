@@ -5,6 +5,16 @@ for the releases you hadn't seen (Settings › About shows them again).
 
 ## Unreleased
 
+- **Arrange the control center yourself.** The pencil at its top lets you
+  drag, resize, remove and add tiles, then save. There are three new ones to
+  add: microphone, next wallpaper and clipboard. Volume and brightness are
+  separate now, and brightness hides on computers without a backlight.
+- Escape closes the control center.
+- **Reduced effects is its own switch.** It's a tile in the control center
+  that calms AQUA and leaves more for games, on any computer. Until now the
+  quick way there was Power saver, which also slows the computer itself.
+  Settings › General › Performance is now called Effects, with Reduced,
+  Standard and Full in place of Eco, Balanced and Max. Your choice is kept.
 - **Less work in the background.** AQUA looked at every wallpaper's
   thumbnail again twice a minute, whether or not anything had changed. With
   75 wallpapers that took more CPU than the rest of the idle shell. Now only
