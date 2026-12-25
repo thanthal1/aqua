@@ -121,7 +121,7 @@ Singleton {
     property real beat: 0
     Timer {
         interval: perf === "max" ? 33 : 66
-        running: ambient && !Session.locked
+        running: ambient && !Session.locked && !Ui.fullscreen
         repeat: true
         onTriggered: beat = (beat + interval / 1000) % 86400
     }

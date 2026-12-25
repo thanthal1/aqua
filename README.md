@@ -180,8 +180,10 @@ drop the wallpaper's light to 8 frames a second; transitions and hovers still
 play. It's in Settings › General › Effects (Reduced, Standard, Full) and is a
 tile in the control center, for gaming, say: unlike the computer's own power
 mode, it doesn't slow the computer down. In Power saver, AQUA reduces its
-effects by itself (Settings › General › Reduce effects in Power saver). In every mode, the
-wallpaper, gadgets and pets rest while windows cover most of the screen.
+effects by itself (Settings › General › Reduce effects in Power saver). Behind windows that
+cover most of the screen, Full keeps everything moving, Standard keeps the
+wallpaper moving (slower) while bubbles, gadgets and pets rest, and Reduced
+holds it all still. A full-screen window rests it all at any level.
 
 **Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
 spectrum bars, a speed gauge and a sun-lit globe.

@@ -51,11 +51,14 @@ PanelWindow {
         Behavior on x { NumberAnimation { duration: 3800; easing.type: Easing.InOutSine } }
         Behavior on y { NumberAnimation { duration: 1600; easing.type: Easing.OutQuad } }
         Timer {
-            interval: 2200; running: jelly.visible; repeat: true
+            interval: 2200; running: jelly.visible && (Theme.desktopAmbient || Pointer.onDesktop); repeat: true
             onTriggered: {
                 // flee the pointer, otherwise wander upward then sink back
+                // (while resting it only flees)
                 let dx = pets.rnd(-120, 120), dy = pets.rnd(-140, -40)
-                if (Pointer.onDesktop && Math.hypot(Pointer.x - jelly.x, Pointer.y - jelly.y) < 260) {
+                const near = Pointer.onDesktop && Math.hypot(Pointer.x - jelly.x, Pointer.y - jelly.y) < 260
+                if (!near && !Theme.desktopAmbient) return
+                if (near) {
                     dx = (jelly.x - Pointer.x) > 0 ? 180 : -180; dy = (jelly.y - Pointer.y) > 0 ? 80 : -160
                 }
                 jelly.x = Math.max(40, Math.min(pets.sw - 120, jelly.x + dx))
@@ -153,7 +156,7 @@ PanelWindow {
         property bool facingLeft: false
         Behavior on x { NumberAnimation { duration: 520; easing.type: Easing.InOutQuad } }
         Timer {
-            interval: 7000; running: frog.visible; repeat: true
+            interval: 7000; running: frog.visible && Theme.desktopAmbient; repeat: true
             onTriggered: {
                 if (Math.random() < 0.3) { croak.start(); return }
                 const nx = pets.sw / 2 + pets.rnd(-300, 300)

@@ -76,7 +76,7 @@ Gadget {
                     sad: swimmer.sad
                 }
                 Timer {
-                    interval: 2500 + (swimmer.index * 977) % 3000; running: Theme.animate; repeat: true
+                    interval: 2500 + (swimmer.index * 977) % 3000; running: Theme.desktopAmbient; repeat: true
                     onTriggered: {
                         const nx = Math.random() * (tank.width - 70)
                         fish.facingLeft = nx < swimmer.tx

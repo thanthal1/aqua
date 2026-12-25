@@ -42,10 +42,15 @@ PanelWindow {
     readonly property real motion: Math.max(0.3, Theme.motion)
     readonly property bool raining: Config.data.weatherReactive && (Weather.kind === "rain" || Weather.kind === "storm")
     readonly property bool snowing: Config.data.weatherReactive && Weather.kind === "snow"
-    // Moving water costs a redraw of the whole screen every frame, so it
-    // rests while windows hide it, and while the screen is locked. The lock
-    // screen has a picture of its own.
-    readonly property bool resting: Session.locked || (Niri.covered[modelData ? modelData.name : ""] === true)
+    // Moving water costs a redraw of the whole screen every frame. Behind
+    // windows, Full effects keep all of it going; Standard keep the picture
+    // moving, slower, and let the particles run out (`quiet`); Reduced hold
+    // it still (`resting`). So does a full-screen window, whatever the level,
+    // and the lock screen, which has a picture of its own.
+    readonly property int cover: Session.locked ? 2 : Niri.covered[modelData ? modelData.name : ""] || 0
+    readonly property bool resting: cover === 2 || (cover === 1 && Theme.perf === "eco")
+    readonly property bool quiet: cover === 1 && Theme.perf === "balanced"
+    readonly property bool emits: Theme.ambient && !quiet
     // the particles redraw at the screen's full rate for as long as they
     // run, so Eco leaves them out (a click still makes a burst: `playful`)
     readonly property bool lively: Theme.ambient && !resting
@@ -59,7 +64,7 @@ PanelWindow {
 
     Timer {
         // eco (and Power saver): the light drifts at 8 frames a second
-        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : Math.min(Theme.fps, 30)))
+        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : win.quiet ? 12 : Math.min(Theme.fps, 30)))
         running: Theme.animate && !win.resting
         repeat: true
         onTriggered: win.t += interval / 1000 * win.motion
@@ -84,7 +89,7 @@ PanelWindow {
         layout: Wallpapers.layoutOf(entry)
         kind: Wallpapers.kindOf(source)
         // a GIF or video moves only while it's the one showing, the screen
-        // isn't locked or covered, and motion is on (Eco or 0% animation pauses it)
+        // isn't locked or hidden, and motion is on (Eco or 0% animation pauses it)
         playing: front && win.lively
         Behavior on opacity { NumberAnimation { duration: Math.max(1, Theme.lazy * 2); easing.type: Easing.InOutSine } }
     }
@@ -113,7 +118,7 @@ PanelWindow {
     }
 
     // ---- particles -------------------------------------------------------
-    ParticleSystem { id: ps; running: Theme.ambient || win.playful; paused: running && win.resting }
+    ParticleSystem { id: ps; running: win.emits || win.playful || (Theme.ambient && !empty); paused: running && win.resting }
 
     // bubbles rising inside the underwater zone, fading as they near the surface
     Item {
@@ -128,7 +133,7 @@ PanelWindow {
     readonly property bool inZone: pkind === "bubbles"
     Emitter {
         system: ps; group: "bubble"
-        enabled: Theme.ambient
+        enabled: win.emits
         x: win.inZone ? bubbleZone.x : 0; width: win.inZone ? bubbleZone.width : win.width
         y: win.falling ? -40 : win.inZone ? bubbleZone.y + bubbleZone.height - 20 : win.height - 20; height: 20
         emitRate: ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
@@ -160,7 +165,7 @@ PanelWindow {
         Emitter {
             required property var modelData
             system: ps; group: "drop"
-            enabled: Theme.ambient
+            enabled: win.emits
             x: modelData[0] * win.width - 20; y: modelData[1] * win.height - 10
             width: 40; height: 20
             emitRate: 9 * win.motion
@@ -185,13 +190,13 @@ PanelWindow {
             opacity: 0
             visible: Theme.animate
             SequentialAnimation on opacity {
-                running: Theme.ambient; paused: running && win.resting; loops: Animation.Infinite
+                running: win.emits; alwaysRunToEnd: true; paused: running && win.resting; loops: Animation.Infinite
                 PauseAnimation { duration: 1500 + index * 1700 }
                 NumberAnimation { to: 1; duration: 450; easing.type: Easing.OutQuad }
                 NumberAnimation { to: 0; duration: 900; easing.type: Easing.InQuad }
                 PauseAnimation { duration: 3800 }
             }
-            RotationAnimation on rotation { running: Theme.ambient; paused: running && win.resting; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
+            RotationAnimation on rotation { running: win.emits; alwaysRunToEnd: true; paused: running && win.resting; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
         }
     }
 
@@ -200,7 +205,7 @@ PanelWindow {
         system: ps; group: "firefly"
         anchors { left: parent.left; right: parent.right }
         y: 0; height: parent.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05)
-        enabled: Theme.ambient && Daylight.daylight < 0.3
+        enabled: win.emits && Daylight.daylight < 0.3
         emitRate: 2.5; lifeSpan: 7000; lifeSpanVariation: 3000
         size: 12; sizeVariation: 10
         velocity: PointDirection { xVariation: 15; yVariation: 10 }
@@ -213,7 +218,7 @@ PanelWindow {
         system: ps; group: "rain"
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: -200 }
         height: 4
-        enabled: Theme.ambient && win.raining
+        enabled: win.emits && win.raining
         emitRate: Weather.kind === "storm" ? 260 : 140
         lifeSpan: 1400
         size: 28; sizeVariation: 14
@@ -224,7 +229,7 @@ PanelWindow {
         system: ps; group: "snow"
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 4
-        enabled: Theme.ambient && win.snowing
+        enabled: win.emits && win.snowing
         emitRate: 40; lifeSpan: 14000
         size: 8; sizeVariation: 8
         velocity: AngleDirection { angle: 95; angleVariation: 20; magnitude: 70; magnitudeVariation: 30 }
@@ -236,7 +241,7 @@ PanelWindow {
         color: "#E6FAFF"
         opacity: 0
         SequentialAnimation on opacity {
-            running: Weather.kind === "storm" && Config.data.weatherReactive && win.lively
+            running: Weather.kind === "storm" && Config.data.weatherReactive && win.lively && !win.quiet
             loops: Animation.Infinite
             PauseAnimation { duration: 14000 }
             NumberAnimation { to: 0.5; duration: 60 }

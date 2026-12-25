@@ -3,6 +3,16 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.8
+
+- **The desktop no longer freezes behind your windows, unless you want it
+  to.** It now follows Settings › General › Effects. Full keeps everything
+  moving. Standard is a middle ground: the wallpaper keeps moving, while the
+  bubbles, gadgets and pets rest. Reduced holds it all still, for the most
+  left over. A full-screen game or video rests everything at any level.
+- Reduced effects now also stops the jellyfish, the frog and the aquarium's
+  fish, which used to carry on.
+
 ## v0.2.7
 
 - **Arrange the control center yourself.** The pencil at its top lets you

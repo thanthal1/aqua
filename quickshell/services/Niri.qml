@@ -45,23 +45,27 @@ Singleton {
     function dispatch(args) { Quickshell.execDetached(["niri", "msg", "action"].concat(args)) }
 
     // ── is the desktop covered? ─────────────────────────────────────────
-    // True for a screen whose windows hide most of it (the tiled ones
-    // together, or the active floating one). The wallpaper, gadgets and pets
-    // hold still then: redrawing them behind a window costs as much as in
-    // front of you. The overview shows every desktop, so nothing counts.
+    // For each screen: 1 when its windows hide most of it (the tiled ones
+    // together, or the active floating one), 2 when a full-screen one hides
+    // all of it, else 0. Redrawing the desktop behind a window costs as much
+    // as in front of you, but glass and gaps still show it: what goes on
+    // moving at 1 depends on the effects level (Settings › General), and
+    // nothing does at 2. The overview shows every desktop, so it's 0 there.
     property bool overview: false
     readonly property real coverShare: 0.7
     function _covers(screen) {
-        if (!available || overview) return false
+        if (!available || overview) return 0
         const ws = workspaces.values.find(w => w.output === screen.name && w.active)
-        if (!ws) return false
+        if (!ws) return 0
+        const all = screen.width * screen.height
         let tiled = 0, floating = 0
         for (const w of windows.values) {
             if (w.workspaceId !== ws.id) continue
+            if (w.id === ws.activeWindowId && w.area >= 0.995 * all) return 2
             if (!w.isFloating) tiled += w.area
             else if (w.id === ws.activeWindowId) floating = w.area
         }
-        return Math.max(tiled, floating) >= coverShare * screen.width * screen.height
+        return Math.max(tiled, floating) >= coverShare * all ? 1 : 0
     }
     readonly property var coveredNow: {
         const c = {}
@@ -73,7 +77,8 @@ Singleton {
     property var covered: ({})
     onCoveredNowChanged: coverSoon.restart()
     Timer { id: coverSoon; interval: 600; running: true; onTriggered: n.covered = JSON.parse(n.coveredNow) }
-    readonly property bool allCovered: Quickshell.screens.length > 0 && Quickshell.screens.every(s => covered[s.name] === true)
+    // the least covered screen's
+    readonly property int allCovered: Quickshell.screens.reduce((a, s) => Math.min(a, covered[s.name] || 0), Quickshell.screens.length ? 2 : 0)
 
     component Win: QtObject {
         property int id: 0

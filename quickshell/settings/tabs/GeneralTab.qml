@@ -53,7 +53,9 @@ ColumnLayout {
     }
     SettingsSection {
         title: "Effects and speed"
-        SettingRow { key: "performance"; label: "Effects"; description: "How much AQUA moves by itself. Reduced leaves more of the computer for games and other apps: no drifting, swimming or bubbles, and a slower wallpaper. Windows and buttons still animate, and it never slows the computer itself."
+        SettingRow { key: "performance"; label: "Effects"; description: Config.data.performance === "max" ? "Everything moves, behind your windows too. The most to look at, and the most work for your computer."
+                : Config.data.performance === "eco" ? "The most left for games and other apps: no drifting, swimming or bubbles, and nothing moves behind windows. Windows and buttons still animate, and it never slows the computer itself."
+                : "The middle ground. Behind windows the wallpaper keeps moving, and the bubbles, gadgets and pets rest until you can see them."
             Choice { options: [{ v: "eco", t: "Reduced" }, { v: "balanced", t: "Standard" }, { v: "max", t: "Full" }]; value: Config.data.performance; onPicked: v => Config.setEffects(v) } }
         SettingRow { key: "ecoOnPowerSaver"; label: "Reduce effects in Power saver"; description: Theme.reducedByPower ? "On now: the computer is in Power saver, so effects are reduced whatever you chose above." : "Power saver is the computer's own mode, and slows it down to save energy. AQUA can reduce its effects along with it."
             AquaSwitch { checked: Config.data.ecoOnPowerSaver !== false; onToggled: Config.set("ecoOnPowerSaver", !checked) } }

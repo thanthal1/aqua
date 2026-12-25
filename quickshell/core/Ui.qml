@@ -26,7 +26,8 @@ Singleton {
         settingsKey = key || ""; settingsSub = sub || 0; settingsPage = ""; settingsPage = page || "general"
         settings = true; control = false
     }
-    property bool desktopCovered: false   // windows hide every desktop (set by shell.qml from Niri)
+    property bool fullscreen: false       // a full-screen window hides every screen, the bar too (shell.qml)
+    property bool desktopCovered: false   // gadgets and pets rest: windows hide every desktop (set by shell.qml)
     property bool studio: false       // Gadget Studio window
     property string studioEdit: ""    // uid of the custom gadget open in the Studio's editor
     property string studioTab: "add"  // add | desktop | edit
