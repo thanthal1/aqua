@@ -12,7 +12,7 @@ var list = [
     { id: "sounds",        t: "Sounds",          g: "󰋋", sizes: "smw", size: "m" },
     { id: "power",         t: "Power mode",      g: "󰾅", sizes: "smw", size: "m" },
     { id: "gadgets",       t: "Gadgets",         g: "󰖲", sizes: "smw", size: "m" },
-    { id: "effects",       t: "Reduced effects", g: "󰊴", sizes: "smw", size: "w" },
+    { id: "effects",       t: "Effects",         g: "󰙴", sizes: "smw", size: "w" },
     { id: "nightLight",    t: "Night light",     g: "󰖔", sizes: "smw", size: "m" },
     { id: "keepAwake",     t: "Keep awake",      g: "󰅶", sizes: "smw", size: "m" },
     { id: "screenshot",    t: "Screenshot",      g: "󰄀", sizes: "smw", size: "m" },

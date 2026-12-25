@@ -25,13 +25,9 @@ Singleton {
     function set(key, value) { adapter[key] = value; file.writeAdapter() }
     function setIn(group, key, value) { adapter[group][key] = value; file.writeAdapter() }
     // AQUA's effects: "eco" (called Reduced), "balanced" (Standard) or "max"
-    // (Full). Nothing to do with the computer's own power mode. Turning
-    // Reduced off again goes back to what you had.
-    function setEffects(level) {
-        if (level === "eco" && adapter.performance !== "eco") adapter.effectsBefore = adapter.performance
-        set("performance", level)
-    }
-    function toggleEffects() { setEffects(adapter.performance !== "eco" ? "eco" : adapter.effectsBefore === "max" ? "max" : "balanced") }
+    // (Full). Nothing to do with the computer's own power mode. The control
+    // center's tile steps through them.
+    function nextEffects() { set("performance", ({ max: "balanced", balanced: "eco" })[adapter.performance] || "max") }
     function save() { file.writeAdapter() }
 
     FileView {
@@ -65,7 +61,6 @@ Singleton {
             property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal
             property real transparency: 0.5           // 0 = frosted, 1 = clear
             property string performance: "balanced"   // effects: max (Full) | balanced (Standard) | eco (Reduced)
-            property string effectsBefore: "balanced" // where turning Reduced effects off goes back to
             property bool terminalReady: true         // keep a kitty waiting, so terminals open at once
             property bool ecoOnPowerSaver: true       // Power saver profile → eco
             property bool sounds: true

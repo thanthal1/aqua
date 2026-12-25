@@ -92,13 +92,15 @@ Loader {
     Component {
         id: effects
         AquaToggle {
-            short: "Reduced"
-            glyph: "󰊴"; label: "Reduced effects"
-            sublabel: width < 250 ? (Theme.reducedByPower ? "With Power saver" : checked ? "On" : "Off")
-                : Theme.reducedByPower ? "On while the computer is in Power saver"
-                : checked ? "On · less motion, more left for games and apps" : "Off · turn on to leave more for games and apps"
-            checked: Theme.perf === "eco"; onColor: Theme.teal
-            onToggled: if (Theme.reducedByPower) pressAndHold(); else Config.toggleEffects()
+            readonly property string level: Theme.perf
+            short: ({ eco: "Reduced", balanced: "Standard", max: "Full" })[level]
+            glyph: level === "eco" ? "󰊴" : "󰙴"; label: "Effects"
+            sublabel: Theme.reducedByPower ? (width < 250 ? "Reduced" : "Reduced while the computer is in Power saver")
+                : width < 250 ? short
+                : level === "eco" ? "Reduced · the most left for games and apps"
+                : level === "max" ? "Full · everything moves, behind windows too" : "Standard · the wallpaper moves behind windows"
+            checked: level !== "balanced"; onColor: level === "eco" ? Theme.teal : Theme.sky
+            onToggled: if (Theme.reducedByPower) pressAndHold(); else Config.nextEffects()
             onPressAndHold: { Ui.control = false; Ui.openSettings("general", 0, Theme.reducedByPower ? "ecoOnPowerSaver" : "performance") }
         }
     }
