@@ -3,6 +3,16 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## v0.2.9
+
+- The control center's effects tile now steps through Full, Standard and
+  Reduced. It could only switch Reduced on and off. Hold it for its settings.
+- **Standard effects cost about half as much.** Bubbles, leaves, embers,
+  droplets and fireflies made the whole wallpaper redraw at the screen's full
+  rate. They now move together with the light on the water, about 30 times a
+  second, in groups of up to three.
+- The light no longer draws every step twice, which helps Reduced too.
+
 ## v0.2.8
 
 - **The desktop no longer freezes behind your windows, unless you want it

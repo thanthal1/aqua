@@ -50,13 +50,19 @@ PanelWindow {
     readonly property int cover: Session.locked ? 2 : Niri.covered[modelData ? modelData.name : ""] || 0
     readonly property bool resting: cover === 2 || (cover === 1 && Theme.perf === "eco")
     readonly property bool quiet: cover === 1 && Theme.perf === "balanced"
-    readonly property bool emits: Theme.ambient && !quiet
+    // Full effects use a particle system, which redraws at the screen's full
+    // rate for as long as it runs. Standard moves the same things in groups,
+    // in step with the light (Drift.qml); only rain and snow need the system.
+    readonly property bool emits: Theme.ambient && Theme.perf === "max"
+    readonly property bool drifts: Theme.perf === "balanced" && !quiet && Theme.ambient
+    readonly property bool weather: Theme.ambient && !quiet && (raining || snowing)
+    property real clock: 0        // seconds of movement, whatever the animation setting
     // the particles redraw at the screen's full rate for as long as they
     // run, so Eco leaves them out (a click still makes a burst: `playful`)
     readonly property bool lively: Theme.ambient && !resting
     property bool playful: false
     Timer { id: playEnds; interval: 2600; onTriggered: win.playful = false }
-    function play() { if (Theme.animate && !Theme.ambient) { playful = true; playEnds.restart() } }
+    function play() { if (Theme.animate && !emits) { playful = true; playEnds.restart() } }
     function zx(z) { return z[0] * width }
     function zy(z) { return z[1] * height }
     function zw(z) { return (z[2] - z[0]) * width }
@@ -64,10 +70,10 @@ PanelWindow {
 
     Timer {
         // eco (and Power saver): the light drifts at 8 frames a second
-        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : win.quiet ? 12 : Math.min(Theme.fps, 30)))
+        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : win.quiet && drift.live === 0 ? 12 : Math.min(Theme.fps, 30)))
         running: Theme.animate && !win.resting
         repeat: true
-        onTriggered: win.t += interval / 1000 * win.motion
+        onTriggered: { win.clock += interval / 1000; win.t += interval / 1000 * win.motion }
     }
 
     // ---- the photograph, cross-faded between variants/wallpapers ---------
@@ -96,10 +102,12 @@ PanelWindow {
     Photo { id: imgA; front: !win.flip; opacity: win.flip ? 0 : 1 }
     Photo { id: imgB; front: win.flip; opacity: win.flip ? 1 : 0 }
 
-    // ---- additive light (half resolution — it's soft light anyway) -------
+    // ---- additive light ---------------------------------------------------
+    // The layer saves drawing the light again for every particle frame. With
+    // nothing but the light moving it would cost a second redraw per step.
     Item {
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: win.emits
         layer.smooth: true
         layer.textureSize: Qt.size(Math.round(width * 0.9), Math.round(height * 0.9))
         visible: Theme.animate
@@ -118,7 +126,7 @@ PanelWindow {
     }
 
     // ---- particles -------------------------------------------------------
-    ParticleSystem { id: ps; running: win.emits || win.playful || (Theme.ambient && !empty); paused: running && win.resting }
+    ParticleSystem { id: ps; running: win.emits || win.weather || win.playful || (Theme.ambient && !empty); paused: running && win.resting }
 
     // bubbles rising inside the underwater zone, fading as they near the surface
     Item {
@@ -150,6 +158,7 @@ PanelWindow {
     // the bubbles pop when they reach the surface
     Age { system: ps; groups: ["bubble"]; enabled: win.inZone; x: 0; width: win.width; y: bubbleZone.y - 6; height: 12; lifeLeft: 0 }
     ImageParticle {
+        id: specks
         system: ps; groups: ["bubble", "burst", "drop"]
         source: ({ embers: "../assets/ember.svg", leaves: "../assets/leaf.svg", petals: "../assets/petal.svg", motes: "../assets/mote.svg", facets: "../assets/facet.svg" }[win.pkind]) || "../assets/bubble.svg"
         color: win.pkind === "motes" ? Theme.accent : "white"
@@ -176,6 +185,50 @@ PanelWindow {
         }
     }
 
+    // Standard effects: the same specks, droplets and fireflies, in step
+    Drift {
+        id: drift
+        readonly property bool turning: win.falling || win.pkind === "facets"
+        readonly property real speed: ({ embers: 85, leaves: 38, petals: 24, motes: 30, facets: 22 })[win.pkind] || 55
+        readonly property real ceiling: win.inZone ? bubbleZone.y : 0
+        readonly property real tall: win.inZone ? bubbleZone.height : win.height
+        clock: win.clock; on: win.drifts; keep: Theme.perf === "balanced" && Theme.animate
+        rate: ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
+        life: tall / speed
+        most: turning ? 1 : 3; spread: 70
+        size: ({ bubbles: 36, embers: 18, leaves: 36, petals: 24, motes: 24, facets: 20 })[win.pkind] || 26
+        strength: win.pkind === "motes" ? 0.55 : win.pkind === "facets" ? 0.7 : 1
+        // motes take the style's accent colour, which an Image can't tint
+        source: win.pkind !== "motes" ? specks.source
+            : "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><defs><radialGradient id="g"><stop offset="0" stop-color="' + Theme.accent + '"/><stop offset="0.3" stop-color="' + Theme.accent + '" stop-opacity="0.7"/><stop offset="1" stop-color="' + Theme.accent + '" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/></svg>')
+        place: (p, age, r) => [
+            (win.inZone ? bubbleZone.x : 0) + r[0] * (win.inZone ? bubbleZone.width : win.width) + Math.sin(age * (0.5 + r[1] * 0.6) + r[2] * 6.3) * (win.falling ? 60 : 16),
+            win.falling ? p * (tall + 80) - 40 : ceiling + 42 + (1 - p) * tall,
+            win.inZone ? 0.55 + 0.45 * p : win.pkind === "embers" ? 1 - 0.7 * p : 1,
+            Math.min(1, p * 12, (1 - p) * 10),
+            turning ? r[1] * 360 + age * (r[2] - 0.5) * (win.falling ? 120 : 80) : 0 ]
+    }
+    Repeater {
+        model: win.meta.spouts || []
+        Drift {
+            required property var modelData
+            clock: win.clock; on: win.drifts; keep: drift.keep
+            rate: 9 * win.motion; life: 1.6; most: 2; spread: 9; size: 14; strength: 1
+            source: specks.source
+            place: (p, age, r) => {
+                const a = (180 + r[1] * 140) * Math.PI / 180, v = 70 + r[2] * 180
+                return [modelData[0] * win.width + (r[0] - 0.5) * 40 + Math.cos(a) * v * age,
+                        modelData[1] * win.height + Math.sin(a) * v * age + 210 * age * age, 1 - 0.5 * p, Math.min(1, p * 8, (1 - p) * 4), 0]
+            }
+        }
+    }
+    Drift {
+        clock: win.clock; on: win.drifts && Daylight.daylight < 0.3; keep: drift.keep
+        rate: 2.5; life: 7; size: 20; strength: 0.9; source: "../assets/glow.svg"
+        place: (p, age, r) => [r[0] * win.width + Math.sin(age * 0.8 + r[2] * 6.3) * 45, r[1] * win.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05) + Math.cos(age * 0.6 + r[3] * 6.3) * 35,
+                               1, Math.min(1, p * 6, (1 - p) * 6), 0]
+    }
+
     // twinkling glints on the picture's highlights
     Repeater {
         model: win.meta.glints || []
@@ -187,16 +240,11 @@ PanelWindow {
             x: modelData[0] * win.width - width / 2
             y: modelData[1] * win.height - height / 2
             sourceSize: Qt.size(180, 180)
-            opacity: 0
-            visible: Theme.animate
-            SequentialAnimation on opacity {
-                running: win.emits; alwaysRunToEnd: true; paused: running && win.resting; loops: Animation.Infinite
-                PauseAnimation { duration: 1500 + index * 1700 }
-                NumberAnimation { to: 1; duration: 450; easing.type: Easing.OutQuad }
-                NumberAnimation { to: 0; duration: 900; easing.type: Easing.InQuad }
-                PauseAnimation { duration: 3800 }
-            }
-            RotationAnimation on rotation { running: win.emits; alwaysRunToEnd: true; paused: running && win.resting; loops: Animation.Infinite; from: 0; to: 90; duration: 6000 }
+            // a quick flash every few seconds, each at its own pace
+            readonly property real beat: Theme.ambient ? win.clock % (6.65 + index * 1.7) - 1.5 - index * 1.7 : -1
+            opacity: beat < 0 ? 0 : beat < 0.45 ? 1 - (1 - beat / 0.45) ** 2 : beat < 1.35 ? 1 - ((beat - 0.45) / 0.9) ** 2 : 0
+            visible: opacity > 0
+            rotation: beat * 15
         }
     }
 
@@ -218,7 +266,7 @@ PanelWindow {
         system: ps; group: "rain"
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: -200 }
         height: 4
-        enabled: win.emits && win.raining
+        enabled: win.weather && win.raining
         emitRate: Weather.kind === "storm" ? 260 : 140
         lifeSpan: 1400
         size: 28; sizeVariation: 14
@@ -229,7 +277,7 @@ PanelWindow {
         system: ps; group: "snow"
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 4
-        enabled: win.emits && win.snowing
+        enabled: win.weather && win.snowing
         emitRate: 40; lifeSpan: 14000
         size: 8; sizeVariation: 8
         velocity: AngleDirection { angle: 95; angleVariation: 20; magnitude: 70; magnitudeVariation: 30 }
@@ -279,7 +327,7 @@ PanelWindow {
         property real lastX: 0
         onPositionChanged: m => {
             Pointer.x = m.x; Pointer.y = m.y; Pointer.onDesktop = true
-            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; if (Theme.ambient) { trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) } }
+            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; if (Theme.ambient) { win.play(); trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) } }
         }
         onExited: Pointer.onDesktop = false
         onClicked: m => {

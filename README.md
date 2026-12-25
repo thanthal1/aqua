@@ -335,6 +335,8 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   is capped so it never washes the photo out.
 - **Particles.**
   - Bubbles rise from below the waterline and pop at the surface.
+  - Full effects use a particle system. Standard moves them in small groups, in
+    step with the light, so they add no redraws (`wallpaper/Drift.qml`).
   - Droplets spray from the photo's own splash points (`meta.json` spouts).
   - Sparkles glint on its highlights.
   - Fireflies come out at night.
@@ -438,8 +440,8 @@ A right-side glass panel with:
 - user (your profile picture; click it for Settings), uptime, battery, edit
   (the pencil), settings, lock, and power (the power menu);
 - toggles for Wi-Fi, Bluetooth, Do not disturb, Sounds, Power mode, Gadgets,
-  Reduced effects, Night light (hold it for its settings), Keep awake,
-  Screenshot and Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
+  Effects (each click is the next level), Night light (hold it for its
+  settings), Keep awake, Screenshot and Record screen. Wi-Fi and Bluetooth have a **›** that opens a picker (long-press
   works too; `qs -c aqua ipc call aqua wifi` / `bluetooth` open them):
   - **Wi-Fi:** nearby networks, the one you're on highlighted, saved ones
     marked. A new secured network opens a password field in its row. The
