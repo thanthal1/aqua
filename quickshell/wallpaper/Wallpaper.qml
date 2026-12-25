@@ -26,6 +26,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "#04263F"
+    mask: Region {}         // see the layer at the end
 
     property real t: 0
     // this screen's own wallpaper, or the one everywhere else shows
@@ -320,23 +321,47 @@ PanelWindow {
         velocity: AngleDirection { angleVariation: 360; magnitude: 220; magnitudeVariation: 120 }
         acceleration: PointDirection { y: -120 }
     }
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-        property real lastX: 0
-        onPositionChanged: m => {
-            Pointer.x = m.x; Pointer.y = m.y; Pointer.onDesktop = true
-            if (Math.abs(m.x - lastX) > 14) { lastX = m.x; if (Theme.ambient) { win.play(); trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) } }
-        }
-        onExited: Pointer.onDesktop = false
-        onClicked: m => {
-            if (m.button === Qt.MiddleButton) { Daylight.cyclePhase(); Sound.play("swoosh"); return }
-            if (m.button === Qt.RightButton) { Ui.openStudio("add"); Sound.play("swoosh"); return }
-            pop.x = m.x; pop.y = m.y
-            win.play(); pop.burst(26)
-            Sound.play("bubble")
-            Stats.bubblesPopped += 26
+    // niri/aqua.kdl puts the wallpaper in the overview's backdrop, and niri
+    // gives nothing in there any input. So the pointer is taken by a clear
+    // layer of its own, right above it and below the gadgets.
+    PanelWindow {
+        screen: win.modelData
+        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.namespace: "aqua-desktop"
+        exclusionMode: ExclusionMode.Ignore
+        anchors { top: true; bottom: true; left: true; right: true }
+        color: "transparent"
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+            property real lastX: 0
+            property bool petted: false      // this press is a pet's
+            readonly property var pets: Pointer.hostOn(win.modelData)
+            cursorShape: !pets ? Qt.ArrowCursor : pets.held ? Qt.ClosedHandCursor : pets.over ? Qt.OpenHandCursor : Qt.ArrowCursor
+            onPositionChanged: m => {
+                Pointer.x = m.x; Pointer.y = m.y; Pointer.screen = win.modelData; Pointer.onDesktop = true
+                if (pets) pets.pointerMoved(m.x, m.y)
+                if (petted || (pets && pets.over)) return
+                if (Math.abs(m.x - lastX) > 14) { lastX = m.x; if (Theme.ambient) { win.play(); trail.x = m.x - 4; trail.y = m.y - 4; trail.burst(1) } }
+            }
+            onExited: Pointer.onDesktop = false
+            onPressed: m => petted = m.button === Qt.LeftButton && pets !== null && pets.press(m.x, m.y)
+            onReleased: if (petted && pets) pets.release()
+            onCanceled: { if (petted && pets) pets.release(); petted = false }
+            onClicked: m => {
+                if (m.button === Qt.LeftButton && petted) return
+                if (m.button === Qt.MiddleButton) { Daylight.cyclePhase(); Sound.play("swoosh"); return }
+                if (m.button === Qt.RightButton) {
+                    if (pets && pets.over) Ui.openSettings("desktop", 1, "pets"); else Ui.openStudio("add")
+                    Sound.play("swoosh"); return
+                }
+                pop.x = m.x; pop.y = m.y
+                win.play(); pop.burst(26)
+                Sound.play("bubble")
+                Stats.bubblesPopped += 26
+                if (pets) pets.feed(m.x, m.y)
+            }
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "cat": {"cell": [156, 138], "columns": 9, "fps": 24, "faces": "left", "actions": {"idle": [0, 71], "leap": [72, 89]}},
+  "frog": {"cell": [117, 120], "columns": 9, "fps": 24, "actions": {"idle": [0, 71]}},
+  "penguin": {"cell": [155, 122], "columns": 7, "fps": 24, "actions": {"walk": [0, 47], "idle": [0, 0]}},
+  "butterfly": {"cell": [97, 96], "columns": 9, "fps": 42, "actions": {"fly": [0, 71]}},
+  "tropical_fish": {"cell": [139, 126], "columns": 8, "fps": 24, "faces": "left", "actions": {"swim": [0, 65]}},
+  "fish": {"cell": [115, 104], "columns": 8, "fps": 24, "faces": "left", "actions": {"swim": [0, 65]}},
+  "blowfish": {"cell": [103, 108], "columns": 8, "fps": 24, "faces": "left", "actions": {"swim": [0, 60]}},
+  "jellyfish": {"cell": [182, 208], "columns": 10, "fps": 24, "push": [0.06, 0.3], "actions": {"swim": [0, 72]}},
+  "robot": {"cell": [126, 112], "columns": 7, "fps": 24, "actions": {"talk": [0, 51]}}
+}

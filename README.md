@@ -889,20 +889,99 @@ built from one kit in `components/`:
 ### Pets (`pets/`)
 
 They live on the desktop: the Bottom layer, above the wallpaper and
-gadgets and under every window. They never block input. The robot is the
-exception: it announces notifications, so it pops up on the notification
-layer. Each pet can be toggled in the control center.
+gadgets and under every window. The robot is the exception: it announces
+notifications, so it pops up on the notification layer. Each pet can be
+switched off in Settings › Desktop; right-clicking one opens that page.
 
-| Pet | Behaviour |
-|---|---|
-| Jellyfish | Pulses upward and drifts down, and flees the cursor. |
-| Fish | A school that crosses the screen above the dock now and then. |
-| Frog | Lives on the dock, hops about, croaks bubbles. |
-| Penguin | Waddles along the wallpaper's shoreline. |
-| Cat | Chases the cursor over the desktop, and naps by the dock otherwise. |
-| Butterfly | An occasional fluttering flight across the screen. |
-| Robot | Pops in to read out new notifications (silent in DnD). |
-| Climber | A bubble blob that climbs the screen edge, slips, bounces off the dock and strolls back. |
+| Pet | By itself | With you |
+|---|---|---|
+| Cat | Stretches, and hunts a butterfly that comes too low. | Runs after the cursor, up onto the dock if need be, and jumps for it. Stroke it and it purrs; click it too often and it sulks. Always lands on its feet. |
+| Penguin | Waddles beside the dock and stops to look. | Follows a cursor near the ground, hops when clicked, and slides on its belly when thrown. |
+| Fish | Four of them cross the water now and then. | Click in the water to feed them. They stop to look at a cursor that comes near, gather round one that keeps still, and scatter from a very fast one. The blowfish blows itself up when clicked. |
+| Jellyfish | Each stroke pushes it up, then it sinks. | Lights up when clicked. Flees if you rush at it. |
+| Butterfly | Flutters by now and then. | Keep the cursor still on the desktop and it may land on it. |
+| Frog | Pops up from behind the dock and croaks. Ducks when the cat comes along the dock. | Click it and it ducks and comes up somewhere else. Catch it five times in a row. |
+| Climber | A gel blob that inches up the screen edge, slips and strolls back. | The bounciest one to throw. |
+| Robot | Pops in to read out new notifications (silent in DnD). | |
+
+Everyone but the frog and the butterfly can be picked up and thrown: they
+bounce off the walls, land on the dock or the floor, and fish splash back into
+the water. While music plays, the penguin, the blob and the frog dance.
+With Reduced effects they rest, and wake up for a few seconds when touched.
+
+On a wallpaper without water, the swimmers use the lower part of the screen.
+The animals are from Microsoft's Fluent Emoji (MIT, see `NOTICE`), with the
+cat's jump reshaped from its standing frames; the blob is AQUA's own.
+
+#### Drawing a pet (for artists)
+
+The animals above are stand-ins, and better ones are very welcome. You don't
+need to write any code: you make the frames, one command turns them into a
+pet, and AQUA does the moving.
+
+**The look.** Glossy and rounded, like a gel button or a 2007 water
+advert: soft light from the top left, a clear highlight, a little light
+coming back from below. They sit on photos, so a rendered or painted animal
+fits better than a flat, outlined one. No shadow on the ground, and nothing
+but the animal in the picture.
+
+**The frames each one needs.** Frame counts are a guide; 24 frames a second
+is the normal speed.
+
+| Pet (file name) | Actions | What to draw | Faces |
+|---|---|---|---|
+| Cat (`cat`) | `idle`, 48–72 frames | Standing: a tail swish, a stretch, a look around. The first frame is the plain stand it returns to. | left |
+| | `leap`, 12–20 | One whole jump, in place: gather, push off, stretched out in the air, front paws reaching down, land. AQUA moves and tilts it. A run is made of these too, until there's a `run`. |
+| | `run`, 8–12, *optional, most wanted* | One full stride. Without it, the cat runs by bounding. | |
+| | `sleep`, 24–48, *optional, wanted* | Curled up and breathing, on the same ground line. Used after 25 quiet seconds. | |
+| Penguin (`penguin`) | `walk`, 24–48 | Two steps, one to each side. It must be upright in the first and the middle frame: it only moves forward while it leans. | you |
+| | `idle`, 1–72 | Standing, looking about. | |
+| Frog (`frog`) | `idle`, 48–72 | Blinking, looking, throat moving. Only the top shows above the dock, so a head and shoulders is enough. | you |
+| Jellyfish (`jellyfish`) | `swim`, 48–72 | One stroke: the tentacles snap shut, then open slowly. `push` in `pets.json` says which part of it moves the animal, from 0 to 1. | you |
+| Fish (`tropical_fish`, `fish`, `blowfish`) | `swim`, 24–66 | The tail and fins. Stay in place: AQUA moves it across. | left |
+| Butterfly (`butterfly`) | `fly`, 16–72 | Wing beats, seen from above, head up. AQUA tilts it the way it flies. | up |
+| Robot (`robot`) | `talk`, 24–52 | Talking and blinking. | you |
+| Climber (`blob.svg`) | one square picture | AQUA squashes and stretches it, so the feet belong on the bottom edge. | you |
+
+**The files.**
+
+- PNG with a transparent background, one file per frame, named in order
+  (`001.png`, `002.png`…), one folder per action. A GIF, an animated PNG or
+  WebP, or a video with transparency works too.
+- Every frame, in every action of a pet, on the same size of canvas. 512 × 512
+  is good and 256 × 256 is the least. Don't crop them: the command trims all
+  frames together, so the animal doesn't jump about between actions.
+- Every action is a loop: the last frame leads into the first.
+- Feet on the same line in every frame, except in the air.
+- For an animal that faces left, don't draw the other side. AQUA mirrors it.
+
+**Try it.** You need ImageMagick, and ffmpeg for animated files:
+
+```bash
+cd ~/aqua/quickshell
+scripts/pet-sheet.py cat --height 138 --faces left \
+    idle=~/cat/idle leap=~/cat/leap run=~/cat/run
+```
+
+That writes `assets/pets/cat.png` and its entry in `assets/pets/pets.json`.
+Name every action the pet has, as it replaces the whole sheet. An action can
+borrow frames from an earlier one, counted from 0: `idle=walk:0-0`. Good
+heights are 208 for the jellyfish, 138 for the cat and about 100–126 for the
+rest; that's sharp on a high-resolution screen. Then switch the pet on in
+Settings › Desktop and restart AQUA:
+
+```bash
+qs -c aqua kill; niri msg action spawn -- qs -c aqua -d
+```
+
+**Send it in.** Open a pull request, or an issue with the frames attached if
+you don't use git. Say how you'd like to be credited and under which licence:
+MIT, CC0 or CC BY 4.0 (not a non-commercial one, as AQUA is free for any
+use). It has to be your own work. If you can, add the source file (Blender,
+Krita, After Effects…), so others can add actions later.
+
+An animal that isn't in the list needs a little code for how it behaves. Open
+an issue with a sketch and what it should do.
 
 ### Sounds (`sounds/generate.py`)
 

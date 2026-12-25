@@ -27,6 +27,7 @@ Singleton {
         settings = true; control = false
     }
     property bool fullscreen: false       // a full-screen window hides every screen, the bar too (shell.qml)
+    property real dockSpan: 0             // the dock's width on the main screen, for the pets (Dock.qml)
     property bool desktopCovered: false   // gadgets and pets rest: windows hide every desktop (set by shell.qml)
     property bool studio: false       // Gadget Studio window
     property string studioEdit: ""    // uid of the custom gadget open in the Studio's editor

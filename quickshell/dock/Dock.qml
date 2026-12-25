@@ -19,7 +19,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     anchors { bottom: true; left: true; right: true }
     // tall enough for a magnified, bouncing icon's name bubble; only the
-    // bottom 120px take input (hitArea), the rest is see-through headroom
+    // icons take input (hitArea), the rest is see-through headroom
     implicitHeight: 184
     exclusiveZone: autoHide ? 0 : 82
     color: "transparent"
@@ -32,6 +32,7 @@ PanelWindow {
     readonly property real sink: shown ? 0 : 130
 
     mask: Region { item: hitArea }
+    Binding { target: Ui; property: "dockSpan"; value: shelf.width; when: Quickshell.screens.length < 2 || dock.modelData === Screens.main }
     BackgroundEffect.blurRegion: Region {
         x: shelf.x; y: shelf.y; width: shelf.width; height: shelf.height; radius: Theme.r(22)
     }
@@ -77,7 +78,9 @@ PanelWindow {
         id: hitArea
         x: dock.shown ? shelf.x - 10 : 0
         width: dock.shown ? shelf.width + 20 : dock.width
-        height: dock.shown ? 120 : 3
+        // up to the icons' tops, and higher once they've grown under the
+        // pointer: what's just above the dock is the desktop's (and the pets')
+        height: !dock.shown ? 3 : hover.hovered ? 120 : 86
         y: dock.height - height
     }
 

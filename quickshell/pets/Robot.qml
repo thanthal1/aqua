@@ -24,8 +24,6 @@ PanelWindow {
     mask: Region {}
     Timer { id: hold; interval: 900 }
 
-    component Emoji: Text { font.family: "Noto Color Emoji"; font.pixelSize: 34; renderType: Text.QtRendering }
-
 // ── Robot: pops up to announce notifications ─────────────────────────
 Item {
     id: robot
@@ -48,9 +46,8 @@ Item {
         }
     }
     Timer { id: hideRobot; interval: 5000; onTriggered: robot.shown = false }
-    Emoji { id: botFace; x: 200; y: 6; text: "🤖"; font.pixelSize: 42
-        SequentialAnimation on rotation { running: robot.shown; loops: Animation.Infinite
-            NumberAnimation { to: 8; duration: 300 } NumberAnimation { to: -8; duration: 300 } } }
+    PetSprite { id: botFace; x: 198; y: 4; animal: "robot"; height: 58
+        Timer { interval: 42; repeat: true; running: w.visible && Theme.animate; onTriggered: botFace.advance(0.042) } }
     Rectangle {
         x: 0; y: 8; width: 190; height: 48; radius: 20
         color: Qt.rgba(1, 1, 1, 0.92)

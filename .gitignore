@@ -11,3 +11,5 @@ __pycache__/
 *.qsb
 # …except the two that ship with AQUA (wallpapers/bundled/CREDITS.md)
 !wallpapers/bundled/*.jpg
+# …and the desktop pets (MIT, see NOTICE)
+!quickshell/assets/pets/*.png

@@ -7,6 +7,9 @@ AQUA is MIT-licensed (see LICENSE). Third-party parts keep their own licences:
 - apps/kvantum/AquaGlass/ is derived from KvRoughGlass by Pedram Pourang
   (Kvantum) and is licensed GPL-3.0-or-later.
   See LICENSES/GPL-3.0-or-later.txt.
+- quickshell/assets/pets/*.png are made from the animated emoji in
+  microsoft/fluentui-emoji-animated: MIT, Copyright (c) Microsoft
+  Corporation. See LICENSES/fluentui-emoji-animated-MIT.txt.
 - wallpapers/bundled/: two photos with their own licences, one CC0 and
   one CC BY 4.0 (Photo: 아사달 (Asadal) / 공유마당 (GongU Madang)).
   See wallpapers/bundled/CREDITS.md.

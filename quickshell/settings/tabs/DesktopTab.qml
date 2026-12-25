@@ -26,18 +26,18 @@ ColumnLayout {
     SettingsSection {
         visible: tab.sub === 1
         title: "Desktop pets"
-        description: "They live on the desktop, under your windows."
+        description: "They live on the desktop, under your windows. Click, stroke, or pick them up and throw them. Click in the water to feed the fish."
         SettingRow { key: "pets"; visible: false }
         Repeater {
             model: [
-                { k: "jellyfish", t: "Jellyfish", d: "Pulses upward, drifts down, and flees the cursor" },
-                { k: "fish", t: "Fish", d: "A school that crosses above the dock now and then" },
-                { k: "frog", t: "Frog", d: "Lives on the dock, hops about and croaks bubbles" },
-                { k: "penguin", t: "Penguin", d: "Waddles along the shoreline" },
-                { k: "cat", t: "Cat", d: "Chases the cursor, naps by the dock otherwise" },
-                { k: "butterfly", t: "Butterfly", d: "An occasional fluttering flight across the screen" },
+                { k: "jellyfish", t: "Jellyfish", d: "Swims in the wallpaper's water. Lights up when clicked, and flees if rushed" },
+                { k: "fish", t: "Fish", d: "Four of them. They come for food, and look at a cursor that keeps still" },
+                { k: "frog", t: "Frog", d: "Pops up from behind the dock. Try to catch it five times in a row" },
+                { k: "penguin", t: "Penguin", d: "Follows a cursor near the ground, dances to music, slides when thrown" },
+                { k: "cat", t: "Cat", d: "Hunts the cursor. Purrs when stroked, sulks when bothered" },
+                { k: "butterfly", t: "Butterfly", d: "Flutters by, and may land on a cursor that keeps still" },
                 { k: "robot", t: "Robot", d: "Pops in to read out new notifications" },
-                { k: "climber", t: "Climber", d: "A bubble blob that climbs the screen edge and slips" }
+                { k: "climber", t: "Climber", d: "A gel blob that climbs the screen edge. The bounciest one to throw" }
             ]
             SettingRow {
                 required property var modelData

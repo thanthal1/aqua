@@ -3,6 +3,26 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## Unreleased
+
+- **New desktop pets.** Animated, glossy animals (Microsoft's Fluent Emoji)
+  instead of plain emoji, and each belongs somewhere now: the fish and the
+  jellyfish in the wallpaper's water, the cat and the penguin on the ground,
+  the frog behind the dock. The cat bounds along the dock and leaps for the
+  cursor. The robot and the climber are new too.
+- **You can play with them.** Click or stroke them, or pick them up and throw
+  them. Click in the water to feed the fish, keep the cursor still for the
+  butterfly to land on it, and try to catch the frog. They dance to music and
+  react to each other. Right-click one for its settings.
+- **The desktop itself takes clicks now.** niri gave the wallpaper no input
+  at all while it sat in the overview's backdrop, so popping bubbles, the
+  cursor's bubble trail and right-clicking the desktop for the Gadget Studio
+  did nothing. A clear layer above it takes them now.
+- The dock no longer catches clicks well above its icons.
+- All pets move in one step, so they add next to nothing to the cost.
+- Artists can change a pet without code: see "Drawing a pet" in the README,
+  and `scripts/pet-sheet.py`.
+
 ## v0.2.9
 
 - The control center's effects tile now steps through Full, Standard and
