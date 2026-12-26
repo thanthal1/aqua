@@ -284,6 +284,12 @@ for src in "$DATA"/aqua/wallpapers/src/*.{jpg,jpeg,png,webp}; do
   if [ ! -f "$out/night.jpg" ] || [ "$src" -nt "$out/night.jpg" ]; then
     bash "$AQUA/wallpapers/process.sh" "$src" "$name"
   fi
+  # an earlier copy of ours that doesn't say yet where the water is
+  meta="$AQUA/wallpapers/meta/$name.json"
+  if [ -f "$meta" ] && [ -f "$out/meta.json" ] && grep -q '"waterline"' "$meta" && ! grep -q '"waterline"' "$out/meta.json" \
+     && [ "$(grep '"source"' "$meta" | tr -d ' ,')" = "$(grep '"source"' "$out/meta.json" | tr -d ' ,')" ]; then
+    cp "$meta" "$out/meta.json"
+  fi
   [ -f "$out/meta.json" ] || { [ -f "$AQUA/wallpapers/meta/$name.json" ] && cp "$AQUA/wallpapers/meta/$name.json" "$out/meta.json"; } || true
 done
 ls "$DATA"/aqua/wallpapers/*/day.jpg &>/dev/null || warn "No wallpapers yet: put a photo in $DATA/aqua/wallpapers/src/ and re-run."

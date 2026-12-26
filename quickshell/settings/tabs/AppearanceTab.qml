@@ -255,7 +255,7 @@ ColumnLayout {
                         wrapMode: Text.Wrap; Layout.preferredWidth: 600 }
             }
         }
-        SettingRow { key: "wallpaperLayout"; label: "Fit and framing"; stacked: true
+        SettingRow { key: "wallpaperLayout"; label: "Fit, framing and water"; stacked: true
             description: Wallpapers.current
                 ? "How " + (Config.data.wallpaper === "auto" ? "the wallpaper showing now (" + Wallpapers.label(Wallpapers.current) + ")" : "this wallpaper") + " sits on the screen. In Fill, drag the picture to choose what stays in view and scroll to zoom. Each wallpaper keeps its own."
                 : "Pick a wallpaper first."
@@ -266,7 +266,17 @@ ColumnLayout {
                 // what you're editing: applied to the screen a moment after you stop
                 property string entry: Wallpapers.current
                 property var edit: Wallpapers.layoutOf(entry)
-                onEntryChanged: edit = Wallpapers.layoutOf(entry)
+                onEntryChanged: { edit = Wallpapers.layoutOf(entry); takeWater() }
+                // where its water starts (Wallpapers.waterOf): your own choice,
+                // or null for whatever the wallpaper says
+                property var water: null
+                readonly property var says: typeof Wallpapers.meta.waterline === "number" ? Wallpapers.meta.waterline : null
+                readonly property var sea: water === null ? says : water
+                readonly property bool lined: sea !== null && sea > 0
+                function takeWater() { const v = (Config.data.wallpaperWater || {})[entry]; water = typeof v === "number" ? v : null }
+                Component.onCompleted: takeWater()
+                function setSea(v) { water = v; pour.restart() }
+                Timer { id: pour; interval: 250; onTriggered: Wallpapers.setWater(framing.entry, framing.water) }
                 function change(k, v) {
                     const e = Object.assign({}, edit); e[k] = v; edit = e
                     commit.restart()
@@ -274,6 +284,7 @@ ColumnLayout {
                 Timer { id: commit; interval: 350; onTriggered: Wallpapers.setLayout(framing.entry, framing.edit) }
                 Connections {      // edited elsewhere (or reset): follow
                     target: Config.data
+                    function onWallpaperWaterChanged() { if (!pour.running && !lineMa.pressed) framing.takeWater() }
                     function onWallpaperLayoutsChanged() { if (!commit.running && !pan.active) framing.edit = Wallpapers.layoutOf(framing.entry) }
                 }
                 readonly property var scr: Quickshell.screens.length ? Quickshell.screens[0] : null
@@ -319,7 +330,7 @@ ColumnLayout {
                     DragHandler {
                         id: pan
                         target: null
-                        enabled: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
+                        enabled: !lineMa.containsMouse && !lineMa.pressed && framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
                         cursorShape: active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         property var from: null
                         onActiveChanged: if (active) from = { x: framing.edit.x, y: framing.edit.y }
@@ -338,6 +349,45 @@ ColumnLayout {
                         enabled: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
                         onWheel: ev => framing.change("zoom", Math.max(1, Math.min(4, framing.edit.zoom * (ev.angleDelta.y > 0 ? 1.08 : 1 / 1.08))))
                     }
+                    // the water: a tint over it, and its surface to drag
+                    Item {
+                        id: tide
+                        anchors.fill: parent
+                        visible: shot.ready && framing.sea !== null && framing.sea >= 0
+                        readonly property real at: framing.lined ? (shot.pic.y + framing.sea * shot.pic.height) * box.k : 0
+                        readonly property real y0: Math.max(0, Math.min(box.height, at))
+                        Rectangle {
+                            y: tide.y0; width: parent.width; height: parent.height - y
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: Qt.rgba(0.3, 0.85, 1, 0.38) }
+                                GradientStop { position: 1; color: Qt.rgba(0, 0.45, 0.9, 0.22) }
+                            }
+                        }
+                        Item {
+                            visible: framing.lined
+                            y: Math.max(12, Math.min(box.height - 12, tide.at)) - height / 2
+                            width: parent.width; height: 24
+                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: lineMa.containsMouse || lineMa.pressed ? 3 : 2; color: "white" }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: grip.implicitWidth + 20; height: 22; radius: Theme.r(11)
+                                color: Theme.accent; border.width: 1; border.color: "white"
+                                Text { id: grip; anchors.centerIn: parent; text: "Water starts here"; color: Theme.onAccent; font.pixelSize: 11; font.bold: true }
+                            }
+                            MouseArea {
+                                id: lineMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                preventStealing: true
+                                cursorShape: Qt.SizeVerCursor
+                                onPositionChanged: m => {
+                                    if (!pressed || shot.pic.height < 1) return
+                                    const y = Math.max(0, Math.min(box.height, mapToItem(box, m.x, m.y).y)) / box.k
+                                    framing.setSea(Math.max(0.01, Math.min(0.99, (y - shot.pic.y) / shot.pic.height)))
+                                }
+                            }
+                        }
+                    }
                     // thirds, while you drag
                     Repeater {
                         model: 4
@@ -354,7 +404,7 @@ ColumnLayout {
                     }
                     Rectangle {
                         anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
-                        visible: pan.enabled
+                        visible: framing.edit.fit !== "stretch" && framing.edit.fit !== "tile"
                         width: hint.implicitWidth + 16; height: 24; radius: Theme.r(12)
                         color: Qt.rgba(0, 0, 0, 0.45)
                         Text { id: hint; anchors.centerIn: parent; text: "Drag to move · scroll to zoom"; color: "white"; font.pixelSize: 11 }
@@ -377,6 +427,24 @@ ColumnLayout {
                         text: "Reset"; glyph: "󰑓"
                         onClicked: { framing.edit = { fit: "fill", x: 0.5, y: 0.5, zoom: 1 }; commit.restart() }
                     }
+                }
+                Row {
+                    spacing: 6
+                    StudioButton { glyph: "󰁨"; text: "Automatic"; primary: framing.water === null; onClicked: framing.setSea(null) }
+                    StudioButton { glyph: "󰖌"; text: "Water line"; primary: framing.water !== null && framing.water > 0
+                        onClicked: if (!(framing.water > 0)) framing.setSea(framing.says > 0 ? framing.says : 0.6) }
+                    StudioButton { glyph: "󰈺"; text: "All underwater"; primary: framing.water === 0; onClicked: framing.setSea(0) }
+                    StudioButton { glyph: "󰖭"; text: "No water"; primary: framing.water !== null && framing.water < 0; onClicked: framing.setSea(-1) }
+                }
+                Label {
+                    size: 12; color: Theme.textDim
+                    Layout.preferredWidth: 520; wrapMode: Text.Wrap
+                    readonly property real y0: tide.at / box.height
+                    text: framing.sea === null ? "Nobody has said where this picture's water is, so the fish use the lower half of the screen."
+                        : framing.sea < 0 ? "No fish or jellyfish on this wallpaper."
+                        : framing.sea === 0 ? "The fish use the whole screen."
+                        : !Wallpapers.deepEnough(y0, framing.sh) ? "Too little water in view for fish. Drag the line up if there's more."
+                        : "Drag the line to the water's surface. Fish, light and bubbles stay below it."
                 }
             }
         }

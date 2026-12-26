@@ -39,10 +39,14 @@ PanelWindow {
     readonly property real dockRight: dock ? (sw + Ui.dockSpan) / 2 : 0
     readonly property real dockTop: sh - 80
     readonly property real floor: sh - 3
-    // the water: from the wallpaper's waterline down, when it has a deep
-    // enough one; otherwise the lower part of the screen
-    readonly property real shore: { const w = Wallpapers.meta.waterline; return w > 0 && w * sh < sh - 260 ? w * sh : -1 }
-    readonly property real seaTop: shore > 0 ? shore + 24 : sh * 0.45
+    // The water, as this screen's wallpaper shows it. A wallpaper that
+    // doesn't say has the lower part of the screen; one without water, or
+    // with too little of it, has no fish and no jellyfish (`wet`).
+    readonly property var surface: { const s = Wallpapers.surfaces[modelData ? modelData.name : ""]; return s === undefined ? null : s }
+    readonly property bool wet: surface === null || Wallpapers.deepEnough(surface, sh)
+    readonly property real shore: surface !== null && surface > 0 && surface < 1 ? surface * sh : -1
+    readonly property real seaTop: surface === null ? sh * 0.45 : Math.max(56, shore + 24)
+    onWetChanged: if (!wet) { over = null; held = null; pressed = null; fx.food = [] }
     readonly property real seaBottom: sh - (dock ? 90 : 20)
     function rnd(a, b) { return a + Math.random() * (b - a) }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)) }
@@ -110,7 +114,7 @@ PanelWindow {
         else if (p) p.poke()
     }
     // a click in the water is supper
-    function feed(x, y) { if (y > seaTop && school.count) { fx.drop(x, y); awake = 9 } }
+    function feed(x, y) { if (wet && y > seaTop && school.count) { fx.drop(x, y); awake = 9 } }
 
     // Let go: it falls, bounces off the walls, and lands on the dock or the
     // floor. `base` is where its feet are. True once it has come to rest.
@@ -139,6 +143,12 @@ PanelWindow {
         if (it.vy > 200 && shore > 0) splash(it.x + it.width / 2)
         it.vy = Math.min(it.vy, 260) * 0.6; it.vx *= 0.4
         return true
+    }
+    // Keeps a swimmer in the water. When the water itself moved (another
+    // wallpaper), it swims there.
+    function within(y, h, dt) {
+        const c = clamp(y, seaTop, Math.max(seaTop, seaBottom - h))
+        return Math.abs(c - y) < 6 ? c : y + (c - y) * Math.min(1, dt * 2.5)
     }
     function splash(x) { fx.burst("bubble", x, shore + 14, 7); Sound.play("bubble", 0.7) }
     function sway() { return clamp(hvx * 0.03, -34, 34) }
@@ -183,7 +193,7 @@ PanelWindow {
     //    keeps still, and scatter from one that doesn't ──────────────────
     Repeater {
         id: school
-        model: pets.on("fish") ? 4 : 0
+        model: pets.on("fish") && pets.wet ? 4 : 0
         Item {
             id: swimmer
             required property int index
@@ -227,7 +237,7 @@ PanelWindow {
                 }
                 t += dt
                 const cx = x + width / 2, cy = y + height / 2, top = kind[2]
-                let wx = (ltr ? 1 : -1) * top * (1 + 0.25 * Math.sin(t * 2.1)), wy = pets.clamp((lane + Math.sin(t * 0.7) * 10 - y) * 1.2, -40, 40), pull = 3
+                let wx = (ltr ? 1 : -1) * top * (1 + 0.25 * Math.sin(t * 2.1)), wy = pets.clamp((pets.clamp(lane, pets.seaTop + 12, pets.seaBottom - height) + Math.sin(t * 0.7) * 10 - y) * 1.2, -40, 40), pull = 3
                 const inWater = pets.here && pets.py > pets.seaTop && pets.py < pets.seaBottom
                 const gap = Math.hypot(pets.px - cx, pets.py - cy)
                 const f = fx.nearest(cx, cy)
@@ -244,7 +254,7 @@ PanelWindow {
                     wx = pets.clamp(tx * 1.4, -top * 1.5, top * 1.5); wy = pets.clamp(ty * 1.4, -70, 70); lane = y
                 }
                 vx += (wx - vx) * Math.min(1, dt * pull); vy += (wy - vy) * Math.min(1, dt * pull)
-                x += vx * dt; y = pets.clamp(y + vy * dt, pets.seaTop, pets.seaBottom - height)
+                x += vx * dt; y = pets.within(y + vy * dt, height, dt)
                 if (Math.abs(vx) > 14) ltr = vx > 0
                 body.rotation = pets.clamp(vy * 0.25, -24, 24) * (ltr ? 1 : -1)
                 body.advance(dt * pets.clamp(Math.hypot(vx, vy) / 60, 0.6, 3))
@@ -258,7 +268,7 @@ PanelWindow {
     //    sinks. Come slowly and it stays; rush it and it's gone ──────────
     Item {
         id: jelly
-        visible: pets.on("jellyfish")
+        visible: pets.on("jellyfish") && pets.wet
         width: bell.width; height: bell.height
         x: pets.sw * 0.7; y: (pets.seaTop + pets.seaBottom) / 2
         rotation: pets.held === jelly ? pets.sway() : pets.clamp(vx * 0.25, -22, 22)
@@ -297,7 +307,7 @@ PanelWindow {
             vx *= 1 - 0.7 * dt; vy *= 1 - 0.9 * dt
             x = pets.clamp(x + vx * dt, 10, pets.sw - width - 10)
             const ny = y + vy * dt
-            y = pets.clamp(ny, pets.seaTop, Math.max(pets.seaTop, pets.seaBottom - height))
+            y = pets.within(ny, height, dt)
             if (y !== ny) vy *= 0.5
         }
         // it lights up when touched

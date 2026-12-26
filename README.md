@@ -303,8 +303,8 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   *Show all* card; thumbnails are small copies made once in the background
   (`~/.cache/aqua/wallpaper-thumbs`). They're used as they are, with
   no time-of-day versions, since grading a whole folder would take hours.
-- **Fit and framing.** Settings › Appearance › Fit and framing lays out the
-  wallpaper showing now, and each wallpaper keeps its own layout:
+- **Fit and framing.** Settings › Appearance › Fit, framing and water lays out
+  the wallpaper showing now, and each wallpaper keeps its own layout:
   - *Fill* (the default) covers the screen. Drag the picture in the preview
     to choose what stays in view, and scroll or use the slider to zoom.
   - *Fit* shows the whole picture (a panorama stays a panorama) on a blurred
@@ -316,6 +316,12 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   The preview is the screen shrunk, drawn by the same component as the
   desktop (`components/WallpaperImage.qml`), so it matches exactly. The lock
   and login screens use the layout too.
+- **Water.** Below that preview you say where the picture's water is: drag the
+  line to its surface, or pick *All underwater* or *No water*. The fish, the
+  jellyfish, the light and the bubbles keep to it, and it moves with the
+  picture. *Automatic* takes the `waterline` in the set's `meta.json` (0–1 down
+  the picture, 0 = all underwater, -1 = none); without one, the fish use the
+  lower half of the screen and the light leaves the picture alone.
 - **Time of day off.** *Change with the time of day* off keeps the daytime
   version all day.
 - **GIFs and videos.** A GIF, an animated WebP or a video (mp4, webm, mkv,
@@ -909,7 +915,8 @@ bounce off the walls, land on the dock or the floor, and fish splash back into
 the water. While music plays, the penguin, the blob and the frog dance.
 With Reduced effects they rest, and wake up for a few seconds when touched.
 
-On a wallpaper without water, the swimmers use the lower part of the screen.
+The swimmers keep to the wallpaper's water (see *Water* under the wallpaper);
+with none, or too little to swim in, they stay away.
 The animals are from Microsoft's Fluent Emoji (MIT, see `NOTICE`), with the
 cat's jump reshaped from its standing frames; the blob is AQUA's own.
 

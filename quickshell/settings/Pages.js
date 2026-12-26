@@ -41,7 +41,7 @@ var entries = [
     ["about", 0, "whatsNew", "What's new", "changelog release notes version history"],
     ["appearance", 0, "wallpaperColours", "Colours from the wallpaper", "material you dynamic colour color palette match accent matugen pywal"],
     ["appearance", 0, "wallpaper", "Wallpaper", "background rotate collection gif video animated live moving mp4 webm"],
-    ["appearance", 0, "wallpaperLayout", "Fit and framing", "fill fit stretch center centre tile zoom crop position wide panorama scale"],
+    ["appearance", 0, "wallpaperLayout", "Fit, framing and water", "water waterline underwater sea ocean fish fill fit stretch center centre tile zoom crop position wide panorama scale"],
     ["appearance", 0, "wallpaperFolder", "Wallpaper folder", "wallpapers directory images pictures background"],
     ["appearance", 0, "rotate", "Change wallpaper every", "rotate hours"],
     ["appearance", 0, "weatherReactive", "Wallpaper follows the weather", "rain snow sky"],

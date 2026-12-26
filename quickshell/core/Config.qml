@@ -56,6 +56,10 @@ Singleton {
             // how each wallpaper sits on screen, by its name or path:
             // { fit: fill|fit|stretch|center|tile, x, y (0–1), zoom }. Missing = fill, centred.
             property var wallpaperLayouts: ({})
+            // where each wallpaper's water starts, by its name or path: 0–1 down
+            // the picture, 0 = all underwater, -1 = no water. Missing = what its
+            // meta.json says.
+            property var wallpaperWater: ({})
             property bool wallpaperDaylight: true  // dawn/day/dusk/night versions; off = always day
             property bool weatherReactive: true
             property real animationIntensity: 1.0     // 0 = still, 1 = normal, 2 = maximal

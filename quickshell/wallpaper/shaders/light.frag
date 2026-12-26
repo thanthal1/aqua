@@ -9,7 +9,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     float time;
-    float waterline;   // 0..1 from top; < 0 disables the underwater effects
+    float waterline;   // 0..1 from top; < 0: all underwater; >= 1: no water
     float daylight;
     float aspect;
     float strength;
@@ -41,7 +41,7 @@ void main() {
     vec3 light = vec3(0.0);
     float day = mix(0.35, 1.0, daylight);
 
-    if (waterline >= 0.0) {
+    if (waterline < 1.0) {
         float depth = uv.y - waterline;
         float wavy = waterline + 0.006 * sin(p.x * 14.0 + time * 1.3) + 0.004 * sin(p.x * 31.0 - time * 2.1);
         float under = smoothstep(wavy, wavy + 0.04, uv.y);

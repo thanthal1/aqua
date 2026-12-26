@@ -3,6 +3,17 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## Unreleased
+
+- **Tell AQUA where a wallpaper's water is.** Settings › Appearance › Fit,
+  framing and water: drag a line to the water's surface, or choose All
+  underwater or No water. The fish, the jellyfish, the light on the water and
+  the bubbles keep to it, on each wallpaper separately.
+- The water, the sparkles and the splashes now stay with the picture when you
+  zoom or move it, and each screen goes by its own wallpaper.
+- The two photos that come with AQUA know their water: the wreck is all
+  underwater, and Lofoten's is too shallow for fish.
+
 ## v0.2.10
 
 - **New desktop pets.** Animated, glossy animals (Microsoft's Fluent Emoji)

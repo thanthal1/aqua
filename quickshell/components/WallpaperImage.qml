@@ -65,6 +65,9 @@ Item {
         if (fit === "center") return zoom / dpr
         return Math.max(width / iw, height / ih) * zoom
     }
+    // where the picture is on the screen
+    readonly property rect pic: fills ? Qt.rect(0, 0, width, height)
+        : Qt.rect((width - natural.width * scaleTo) * fx, (height - natural.height * scaleTo) * fy, natural.width * scaleTo, natural.height * scaleTo)
     clip: true
 
     // the blurred copy behind fit and center: the picture itself, shrunk,

@@ -118,6 +118,29 @@ Singleton {
         else all[entry] = clean
         Config.set("wallpaperLayouts", all)
     }
+    // Where a wallpaper's water starts: 0–1 down the picture, 0 when all of it
+    // is underwater, -1 for no water, null when nobody has said.
+    function waterOf(entry, m) {
+        const own = (Config.data.wallpaperWater || {})[entry]
+        const v = typeof own === "number" ? own : m ? m.waterline : undefined
+        return typeof v === "number" ? v : null
+    }
+    function setWater(entry, v) {       // null: back to what the wallpaper says
+        if (!entry) return
+        const all = Object.assign({}, Config.data.wallpaperWater || {})
+        if (v === null) delete all[entry]; else all[entry] = Math.round(v * 1000) / 1000
+        Config.set("wallpaperWater", all)
+    }
+    // The same for each screen as it is now, framing and all, told by its
+    // wallpaper (wallpaper/Wallpaper.qml): 0–1 down the screen, below 0 all
+    // underwater, 1 and up no water, null when nobody has said.
+    property var surfaces: ({})
+    function tell(screenName, y) {
+        if (surfaces[screenName] === y) return
+        const all = Object.assign({}, surfaces); all[screenName] = y; surfaces = all
+    }
+    // fish need some depth to swim in
+    function deepEnough(y, height) { return y < 1 && (1 - Math.max(0, y)) * height > 230 }
     // a still picture of what's showing: the wallpaper itself, or a frame of it
     function still(phase) {
         if (!current) return ""
@@ -385,7 +408,7 @@ Singleton {
     onWatchedFolderChanged: { folderImages = []; folderScan.running = true }
 
     // ── the collection's water effects ───────────────────────────────────
-    readonly property var defaultMeta: ({ waterline: -1, glints: [], spouts: [], bubbleZone: [0, 0.6, 1, 1], swimZone: [0, 0.7, 1, 0.93] })
+    readonly property var defaultMeta: ({ glints: [], spouts: [] })
     property var meta: defaultMeta
     onFolderChanged: meta = defaultMeta     // until (and unless) its meta.json loads
 

@@ -64,10 +64,27 @@ PanelWindow {
     property bool playful: false
     Timer { id: playEnds; interval: 2600; onTriggered: win.playful = false }
     function play() { if (Theme.animate && !emits) { playful = true; playEnds.restart() } }
-    function zx(z) { return z[0] * width }
-    function zy(z) { return z[1] * height }
-    function zw(z) { return (z[2] - z[0]) * width }
-    function zh(z) { return (z[3] - z[1]) * height }
+    // Where the picture is on the screen, so that what belongs to a spot in it
+    // (its water, spouts and glints) stays there however it's framed. While
+    // the next one loads, the last one's place stands.
+    property rect pic: Qt.rect(0, 0, width, height)
+    readonly property WallpaperImage front: flip ? imgB : imgA
+    readonly property rect placed: front.ready ? front.pic : Qt.rect(0, 0, 0, 0)
+    onPlacedChanged: if (placed.width > 0) pic = placed
+    // the water's surface, down the screen: see Wallpapers.surfaces
+    readonly property var water: Wallpapers.waterOf(entry, meta)
+    readonly property var surface: {
+        if (water === null) return null
+        if (water < 0) return 2
+        const y = (pic.y + water * pic.height) / Math.max(1, height)
+        return water === 0 || y <= 0 ? -0.1 : y >= 1 ? 2 : y
+    }
+    onSurfaceChanged: tell.restart()
+    Component.onCompleted: tell.restart()
+    Timer { id: tell; interval: 60; onTriggered: if (win.modelData) Wallpapers.tell(win.modelData.name, win.surface) }
+    readonly property bool deep: surface !== null && surface < 0
+    // above the water, for the fireflies (none in a picture taken under it)
+    readonly property real sky: height * Math.max(0.3, (surface !== null && surface > 0 && surface < 1 ? surface : 0.7) - 0.05)
 
     Timer {
         // eco (and Power saver): the light drifts at 8 frames a second
@@ -116,7 +133,7 @@ PanelWindow {
             anchors.fill: parent
             blending: true
             property real time: win.t
-            property real waterline: win.meta.waterline === undefined ? -1 : win.meta.waterline
+            property real waterline: win.surface === null ? 2 : win.surface
             property real daylight: Daylight.daylight
             property real aspect: width / Math.max(1, height)
             property real strength: Theme.perf === "eco" ? 0.6 : 1.0
@@ -132,8 +149,12 @@ PanelWindow {
     // bubbles rising inside the underwater zone, fading as they near the surface
     Item {
         id: bubbleZone
-        x: win.zx(win.meta.bubbleZone); y: win.zy(win.meta.bubbleZone)
-        width: win.zw(win.meta.bubbleZone); height: win.zh(win.meta.bubbleZone)
+        width: win.width
+        y: win.deep ? 0 : win.surface === null || win.surface >= 1 ? win.height * 0.6 : Math.min(win.height, win.surface * win.height + 0.045 * win.pic.height)
+        height: win.height - y
+        // a taller zone holds each bubble longer: fewer of them, so there
+        // are never more on the screen; and none in a puddle
+        readonly property real rate: height < 60 ? 0 : Math.min(1, win.height * 0.42 / height)
     }
     // the style's particles: bubbles rising in the underwater zone (AQUA),
     // embers rising off the whole screen, leaves drifting down, or slow motes
@@ -145,7 +166,7 @@ PanelWindow {
         enabled: win.emits
         x: win.inZone ? bubbleZone.x : 0; width: win.inZone ? bubbleZone.width : win.width
         y: win.falling ? -40 : win.inZone ? bubbleZone.y + bubbleZone.height - 20 : win.height - 20; height: 20
-        emitRate: ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
+        emitRate: (win.inZone ? bubbleZone.rate : 1) * ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
         lifeSpan: win.inZone ? bubbleZone.height / 55 * 1000 : win.falling ? win.height / (win.pkind === "petals" ? 24 : 38) * 1000 : win.height / (win.pkind === "facets" ? 22 : 70) * 1000
         lifeSpanVariation: 1500
         size: win.falling ? (win.pkind === "petals" ? 16 : 26) : win.pkind === "embers" ? 8 : win.pkind === "facets" ? 16 : 10
@@ -176,7 +197,7 @@ PanelWindow {
             required property var modelData
             system: ps; group: "drop"
             enabled: win.emits
-            x: modelData[0] * win.width - 20; y: modelData[1] * win.height - 10
+            x: win.pic.x + modelData[0] * win.pic.width - 20; y: win.pic.y + modelData[1] * win.pic.height - 10
             width: 40; height: 20
             emitRate: 9 * win.motion
             lifeSpan: 1600; lifeSpanVariation: 400
@@ -194,7 +215,7 @@ PanelWindow {
         readonly property real ceiling: win.inZone ? bubbleZone.y : 0
         readonly property real tall: win.inZone ? bubbleZone.height : win.height
         clock: win.clock; on: win.drifts; keep: Theme.perf === "balanced" && Theme.animate
-        rate: ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
+        rate: (win.inZone ? bubbleZone.rate : 1) * ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
         life: tall / speed
         most: turning ? 1 : 3; spread: 70
         size: ({ bubbles: 36, embers: 18, leaves: 36, petals: 24, motes: 24, facets: 20 })[win.pkind] || 26
@@ -218,15 +239,15 @@ PanelWindow {
             source: specks.source
             place: (p, age, r) => {
                 const a = (180 + r[1] * 140) * Math.PI / 180, v = 70 + r[2] * 180
-                return [modelData[0] * win.width + (r[0] - 0.5) * 40 + Math.cos(a) * v * age,
-                        modelData[1] * win.height + Math.sin(a) * v * age + 210 * age * age, 1 - 0.5 * p, Math.min(1, p * 8, (1 - p) * 4), 0]
+                return [win.pic.x + modelData[0] * win.pic.width + (r[0] - 0.5) * 40 + Math.cos(a) * v * age,
+                        win.pic.y + modelData[1] * win.pic.height + Math.sin(a) * v * age + 210 * age * age, 1 - 0.5 * p, Math.min(1, p * 8, (1 - p) * 4), 0]
             }
         }
     }
     Drift {
-        clock: win.clock; on: win.drifts && Daylight.daylight < 0.3; keep: drift.keep
+        clock: win.clock; on: win.drifts && !win.deep && Daylight.daylight < 0.3; keep: drift.keep
         rate: 2.5; life: 7; size: 20; strength: 0.9; source: "../assets/glow.svg"
-        place: (p, age, r) => [r[0] * win.width + Math.sin(age * 0.8 + r[2] * 6.3) * 45, r[1] * win.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05) + Math.cos(age * 0.6 + r[3] * 6.3) * 35,
+        place: (p, age, r) => [r[0] * win.width + Math.sin(age * 0.8 + r[2] * 6.3) * 45, r[1] * win.sky + Math.cos(age * 0.6 + r[3] * 6.3) * 35,
                                1, Math.min(1, p * 6, (1 - p) * 6), 0]
     }
 
@@ -238,8 +259,8 @@ PanelWindow {
             required property int index
             source: "../assets/sparkle.svg"
             width: 90; height: 90
-            x: modelData[0] * win.width - width / 2
-            y: modelData[1] * win.height - height / 2
+            x: win.pic.x + modelData[0] * win.pic.width - width / 2
+            y: win.pic.y + modelData[1] * win.pic.height - height / 2
             sourceSize: Qt.size(180, 180)
             // a quick flash every few seconds, each at its own pace
             readonly property real beat: Theme.ambient ? win.clock % (6.65 + index * 1.7) - 1.5 - index * 1.7 : -1
@@ -253,8 +274,8 @@ PanelWindow {
     Emitter {
         system: ps; group: "firefly"
         anchors { left: parent.left; right: parent.right }
-        y: 0; height: parent.height * Math.max(0.3, (win.meta.waterline > 0 ? win.meta.waterline : 0.7) - 0.05)
-        enabled: win.emits && Daylight.daylight < 0.3
+        y: 0; height: win.sky
+        enabled: win.emits && !win.deep && Daylight.daylight < 0.3
         emitRate: 2.5; lifeSpan: 7000; lifeSpanVariation: 3000
         size: 12; sizeVariation: 10
         velocity: PointDirection { xVariation: 15; yVariation: 10 }
