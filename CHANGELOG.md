@@ -3,7 +3,7 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
-## Unreleased
+## v0.2.11
 
 - **Tell AQUA where a wallpaper's water is.** Settings › Appearance › Fit,
   framing and water: drag a line to the water's surface, or choose All
