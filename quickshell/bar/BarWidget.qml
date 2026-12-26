@@ -209,7 +209,7 @@ Item {
                     Glyph {
                         text: Weather.glyph; size: 18
                         color: Weather.kind === "sun" ? Theme.sunGold : Theme.ice
-                        rotation: Weather.kind === "sun" ? Theme.beat * 15 % 360 : 0
+                        rotation: Weather.kind === "sun" ? Ui.barBeat * 15 % 360 : 0
                     }
                     Label { text: Weather.temp; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
                 }

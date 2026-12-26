@@ -2,9 +2,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The pointer over the desktop, fed by the clear layer over the wallpaper. The pets'
-// own window takes no input, so the wallpaper asks `host` (pets/Pets.qml)
-// first: a press on a pet is the pet's, anything else is the wallpaper's.
+// The pointer over the desktop, fed by the clear layer over the wallpaper
+// (wallpaper/Wallpaper.qml). It asks `host` (pets/Pets.qml) first: a press on
+// a pet is the pet's, anything else is the wallpaper's.
 Singleton {
     property real x: 800
     property real y: 500

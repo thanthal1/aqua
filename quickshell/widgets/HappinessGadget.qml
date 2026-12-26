@@ -38,8 +38,8 @@ Gadget {
         Text {
             anchors.centerIn: parent; anchors.verticalCenterOffset: 6
             text: g.face; font.family: "Noto Color Emoji"; font.pixelSize: 54
-            SequentialAnimation on rotation { running: Theme.desktopAmbient; loops: Animation.Infinite
-                NumberAnimation { to: 6; duration: 1400; easing.type: Easing.InOutSine } NumberAnimation { to: -6; duration: 1400; easing.type: Easing.InOutSine } }
+            Loop { id: tilt; on: Theme.desktopAmbient; period: 2800; at: 0.25 }
+            rotation: 12 * tilt.wave - 6
         }
     }
     AeroBody {

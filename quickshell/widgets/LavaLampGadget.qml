@@ -15,7 +15,7 @@ Gadget {
     width: 110; height: 250
     glass: false
     property real t: 0
-    NumberAnimation on t { from: 0; to: 1000; duration: 1000000; loops: Animation.Infinite; running: Theme.desktopAmbient }
+    OnBeat { on: Theme.desktopAmbient; every: Theme.perf === "max" ? 1 : 2; onStepped: dt => g.t = (g.t + dt) % 1000 }
     // cap
     Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 50; height: 26; radius: Theme.r(10)
         gradient: Gradient { GradientStop { position: 0; color: "#E0F0F8" } GradientStop { position: 1; color: "#7AA0B8" } } }

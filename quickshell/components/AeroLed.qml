@@ -8,13 +8,8 @@ Item {
     property bool on: true
     property bool blink: false
     width: 9; height: 9
-    property real level: on ? 1 : 0.18
-    SequentialAnimation on level {
-        running: led.on && led.blink && Theme.ambient
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.25; duration: 650; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: 650; easing.type: Easing.InOutSine }
-    }
+    Loop { id: pulse; on: led.on && led.blink && Theme.desktopAmbient && led.visible; period: 1300 }
+    readonly property real level: !on ? 0.18 : blink ? 1 - 0.75 * pulse.wave : 1
     Rectangle {   // halo
         anchors.centerIn: parent
         width: parent.width * 3.2; height: width; radius: Theme.r(width / 2)

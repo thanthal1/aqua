@@ -34,15 +34,15 @@ Item {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
                 height: parent.height / 2; radius: Theme.r(6); color: Qt.rgba(1, 1, 1, 0.45)
             }
-            // charging bubbles
+            // charging bubbles, none once it's full
             Repeater {
-                model: b.charging && Theme.animate ? 4 : 0
+                model: b.charging && b.dev.state === UPowerDeviceState.Charging && Theme.animate ? 4 : 0
                 Rectangle {
                     required property int index
                     width: 4; height: 4; radius: Theme.r(2)
                     color: Qt.rgba(1, 1, 1, 0.85)
                     x: 6 + index * (liquid.width - 12) / 4
-                    readonly property real rise: Theme.beat * 1000 / (1300 + index * 260) % 1
+                    readonly property real rise: Ui.barBeat * 1000 / (1300 + index * 260) % 1
                     y: liquid.height - (liquid.height + 4) * rise
                 }
             }

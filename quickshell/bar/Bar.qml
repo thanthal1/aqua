@@ -41,9 +41,11 @@ PanelWindow {
 
     // auto-hide: shown while the pointer is on it (or on the edge strip that
     // stays behind), and while something it opened is open
-    readonly property bool shown: !autoHide || hover.hovered || holdOpen.running || Ui.control || Ui.calendar || Ui.launcher
+    // over the glass itself, or over one of its buttons (which take the hover)
+    readonly property bool pointed: hover.hovered || within.hovered
+    onPointedChanged: { Ui.barHover = pointed; if (!pointed && autoHide) holdOpen.restart() }
+    readonly property bool shown: !autoHide || pointed || holdOpen.running || Ui.control || Ui.calendar || Ui.launcher
     onShownChanged: if (!shown) holdOpen.stop()
-    Connections { target: hover; function onHoveredChanged() { if (!hover.hovered && bar.autoHide) holdOpen.restart() } }
     Timer { id: holdOpen; interval: 700 }
 
     // compositor blur only behind the glass itself
@@ -59,9 +61,9 @@ PanelWindow {
         y: bar.bottom ? bar.height - height : 0
         HoverHandler { id: hover }
     }
-
     Item {
     id: shelf
+    HoverHandler { id: within }
     width: bar.width; height: bar.height
     y: bar.shown ? 0 : (bar.bottom ? 1 : -1) * (bar.margin + bar.barH + 24)
     Behavior on y { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
@@ -139,7 +141,7 @@ PanelWindow {
                 c.beginPath(); c.arc(width / 2, height / 2, r, 0, Math.PI * 2); c.stroke()
             }
             // painted once, then turned: a turn every 6 seconds
-            rotation: -Theme.beat * 60 % 360
+            rotation: -Ui.barBeat * 60 % 360
         }
         // the AQUA mark: a droplet/leaf
         Glyph {

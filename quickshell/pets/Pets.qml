@@ -1,13 +1,13 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import qs.core
 import qs.services
 
-// Desktop creatures. One full-screen Bottom-layer surface (above the
-// wallpaper and gadgets, under every window) with an empty input mask: the
-// wallpaper hands on the presses that land on a pet (core/Pointer.qml). The
-// notification robot lives in pets/Robot.qml, on the notification layer.
+// Desktop creatures, drawn in the wallpaper's own layer: a second layer the
+// size of the screen would have niri draw everything twice (core/Beat.qml).
+// They take no input; the wallpaper hands on the presses that land on one
+// (core/Pointer.qml). The notification robot lives in pets/Robot.qml, on the
+// notification layer.
 // Each one can be switched off in Settings (settings.json -> pets).
 //
 // Everyone belongs somewhere: the fish and the jellyfish in the wallpaper's
@@ -18,19 +18,9 @@ import qs.services
 //
 // A pet that can be touched has poke(), and rub() if it likes being stroked.
 // One that can be picked up has `air`, vx, vy and carry(dt).
-PanelWindow {
+Item {
     id: pets
-    required property var modelData
-    screen: modelData
-    readonly property bool primary: Quickshell.screens.length < 2 || modelData === Screens.main
-    visible: primary && Theme.animate && ["jellyfish", "fish", "frog", "penguin", "cat", "butterfly", "climber"].some(on)
-
-    WlrLayershell.namespace: "aqua-pets"
-    WlrLayershell.layer: WlrLayer.Bottom
-    exclusionMode: ExclusionMode.Ignore
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-    mask: Region {}
+    required property var modelData     // the screen
 
     readonly property real sw: width
     readonly property real sh: height
@@ -75,8 +65,7 @@ PanelWindow {
     readonly property bool lively: Theme.desktopAmbient || awake > 0
     readonly property bool music: Media.playing && lively
 
-    Component.onCompleted: if (primary) Pointer.host = pets
-    onPrimaryChanged: if (primary) Pointer.host = pets
+    Component.onCompleted: Pointer.host = pets
     Component.onDestruction: if (Pointer.host === pets) Pointer.host = null
 
     function everyone() {
@@ -91,6 +80,7 @@ PanelWindow {
     function pointerMoved(x, y) {
         const d = Math.hypot(x - px, y - py)
         moved += d; px = x; py = y
+        if (d > 1) still = 0
         if (pressed) {
             if (!held && pressed.carry && Math.hypot(x - downX, y - downY) > 7) { held = pressed; held.air = false; hvx = hvy = 0; Sound.play("drop", 0.6) }
             return
@@ -153,18 +143,23 @@ PanelWindow {
     function splash(x) { fx.burst("bubble", x, shore + 14, 7); Sound.play("bubble", 0.7) }
     function sway() { return clamp(hvx * 0.03, -34, 34) }
 
-    // The artwork runs at 24 frames a second, and so does this. Full moves
-    // them more finely, and so does having one in your hand.
-    property real last: 0
-    readonly property bool busy: held !== null || cat.leap > 0 || cat.air || penguin.air || blob.air || jelly.air || fx.live > 0 || awake > 0
+    // They move on the shared beat. One in your hand, or flying from it,
+    // follows more finely.
+    readonly property bool busy: held !== null || cat.leap > 0 || flying || jelly.air || fx.live > 0 || awake > 0
+    readonly property bool flying: cat.air || penguin.air || blob.air
+    readonly property bool fine: held !== null || flying
+    readonly property bool moving: visible && !Session.locked && !Ui.fullscreen && (Theme.desktopAmbient || here && still < 3 || busy)
+    onMovingChanged: if (!moving) penguin.stand()
+    OnBeat { on: pets.moving && !pets.fine; onStepped: dt => pets.step(dt) }
     Timer {
-        interval: Theme.perf === "max" || pets.held || cat.air || penguin.air || blob.air ? 20 : 42
-        running: pets.visible && !Session.locked && !Ui.fullscreen && (Theme.desktopAmbient || pets.here || pets.busy)
+        property real last: 0
+        interval: 16
+        running: pets.moving && pets.fine
         repeat: true
-        onRunningChanged: { pets.last = 0; if (!running) penguin.stand() }
+        onRunningChanged: last = 0
         onTriggered: {
-            const now = Date.now(), dt = pets.last ? Math.min(0.1, (now - pets.last) / 1000) : 0.03
-            pets.last = now
+            const now = Date.now(), dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016
+            last = now
             pets.step(dt)
         }
     }

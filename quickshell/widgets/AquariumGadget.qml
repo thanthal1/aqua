@@ -34,8 +34,8 @@ Gadget {
                 x: 30 + index * 70; y: -20; width: 26; height: tank.height + 40
                 rotation: 14
                 gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, (0.22) * Theme.glassGloss) } GradientStop { position: 1; color: Qt.rgba(1, 1, 1, (0) * Theme.glassGloss) } }
-                SequentialAnimation on opacity { running: Theme.desktopAmbient; loops: Animation.Infinite
-                    NumberAnimation { to: 0.3; duration: 1800 + index * 400 } NumberAnimation { to: 1; duration: 1800 + index * 400 } }
+                Loop { id: ray; on: Theme.desktopAmbient; period: 3600 + index * 800 }
+                opacity: 1 - 0.7 * ray.wave
             }
         }
         // sand + plants
@@ -49,9 +49,8 @@ Gadget {
                 width: 7; height: 40 + (index * 17) % 35; radius: Theme.r(4)
                 color: index % 2 ? Theme.mint : Theme.lime
                 transformOrigin: Item.Bottom
-                SequentialAnimation on rotation { running: Theme.desktopAmbient; loops: Animation.Infinite
-                    NumberAnimation { to: 8; duration: 1500 + index * 300; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: -8; duration: 1500 + index * 300; easing.type: Easing.InOutSine } }
+                Loop { id: sway; on: Theme.desktopAmbient; period: 3000 + index * 600; at: 0.25 }
+                rotation: 16 * sway.wave - 8
             }
         }
         // the fish
@@ -66,9 +65,23 @@ Gadget {
                 property real tx: Math.random() * (tank.width - 70)
                 property real ty: 10 + Math.random() * (tank.height - 70)
                 width: fish.width; height: fish.height
-                x: tx; y: sad ? tank.height - 60 : ty
-                Behavior on x { NumberAnimation { duration: 4200 / swimmer.modelData.speed; easing.type: Easing.InOutSine } }
-                Behavior on y { NumberAnimation { duration: 3600 / swimmer.modelData.speed; easing.type: Easing.InOutSine } }
+                // from where it was (fx, fy) to where it's going, easing in and out
+                readonly property real gy: sad ? tank.height - 60 : ty
+                property real fx: tx
+                property real fy: gy
+                property real gone: 1
+                x: tx; y: gy
+                onGyChanged: if (Theme.desktopAmbient) setOff(); else y = gy
+                function setOff() { fx = x; fy = y; gone = 0 }
+                function ease(p) { return 0.5 - 0.5 * Math.cos(Math.min(1, p) * Math.PI) }
+                OnBeat {
+                    on: Theme.desktopAmbient && swimmer.gone < 1; every: Theme.perf === "max" ? 1 : 2
+                    onStepped: dt => {
+                        swimmer.gone = Math.min(1, swimmer.gone + dt * swimmer.modelData.speed / 4.2)
+                        swimmer.x = swimmer.fx + (swimmer.tx - swimmer.fx) * swimmer.ease(swimmer.gone)
+                        swimmer.y = swimmer.fy + (swimmer.gy - swimmer.fy) * swimmer.ease(swimmer.gone * 4.2 / 3.6)
+                    }
+                }
                 Fish {
                     id: fish
                     width: 46 * swimmer.modelData.size; height: 26 * swimmer.modelData.size
@@ -82,6 +95,7 @@ Gadget {
                         fish.facingLeft = nx < swimmer.tx
                         swimmer.tx = nx
                         swimmer.ty = 10 + Math.random() * (tank.height - 70)
+                        swimmer.setOff()
                     }
                 }
                 MouseArea { id: fma; anchors.fill: parent; hoverEnabled: true }
@@ -115,7 +129,8 @@ Gadget {
                 required property int index
                 source: "../assets/bubble.svg"; width: 8 + index % 3 * 4; height: width; sourceSize: Qt.size(32, 32)
                 x: tank.width - 40 + (index % 2) * 10
-                NumberAnimation on y { from: tank.height; to: -10; duration: 3000 + index * 500; loops: Animation.Infinite; running: Theme.desktopAmbient }
+                Loop { id: up; on: Theme.desktopAmbient; period: 3000 + index * 500; at: index / 6 }
+                y: tank.height - (tank.height + 10) * up.at
             }
         }
     }

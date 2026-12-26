@@ -1,6 +1,6 @@
 import QtQuick
 
-// Bubbles, leaves, embers and the like for Standard effects. A particle
+// Bubbles, leaves, embers and whatever else drifts. A particle
 // system redraws the whole wallpaper at the screen's full rate for as long
 // as one speck is alive. Here everything moves in one step, on the same tick
 // as the moving light, so the bubbles add no redraws of their own; and up to

@@ -38,7 +38,7 @@ Item {
                     color: Theme.alpha(Theme.accent, 0.35)
                     visible: cell.modelData.focused
                     // breathes, a breath every 3.2 seconds
-                    opacity: cell.modelData.focused ? 0.65 - 0.25 * Math.cos(Theme.beat / 3.2 * 2 * Math.PI) : 0.5
+                    opacity: cell.modelData.focused ? 0.65 + 0.25 * Math.cos(Ui.barBeat / 3.2 * 2 * Math.PI) : 0.5
                 }
                 Rectangle {
                     id: sphere

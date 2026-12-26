@@ -76,7 +76,6 @@ ShellRoot {
     Variants { model: Quickshell.screens; ControlCenter {} }
     Variants { model: Quickshell.screens; CalendarPopup {} }
     Variants { model: Quickshell.screens; Osd {} }
-    Variants { model: Quickshell.screens; Pets {} }
     Variants { model: Quickshell.screens; Robot {} }
     Variants { model: Quickshell.screens; CapturePicker {} }
     Variants { model: Quickshell.screens; SessionMenu {} }

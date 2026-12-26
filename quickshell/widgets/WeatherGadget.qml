@@ -28,8 +28,8 @@ Gadget {
         x: g.width * 0.80 - 6; y: -2; width: 16; height: 16
         color: Weather.kind === "sun" ? Theme.sunGold : Weather.rain > 0 ? Theme.accent : Weather.kind === "snow" ? "#FFFFFF" : Theme.sky
         sound: ""; halo: true; mouseArea.enabled: false
-        SequentialAnimation on opacity { running: Theme.desktopAmbient; loops: Animation.Infinite
-            NumberAnimation { to: 0.55; duration: 1400 } NumberAnimation { to: 1; duration: 1400 } }
+        Loop { id: glow; on: Theme.desktopAmbient; period: 2800 }
+        opacity: 1 - 0.45 * glow.wave
     }
     AeroBody {
         y: 30; width: parent.width; height: parent.height - 30

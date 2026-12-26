@@ -8,15 +8,11 @@ Item {
     property color c1: Theme.sunGold
     property color c2: "#FF6A3D"
     property bool facingLeft: false
-    property real wag: 0
+    readonly property real wag: 2 * tail.wave - 1
+    Loop { id: tail; on: Theme.desktopAmbient; period: 520; at: 0.25 }
     property bool sad: false
     width: 60; height: 34
 
-    SequentialAnimation on wag {
-        running: Theme.desktopAmbient; loops: Animation.Infinite
-        NumberAnimation { to: 1; duration: 260; easing.type: Easing.InOutSine }
-        NumberAnimation { to: -1; duration: 260; easing.type: Easing.InOutSine }
-    }
     transform: Scale { origin.x: f.width / 2; xScale: f.facingLeft ? -1 : 1 }
 
     // tail

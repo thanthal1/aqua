@@ -185,6 +185,14 @@ cover most of the screen, Full keeps everything moving, Standard keeps the
 wallpaper moving (slower) while bubbles, gadgets and pets rest, and Reduced
 holds it all still. A full-screen window rests it all at any level.
 
+**One beat.** Any change in any layer makes niri draw the whole screen again,
+so what moves by itself moves together: thirty times a second, on one shared
+clock (`core/Beat.qml`), which stops when nothing needs it. If you add
+something that loops for ever, use `Loop` (a phase from 0 to 1) or `OnBeat` (a
+step), not an endless `NumberAnimation`: while one of those runs, its window
+redraws at the screen's full rate. Hovers, windows opening and anything else
+that ends use ordinary animations, at full speed.
+
 **Nature + tech.** Bubbles, leaves, fish and sky sit beside live data:
 spectrum bars, a speed gauge and a sun-lit globe.
 
@@ -209,6 +217,7 @@ The shell lives in `quickshell/`, entry point `shell.qml`.
 | `Sound` | `pw-play` wrapper with volume and debounce. Silent when sounds are off. |
 | `Ui` | Which popups are open, DnD, gadgets visible. |
 | `Session` | Lock, log out, suspend, reboot, power off. |
+| `Beat`, `OnBeat`, `Loop` | The shared clock for everything that moves by itself, and the two ways to join it. |
 | `Pointer` | Cursor position over the desktop, so pets and the cat can follow it. |
 
 ### Styles
@@ -341,8 +350,9 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   is capped so it never washes the photo out.
 - **Particles.**
   - Bubbles rise from below the waterline and pop at the surface.
-  - Full effects use a particle system. Standard moves them in small groups, in
-    step with the light, so they add no redraws (`wallpaper/Drift.qml`).
+  - They move in step with the light, so they add no redraws
+    (`wallpaper/Drift.qml`). With Standard effects they go in small groups.
+    Only rain, snow and the bubbles from your cursor use a particle system.
   - Droplets spray from the photo's own splash points (`meta.json` spouts).
   - Sparkles glint on its highlights.
   - Fireflies come out at night.
@@ -377,7 +387,7 @@ A floating glass capsule by default. **Settings › Bar & dock** changes it:
 
 The default layout, from left to right:
 
-- a big overhanging **aqua orb** with a spinning conical ring: left-click for
+- a big overhanging **aqua orb** with a conical ring that spins while you point at the bar: left-click for
   the launcher, right-click for the control center;
 - **workspace spheres** (the focused one widens and glows; scroll to switch);
 - the focused window's title;
@@ -894,8 +904,8 @@ built from one kit in `components/`:
 
 ### Pets (`pets/`)
 
-They live on the desktop: the Bottom layer, above the wallpaper and
-gadgets and under every window. The robot is the exception: it announces
+They live in the wallpaper's own layer, under the gadgets and every window, so
+they add no layer for niri to draw. The robot is the exception: it announces
 notifications, so it pops up on the notification layer. Each pet can be
 switched off in Settings › Desktop; right-clicking one opens that page.
 

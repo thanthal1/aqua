@@ -35,7 +35,7 @@ Singleton {
         }
         return out
     }
-    onActiveChanged: if (!active) values = []
+    onActiveChanged: if (!active) { values = []; next = null }
 
     // the fork's spectrum, made at runtime so this file loads without it
     property QtObject pw: null
@@ -48,11 +48,17 @@ Singleton {
     }
     Binding { target: ab.pw; when: ab.pw !== null; property: "node"; value: Audio.sink }
     Binding { target: ab.pw; when: ab.pw !== null; property: "enabled"; value: ab.active }
-    Binding { target: ab.pw; when: ab.pw !== null; property: "frameRate"; value: Math.min(Theme.fps, 45) }
+    Binding { target: ab.pw; when: ab.pw !== null; property: "frameRate"; value: 30 }
     Connections {
         target: ab.pw
         ignoreUnknownSignals: true
-        function onValuesChanged() { if (ab.active) ab.values = ab.pw.values || [] }
+        function onValuesChanged() { if (ab.active) ab.next = ab.pw.values || [] }
+    }
+    // shown on the shared beat, with everything else that moves
+    property var next: null
+    OnBeat {
+        on: ab.active; every: Theme.perf === "max" ? 1 : 2
+        onStepped: { if (ab.next) { ab.values = ab.next; ab.next = null } }
     }
 
     // cava: one line per frame, "12;340;…;" out of 1000
@@ -64,7 +70,7 @@ Singleton {
             onRead: line => {
                 const parts = line.split(";"), v = []
                 for (const p of parts) if (p !== "") v.push(Number(p) / 1000)
-                if (v.length) ab.values = v
+                if (v.length) ab.next = v
             }
         }
     }

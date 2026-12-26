@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 import qs.components
+import qs.pets
 
 // The living wallpaper. The photograph (graded per time of day by
 // wallpapers/process.sh) is the art; on top of it go live layers placed
@@ -51,19 +52,16 @@ PanelWindow {
     readonly property int cover: Session.locked ? 2 : Niri.covered[modelData ? modelData.name : ""] || 0
     readonly property bool resting: cover === 2 || (cover === 1 && Theme.perf === "eco")
     readonly property bool quiet: cover === 1 && Theme.perf === "balanced"
-    // Full effects use a particle system, which redraws at the screen's full
-    // rate for as long as it runs. Standard moves the same things in groups,
-    // in step with the light (Drift.qml); only rain and snow need the system.
-    readonly property bool emits: Theme.ambient && Theme.perf === "max"
-    readonly property bool drifts: Theme.perf === "balanced" && !quiet && Theme.ambient
+    // A particle system redraws at the screen's full rate for as long as it
+    // runs, so only rain, snow and a click's burst use one. Everything else
+    // moves in step with the light (Drift.qml, core/Beat.qml).
+    readonly property bool drifts: Theme.ambient && Theme.perf !== "eco" && !quiet
     readonly property bool weather: Theme.ambient && !quiet && (raining || snowing)
     property real clock: 0        // seconds of movement, whatever the animation setting
-    // the particles redraw at the screen's full rate for as long as they
-    // run, so Eco leaves them out (a click still makes a burst: `playful`)
     readonly property bool lively: Theme.ambient && !resting
     property bool playful: false
     Timer { id: playEnds; interval: 2600; onTriggered: win.playful = false }
-    function play() { if (Theme.animate && !emits) { playful = true; playEnds.restart() } }
+    function play() { if (Theme.animate) { playful = true; playEnds.restart() } }
     // Where the picture is on the screen, so that what belongs to a spot in it
     // (its water, spouts and glints) stays there however it's framed. While
     // the next one loads, the last one's place stands.
@@ -86,12 +84,11 @@ PanelWindow {
     // above the water, for the fireflies (none in a picture taken under it)
     readonly property real sky: height * Math.max(0.3, (surface !== null && surface > 0 && surface < 1 ? surface : 0.7) - 0.05)
 
-    Timer {
-        // eco (and Power saver): the light drifts at 8 frames a second
-        interval: Math.round(1000 / (Theme.perf === "eco" ? 8 : win.quiet && drift.live === 0 ? 12 : Math.min(Theme.fps, 30)))
-        running: Theme.animate && !win.resting
-        repeat: true
-        onTriggered: { win.clock += interval / 1000; win.t += interval / 1000 * win.motion }
+    OnBeat {
+        on: Theme.animate && !win.resting
+        // Reduced (and Power saver): the light drifts at 8 frames a second
+        every: Theme.perf === "eco" ? 4 : win.quiet && drift.live === 0 ? 3 : 1
+        onStepped: dt => { win.clock += dt; win.t += dt * win.motion }
     }
 
     // ---- the photograph, cross-faded between variants/wallpapers ---------
@@ -125,7 +122,7 @@ PanelWindow {
     // nothing but the light moving it would cost a second redraw per step.
     Item {
         anchors.fill: parent
-        layer.enabled: win.emits
+        layer.enabled: win.weather
         layer.smooth: true
         layer.textureSize: Qt.size(Math.round(width * 0.9), Math.round(height * 0.9))
         visible: Theme.animate
@@ -144,7 +141,7 @@ PanelWindow {
     }
 
     // ---- particles -------------------------------------------------------
-    ParticleSystem { id: ps; running: win.emits || win.weather || win.playful || (Theme.ambient && !empty); paused: running && win.resting }
+    ParticleSystem { id: ps; running: win.weather || win.playful || (Theme.ambient && !empty); paused: running && win.resting }
 
     // bubbles rising inside the underwater zone, fading as they near the surface
     Item {
@@ -161,67 +158,23 @@ PanelWindow {
     readonly property string pkind: Theme.particles
     readonly property bool falling: pkind === "leaves" || pkind === "petals"
     readonly property bool inZone: pkind === "bubbles"
-    Emitter {
-        system: ps; group: "bubble"
-        enabled: win.emits
-        x: win.inZone ? bubbleZone.x : 0; width: win.inZone ? bubbleZone.width : win.width
-        y: win.falling ? -40 : win.inZone ? bubbleZone.y + bubbleZone.height - 20 : win.height - 20; height: 20
-        emitRate: (win.inZone ? bubbleZone.rate : 1) * ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
-        lifeSpan: win.inZone ? bubbleZone.height / 55 * 1000 : win.falling ? win.height / (win.pkind === "petals" ? 24 : 38) * 1000 : win.height / (win.pkind === "facets" ? 22 : 70) * 1000
-        lifeSpanVariation: 1500
-        size: win.falling ? (win.pkind === "petals" ? 16 : 26) : win.pkind === "embers" ? 8 : win.pkind === "facets" ? 16 : 10
-        sizeVariation: win.falling ? 14 : win.pkind === "embers" ? 10 : 16
-        endSize: win.falling ? (win.pkind === "petals" ? 14 : 22) : win.pkind === "embers" ? 2 : win.pkind === "motes" ? 18 : win.pkind === "facets" ? 6 : 26
-        velocity: AngleDirection { angle: win.falling ? 95 : 270; angleVariation: win.falling ? 25 : 8
-                                   magnitude: win.falling ? (win.pkind === "petals" ? 24 : 38) : win.pkind === "bubbles" ? 55 : win.pkind === "embers" ? 85 : win.pkind === "facets" ? 22 : 30
-                                   magnitudeVariation: win.falling ? 15 : 25 }
-    }
-    Wander { system: ps; groups: ["bubble"]; anchors.fill: parent; xVariance: win.falling ? 90 : win.pkind === "embers" ? 45 : 30; pace: win.falling ? 60 : 30 }
-    // the bubbles pop when they reach the surface
-    Age { system: ps; groups: ["bubble"]; enabled: win.inZone; x: 0; width: win.width; y: bubbleZone.y - 6; height: 12; lifeLeft: 0 }
-    ImageParticle {
-        id: specks
-        system: ps; groups: ["bubble", "burst", "drop"]
-        source: ({ embers: "../assets/ember.svg", leaves: "../assets/leaf.svg", petals: "../assets/petal.svg", motes: "../assets/mote.svg", facets: "../assets/facet.svg" }[win.pkind]) || "../assets/bubble.svg"
-        color: win.pkind === "motes" ? Theme.accent : "white"
-        alpha: win.pkind === "motes" ? 0.55 : win.pkind === "facets" ? 0.7 : 0.85; alphaVariation: 0.15
-        rotationVariation: win.falling || win.pkind === "facets" ? 180 : 30
-        rotationVelocityVariation: win.falling ? 60 : win.pkind === "facets" ? 40 : 0
-        entryEffect: win.inZone ? ImageParticle.Scale : ImageParticle.Fade
-    }
-
-    // droplets splashing from spouts (the water pouring out of the globe)
-    Repeater {
-        model: win.meta.spouts || []
-        Emitter {
-            required property var modelData
-            system: ps; group: "drop"
-            enabled: win.emits
-            x: win.pic.x + modelData[0] * win.pic.width - 20; y: win.pic.y + modelData[1] * win.pic.height - 10
-            width: 40; height: 20
-            emitRate: 9 * win.motion
-            lifeSpan: 1600; lifeSpanVariation: 400
-            size: 6; sizeVariation: 8; endSize: 3
-            velocity: AngleDirection { angle: 250; angleVariation: 70; magnitude: 160; magnitudeVariation: 90 }
-            acceleration: PointDirection { y: 420 }
-        }
-    }
-
-    // Standard effects: the same specks, droplets and fireflies, in step
+    readonly property url speck: ({ embers: "../assets/ember.svg", leaves: "../assets/leaf.svg", petals: "../assets/petal.svg", motes: "../assets/mote.svg", facets: "../assets/facet.svg" }[pkind]) || "../assets/bubble.svg"
+    // the specks, the droplets splashing from the picture's spouts (the water
+    // pouring out of the globe) and, after dark, fireflies above the water
     Drift {
         id: drift
         readonly property bool turning: win.falling || win.pkind === "facets"
         readonly property real speed: ({ embers: 85, leaves: 38, petals: 24, motes: 30, facets: 22 })[win.pkind] || 55
         readonly property real ceiling: win.inZone ? bubbleZone.y : 0
         readonly property real tall: win.inZone ? bubbleZone.height : win.height
-        clock: win.clock; on: win.drifts; keep: Theme.perf === "balanced" && Theme.animate
+        clock: win.clock; on: win.drifts; keep: Theme.perf !== "eco" && Theme.animate
         rate: (win.inZone ? bubbleZone.rate : 1) * ({ bubbles: 5, embers: 6, leaves: 1.2, petals: 0.8, motes: 2.5, facets: 1.4 }[win.pkind] || 0) * win.motion
         life: tall / speed
-        most: turning ? 1 : 3; spread: 70
+        most: turning || Theme.perf === "max" ? 1 : 3; spread: 70     // Standard: in small groups
         size: ({ bubbles: 36, embers: 18, leaves: 36, petals: 24, motes: 24, facets: 20 })[win.pkind] || 26
         strength: win.pkind === "motes" ? 0.55 : win.pkind === "facets" ? 0.7 : 1
         // motes take the style's accent colour, which an Image can't tint
-        source: win.pkind !== "motes" ? specks.source
+        source: win.pkind !== "motes" ? win.speck
             : "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><defs><radialGradient id="g"><stop offset="0" stop-color="' + Theme.accent + '"/><stop offset="0.3" stop-color="' + Theme.accent + '" stop-opacity="0.7"/><stop offset="1" stop-color="' + Theme.accent + '" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/></svg>')
         place: (p, age, r) => [
             (win.inZone ? bubbleZone.x : 0) + r[0] * (win.inZone ? bubbleZone.width : win.width) + Math.sin(age * (0.5 + r[1] * 0.6) + r[2] * 6.3) * (win.falling ? 60 : 16),
@@ -236,7 +189,7 @@ PanelWindow {
             required property var modelData
             clock: win.clock; on: win.drifts; keep: drift.keep
             rate: 9 * win.motion; life: 1.6; most: 2; spread: 9; size: 14; strength: 1
-            source: specks.source
+            source: win.speck
             place: (p, age, r) => {
                 const a = (180 + r[1] * 140) * Math.PI / 180, v = 70 + r[2] * 180
                 return [win.pic.x + modelData[0] * win.pic.width + (r[0] - 0.5) * 40 + Math.cos(a) * v * age,
@@ -269,19 +222,6 @@ PanelWindow {
             rotation: beat * 15
         }
     }
-
-    // fireflies drifting above the water after dark
-    Emitter {
-        system: ps; group: "firefly"
-        anchors { left: parent.left; right: parent.right }
-        y: 0; height: win.sky
-        enabled: win.emits && !win.deep && Daylight.daylight < 0.3
-        emitRate: 2.5; lifeSpan: 7000; lifeSpanVariation: 3000
-        size: 12; sizeVariation: 10
-        velocity: PointDirection { xVariation: 15; yVariation: 10 }
-    }
-    Wander { system: ps; groups: ["firefly"]; anchors.fill: parent; xVariance: 60; yVariance: 60; pace: 60 }
-    ImageParticle { system: ps; groups: ["firefly"]; source: "../assets/glow.svg"; alpha: 0.9; entryEffect: ImageParticle.Fade }
 
     // weather
     Emitter {
@@ -342,6 +282,22 @@ PanelWindow {
         velocity: AngleDirection { angleVariation: 360; magnitude: 220; magnitudeVariation: 120 }
         acceleration: PointDirection { y: -120 }
     }
+    ImageParticle {
+        system: ps; groups: ["burst"]
+        source: win.speck
+        color: win.pkind === "motes" ? Theme.accent : "white"
+        alpha: 0.85; alphaVariation: 0.15; rotationVariation: 180
+        entryEffect: ImageParticle.Scale
+    }
+
+    // ---- the desktop pets, on the main screen ----------------------------
+    Loader {
+        anchors.fill: parent
+        active: Theme.animate && (Quickshell.screens.length < 2 || win.modelData === Screens.main)
+            && ["jellyfish", "fish", "frog", "penguin", "cat", "butterfly", "climber"].some(n => Config.data.pets[n] !== false)
+        sourceComponent: Component { Pets { modelData: win.modelData } }
+    }
+
     // niri/aqua.kdl puts the wallpaper in the overview's backdrop, and niri
     // gives nothing in there any input. So the pointer is taken by a clear
     // layer of its own, right above it and below the gadgets.

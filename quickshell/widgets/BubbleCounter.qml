@@ -15,15 +15,12 @@ Gadget {
     glass: false
     Image {
         id: big
-        x: 15; y: 0; width: 130; height: 130
+        x: 15; y: -6 * drift.wave; width: 130; height: 130
         source: "../assets/bubble.svg"
         sourceSize: Qt.size(260, 260)
-        SequentialAnimation on scale { running: Theme.desktopAmbient; loops: Animation.Infinite
-            NumberAnimation { to: 1.05; duration: 1500; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0.97; duration: 1500; easing.type: Easing.InOutSine } }
-        SequentialAnimation on y { running: Theme.desktopAmbient; loops: Animation.Infinite
-            NumberAnimation { to: -6; duration: 2100; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0; duration: 2100; easing.type: Easing.InOutSine } }
+        Loop { id: swell; on: Theme.desktopAmbient; period: 3000 }
+        Loop { id: drift; on: Theme.desktopAmbient; period: 4200 }
+        transform: Scale { origin.x: 65; origin.y: 65; xScale: 0.97 + 0.08 * swell.wave; yScale: xScale }
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

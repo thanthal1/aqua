@@ -23,8 +23,8 @@ Gadget {
         width: 90; height: 110
         anchors.horizontalCenter: parent.horizontalCenter
         y: 50 - g.hop
-        SequentialAnimation on scale { running: Theme.desktopAmbient && g.k !== "night"; loops: Animation.Infinite
-            NumberAnimation { to: 1.04; duration: 900; easing.type: Easing.InOutSine } NumberAnimation { to: 0.97; duration: 900; easing.type: Easing.InOutSine } }
+        Loop { id: breath; on: Theme.desktopAmbient && g.k !== "night"; period: 1800; at: 0.25 }
+        scale: 0.97 + 0.07 * breath.wave
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer

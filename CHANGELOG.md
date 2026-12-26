@@ -13,6 +13,15 @@ for the releases you hadn't seen (Settings › About shows them again).
   zoom or move it, and each screen goes by its own wallpaper.
 - The two photos that come with AQUA know their water: the wreck is all
   underwater, and Lofoten's is too shallow for fish.
+- **About half the work for the graphics chip.** Everything that moves by
+  itself now moves on one shared beat, so the screen is redrawn 30 times a
+  second for it instead of up to 90. Measured on one laptop with a 90 Hz
+  screen, with Full and Standard, on the open desktop and behind windows.
+  Hovers, windows and a pet in your hand are as smooth as before.
+- The pets are part of the wallpaper now. They pass under gadgets instead of
+  over them, and you can see them in the overview.
+- The bar's little motions (the start button's ring, the workspace's glow, the
+  sun, the battery's bubbles) play while you point at the bar.
 
 ## v0.2.10
 

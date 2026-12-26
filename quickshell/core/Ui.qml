@@ -28,6 +28,16 @@ Singleton {
     }
     property bool fullscreen: false       // a full-screen window hides every screen, the bar too (shell.qml)
     property real dockSpan: 0             // the dock's width on the main screen, for the pets (Dock.qml)
+    // The bar's little motions (the start button's ring, the workspace's glow,
+    // the sun, the battery's bubbles) are for when the pointer is there; they'd
+    // have the screen redrawn all day otherwise. `barBeat` is their clock, in
+    // seconds. It runs on until the glow is at its fullest, then rests.
+    property bool barHover: false
+    property real barBeat: 0
+    OnBeat {
+        on: Theme.ambient && (barHover || barBeat % 3.2 > 0.15)
+        onStepped: dt => barBeat = (barBeat + dt) % 86400
+    }
     property bool desktopCovered: false   // gadgets and pets rest: windows hide every desktop (set by shell.qml)
     property bool studio: false       // Gadget Studio window
     property string studioEdit: ""    // uid of the custom gadget open in the Studio's editor

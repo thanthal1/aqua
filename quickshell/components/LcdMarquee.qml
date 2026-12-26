@@ -18,15 +18,10 @@ Item {
     width: cols * cell; height: 7 * px * cell
     clip: true
     readonly property int overflow: Math.max(0, t.dotsWide - cols)
-    property int off: 0
+    // waits 1.6 s, runs to its end, waits 1.2 s
+    readonly property real run: (overflow + 4) / dotsPerSecond * 1000
+    readonly property int off: overflow > 0 ? Math.round(Math.max(0, Math.min(1, (roll.at * roll.period - 1600) / run)) * (overflow + 4)) : 0
+    Loop { id: roll; on: mq.overflow > 0 && Theme.desktopAmbient && mq.visible; period: 2800 + mq.run }
     LcdText { id: t; text: mq.text; px: mq.px; level: mq.level; cell: mq.cell; col: -mq.off }
-    SequentialAnimation {
-        running: mq.overflow > 0 && Theme.ambient && mq.visible
-        loops: Animation.Infinite
-        PauseAnimation { duration: 1600 }
-        NumberAnimation { target: mq; property: "off"; from: 0; to: mq.overflow + 4; duration: (mq.overflow + 4) / mq.dotsPerSecond * 1000 }
-        PauseAnimation { duration: 1200 }
-        PropertyAction { target: mq; property: "off"; value: 0 }
-    }
-    onTextChanged: off = 0
+    onTextChanged: roll.at = 0
 }

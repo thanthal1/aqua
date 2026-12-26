@@ -39,14 +39,13 @@ Item {
     }
 
     // idle float
-    property real bob: 0
-    SequentialAnimation on bob {
-        running: Theme.desktopAmbient && Theme.motion >= 1 && !drag.active && !g.preview
-        loops: Animation.Infinite
-        NumberAnimation { to: -3; duration: 2600 + (g.order * 337) % 1500; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0; duration: 2600 + (g.order * 337) % 1500; easing.type: Easing.InOutSine }
+    Loop {
+        id: bob
+        on: Theme.desktopAmbient && Theme.motion >= 1 && !drag.active && !g.preview
+        every: 2            // a pixel a second: nobody sees the steps
+        period: 5200 + (g.order * 337) % 1500 * 2
     }
-    transform: Translate { y: g.bob }
+    transform: Translate { y: -3 * bob.wave }
 
     GlassPanel {
         id: card

@@ -31,9 +31,8 @@ Gadget {
                 x: index ? 8 : -2; y: 0; width: 13; height: 13
                 color: Net.connected ? Theme.lime : Theme.coral
                 sound: ""; halo: false; mouseArea.enabled: false
-                opacity: 1
-                SequentialAnimation on opacity { running: g.busy && Theme.animate; loops: Animation.Infinite
-                    NumberAnimation { to: 0.35; duration: 140 + index * 60 } NumberAnimation { to: 1; duration: 140 + index * 60 } }
+                Loop { id: blink; on: g.busy && Theme.animate && !Ui.desktopCovered; period: 280 + index * 120 }
+                opacity: g.busy ? 1 - 0.65 * blink.wave : 1
             }
         }
     }
