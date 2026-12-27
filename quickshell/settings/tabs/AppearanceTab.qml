@@ -268,14 +268,14 @@ ColumnLayout {
                 property var edit: Wallpapers.layoutOf(entry)
                 onEntryChanged: { edit = Wallpapers.layoutOf(entry); takeWater() }
                 // where its water starts (Wallpapers.waterOf): your own choice,
-                // or null for whatever the wallpaper says
+                // or null for whatever the wallpaper says (no water, if it doesn't)
                 property var water: null
                 readonly property var says: typeof Wallpapers.meta.waterline === "number" ? Wallpapers.meta.waterline : null
-                readonly property var sea: water === null ? says : water
-                readonly property bool lined: sea !== null && sea > 0
+                readonly property real sea: water !== null ? water : says !== null ? says : -1
+                readonly property bool lined: sea > 0
                 function takeWater() { const v = (Config.data.wallpaperWater || {})[entry]; water = typeof v === "number" ? v : null }
                 Component.onCompleted: takeWater()
-                function setSea(v) { water = v; pour.restart() }
+                function setSea(v) { water = v !== null && v < 0 && says === null ? null : v; pour.restart() }
                 Timer { id: pour; interval: 250; onTriggered: Wallpapers.setWater(framing.entry, framing.water) }
                 function change(k, v) {
                     const e = Object.assign({}, edit); e[k] = v; edit = e
@@ -353,7 +353,7 @@ ColumnLayout {
                     Item {
                         id: tide
                         anchors.fill: parent
-                        visible: shot.ready && framing.sea !== null && framing.sea >= 0
+                        visible: shot.ready && framing.sea >= 0
                         readonly property real at: framing.lined ? (shot.pic.y + framing.sea * shot.pic.height) * box.k : 0
                         readonly property real y0: Math.max(0, Math.min(box.height, at))
                         Rectangle {
@@ -430,18 +430,29 @@ ColumnLayout {
                 }
                 Row {
                     spacing: 6
-                    StudioButton { glyph: "󰁨"; text: "Automatic"; primary: framing.water === null; onClicked: framing.setSea(null) }
-                    StudioButton { glyph: "󰖌"; text: "Water line"; primary: framing.water !== null && framing.water > 0
-                        onClicked: if (!(framing.water > 0)) framing.setSea(framing.says > 0 ? framing.says : 0.6) }
-                    StudioButton { glyph: "󰈺"; text: "All underwater"; primary: framing.water === 0; onClicked: framing.setSea(0) }
-                    StudioButton { glyph: "󰖭"; text: "No water"; primary: framing.water !== null && framing.water < 0; onClicked: framing.setSea(-1) }
+                    StudioButton { glyph: "󰖭"; text: "No water"; primary: framing.sea < 0; onClicked: framing.setSea(-1) }
+                    StudioButton { glyph: "󰖌"; text: "Water line"; primary: framing.lined
+                        onClicked: if (!framing.lined) framing.setSea(framing.says > 0 ? framing.says : 0.6) }
+                    StudioButton { glyph: "󰈺"; text: "All underwater"; primary: framing.sea === 0; onClicked: framing.setSea(0) }
+                    // only for a wallpaper that knows its water, once you've changed it
+                    StudioButton { glyph: "󰑓"; text: "Reset water"; visible: framing.says !== null && framing.water !== null; onClicked: framing.setSea(null) }
+                }
+                // the same as a number: how much of the picture is water
+                RowLayout {
+                    spacing: 8
+                    Label { text: "Water level"; size: 12 }
+                    ValueSlider {
+                        width: 300; from: 0; to: 1; step: 0.01; glyph: "󰖌"
+                        value: framing.sea < 0 ? 0 : 1 - framing.sea; fill: Theme.sky
+                        format: v => framing.sea < 0 ? "None" : Math.round(v * 100) + "%"
+                        onMoved: v => framing.setSea(v < 0.005 ? -1 : v > 0.995 ? 0 : 1 - v)
+                    }
                 }
                 Label {
                     size: 12; color: Theme.textDim
                     Layout.preferredWidth: 520; wrapMode: Text.Wrap
                     readonly property real y0: tide.at / box.height
-                    text: framing.sea === null ? "Nobody has said where this picture's water is, so the fish use the lower half of the screen."
-                        : framing.sea < 0 ? "No fish or jellyfish on this wallpaper."
+                    text: framing.sea < 0 ? "No fish or jellyfish on this wallpaper. If the picture has water, choose Water line and drag it to the surface."
                         : framing.sea === 0 ? "The fish use the whole screen."
                         : !Wallpapers.deepEnough(y0, framing.sh) ? "Too little water in view for fish. Drag the line up if there's more."
                         : "Drag the line to the water's surface. Fish, light and bubbles stay below it."

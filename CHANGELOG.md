@@ -3,6 +3,15 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
+## Unreleased
+
+- **Wallpapers have no water unless somebody says so.** Fish and jellyfish
+  used to swim in the lower half of any picture. Now only AQUA's own
+  wallpapers, which know their water, start with it. For yours, turn it on in
+  Settings › Appearance › Fit, framing and water.
+- The water level has a slider there too, besides the line you drag, and
+  *Reset water* puts one of AQUA's own wallpapers back as it came.
+
 ## v0.2.11
 
 - **Tell AQUA where a wallpaper's water is.** Settings › Appearance › Fit,

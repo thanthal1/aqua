@@ -70,9 +70,8 @@ PanelWindow {
     readonly property rect placed: front.ready ? front.pic : Qt.rect(0, 0, 0, 0)
     onPlacedChanged: if (placed.width > 0) pic = placed
     // the water's surface, down the screen: see Wallpapers.surfaces
-    readonly property var water: Wallpapers.waterOf(entry, meta)
-    readonly property var surface: {
-        if (water === null) return null
+    readonly property real water: Wallpapers.waterOf(entry, meta)
+    readonly property real surface: {
         if (water < 0) return 2
         const y = (pic.y + water * pic.height) / Math.max(1, height)
         return water === 0 || y <= 0 ? -0.1 : y >= 1 ? 2 : y
@@ -80,9 +79,9 @@ PanelWindow {
     onSurfaceChanged: tell.restart()
     Component.onCompleted: tell.restart()
     Timer { id: tell; interval: 60; onTriggered: if (win.modelData) Wallpapers.tell(win.modelData.name, win.surface) }
-    readonly property bool deep: surface !== null && surface < 0
+    readonly property bool deep: surface < 0
     // above the water, for the fireflies (none in a picture taken under it)
-    readonly property real sky: height * Math.max(0.3, (surface !== null && surface > 0 && surface < 1 ? surface : 0.7) - 0.05)
+    readonly property real sky: height * Math.max(0.3, (surface > 0 && surface < 1 ? surface : 0.7) - 0.05)
 
     OnBeat {
         on: Theme.animate && !win.resting
@@ -130,7 +129,7 @@ PanelWindow {
             anchors.fill: parent
             blending: true
             property real time: win.t
-            property real waterline: win.surface === null ? 2 : win.surface
+            property real waterline: win.surface
             property real daylight: Daylight.daylight
             property real aspect: width / Math.max(1, height)
             property real strength: Theme.perf === "eco" ? 0.6 : 1.0
@@ -147,7 +146,7 @@ PanelWindow {
     Item {
         id: bubbleZone
         width: win.width
-        y: win.deep ? 0 : win.surface === null || win.surface >= 1 ? win.height * 0.6 : Math.min(win.height, win.surface * win.height + 0.045 * win.pic.height)
+        y: win.deep ? 0 : win.surface >= 1 ? win.height * 0.6 : Math.min(win.height, win.surface * win.height + 0.045 * win.pic.height)
         height: win.height - y
         // a taller zone holds each bubble longer: fewer of them, so there
         // are never more on the screen; and none in a puddle

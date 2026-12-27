@@ -119,11 +119,12 @@ Singleton {
         Config.set("wallpaperLayouts", all)
     }
     // Where a wallpaper's water starts: 0–1 down the picture, 0 when all of it
-    // is underwater, -1 for no water, null when nobody has said.
+    // is underwater, -1 for no water. A picture has none until you, or its
+    // meta.json, say otherwise.
     function waterOf(entry, m) {
         const own = (Config.data.wallpaperWater || {})[entry]
         const v = typeof own === "number" ? own : m ? m.waterline : undefined
-        return typeof v === "number" ? v : null
+        return typeof v === "number" ? v : -1
     }
     function setWater(entry, v) {       // null: back to what the wallpaper says
         if (!entry) return
@@ -133,7 +134,7 @@ Singleton {
     }
     // The same for each screen as it is now, framing and all, told by its
     // wallpaper (wallpaper/Wallpaper.qml): 0–1 down the screen, below 0 all
-    // underwater, 1 and up no water, null when nobody has said.
+    // underwater, 1 and up no water.
     property var surfaces: ({})
     function tell(screenName, y) {
         if (surfaces[screenName] === y) return

@@ -325,12 +325,13 @@ One choice changes the whole look. AQUA ships nine styles, all from the
   The preview is the screen shrunk, drawn by the same component as the
   desktop (`components/WallpaperImage.qml`), so it matches exactly. The lock
   and login screens use the layout too.
-- **Water.** Below that preview you say where the picture's water is: drag the
-  line to its surface, or pick *All underwater* or *No water*. The fish, the
-  jellyfish, the light and the bubbles keep to it, and it moves with the
-  picture. *Automatic* takes the `waterline` in the set's `meta.json` (0–1 down
-  the picture, 0 = all underwater, -1 = none); without one, the fish use the
-  lower half of the screen and the light leaves the picture alone.
+- **Water.** A picture has no water until somebody says so. AQUA's own
+  wallpapers do, with the `waterline` in the set's `meta.json` (0–1 down the
+  picture, 0 = all underwater, -1 = none). For any other, or to change
+  theirs, use the controls below that preview: *Water line* and drag it to
+  the surface, the *Water level* slider, *All underwater* or *No water*. The
+  fish, the jellyfish, the light and the bubbles keep to it, and it moves
+  with the picture. *Reset water* goes back to what the wallpaper says.
 - **Time of day off.** *Change with the time of day* off keeps the daytime
   version all day.
 - **GIFs and videos.** A GIF, an animated WebP or a video (mp4, webm, mkv,
@@ -1468,7 +1469,11 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
 - kitty and Nautilus themes;
 - the niri config validates;
 - the installer runs cleanly and idempotently;
-- locking and unlocking with a real password (tried by the user).
+- locking and unlocking with a real password (tried by the user);
+- the low-battery warnings, pairing a Bluetooth device, and joining a new
+  Wi-Fi network with a password (tried by the user);
+- gnome-keyring opening at login: the greeter's PAM lines unlock the login
+  keyring, and it answers as the default one;
 - a wallpaper per screen; the per-screen Display & lock section; AQUA's
   `aqua-outputs.kdl` written, validated and emptied again;
 - colours from the wallpaper (Eco turned the accent and blues green, the
@@ -1478,9 +1483,8 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
 
 **Not yet verified:**
 
-- **The low-battery warnings** (the battery was full while they were
-  written), the screen-off and sleep timers firing, and authenticating
-  through the polkit sheet with a real password.
+- The screen-off and sleep timers firing, and authenticating through the
+  polkit sheet with a real password.
 - The niri custom open/close shaders compiling on every GPU. niri falls back
   to its default animation if a shader fails, and logs it.
 - Dolphin/Strawberry with AquaGlass, and Firefox's chrome (needs a Firefox restart).
@@ -1489,9 +1493,8 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
   second screen are untested on real hardware. One screen still works, a
   wallpaper per screen was seen to change, and writing `aqua-outputs.kdl`
   (scale) validated and applied.
-- **gnome-keyring opening at login** (the PAM lines are in place, but no login
-  has gone through them yet). Tested in a throwaway keyring: Chromium saves
-  its key under niri, Electron 44 only with the flag.
+- Apps saving their logins in the real keyring. Tested in a throwaway one:
+  Chromium saves its key under niri, Electron 44 only with the flag.
 - Keyboard layouts with more than one layout set (this machine has one);
   Caps Lock reads 0/1 from the LED, but its bubble wasn't seen.
 - Clicking through the setup's pages: the first page was seen, and the
@@ -1515,9 +1518,7 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
   an unfocused test dialog and terminal were seen, and the opt-in, toggle
   and settings page were checked. The control center's wrapped Aqua button
   row was not looked at.
-- Pairing a real Bluetooth device (no device of yours was in pairing mode),
-  including the PIN and passkey prompts; joining a new Wi-Fi network with a
-  password.
+- The PIN and passkey prompts when pairing a Bluetooth device.
 - `noctalia-qs` crashed (SIGSEGV) a few times during rapid live reloads.
   It warns it was built against Qt 6.11 while the system has 6.12; a
   rebuild (`paru -S --rebuild noctalia-qs`) is the likely fix.

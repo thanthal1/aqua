@@ -29,13 +29,13 @@ Item {
     readonly property real dockRight: dock ? (sw + Ui.dockSpan) / 2 : 0
     readonly property real dockTop: sh - 80
     readonly property real floor: sh - 3
-    // The water, as this screen's wallpaper shows it. A wallpaper that
-    // doesn't say has the lower part of the screen; one without water, or
-    // with too little of it, has no fish and no jellyfish (`wet`).
-    readonly property var surface: { const s = Wallpapers.surfaces[modelData ? modelData.name : ""]; return s === undefined ? null : s }
-    readonly property bool wet: surface === null || Wallpapers.deepEnough(surface, sh)
-    readonly property real shore: surface !== null && surface > 0 && surface < 1 ? surface * sh : -1
-    readonly property real seaTop: surface === null ? sh * 0.45 : Math.max(56, shore + 24)
+    // The water, as this screen's wallpaper shows it. One without water (as
+    // every picture is until somebody says), or with too little of it, has
+    // no fish and no jellyfish (`wet`).
+    readonly property real surface: { const s = Wallpapers.surfaces[modelData ? modelData.name : ""]; return s === undefined ? 2 : s }
+    readonly property bool wet: Wallpapers.deepEnough(surface, sh)
+    readonly property real shore: surface > 0 && surface < 1 ? surface * sh : -1
+    readonly property real seaTop: Math.max(56, shore + 24)
     onWetChanged: if (!wet) { over = null; held = null; pressed = null; fx.food = [] }
     readonly property real seaBottom: sh - (dock ? 90 : 20)
     function rnd(a, b) { return a + Math.random() * (b - a) }

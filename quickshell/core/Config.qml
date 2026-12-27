@@ -58,7 +58,7 @@ Singleton {
             property var wallpaperLayouts: ({})
             // where each wallpaper's water starts, by its name or path: 0–1 down
             // the picture, 0 = all underwater, -1 = no water. Missing = what its
-            // meta.json says.
+            // meta.json says, or no water.
             property var wallpaperWater: ({})
             property bool wallpaperDaylight: true  // dawn/day/dusk/night versions; off = always day
             property bool weatherReactive: true
