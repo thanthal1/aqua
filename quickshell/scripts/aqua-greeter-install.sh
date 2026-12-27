@@ -45,8 +45,16 @@ user="${1:-${SUDO_USER:-}}"
 [ -n "$user" ] && [ "$user" != root ] || { echo "Say whose login it is: sudo $0 USER" >&2; exit 1; }
 uhome="$(getent passwd "$user" | cut -d: -f6)"
 for c in greetd niri qs rsync; do command -v "$c" >/dev/null || { echo "$c isn't installed" >&2; exit 1; }; done
-getent passwd greeter >/dev/null || { echo "There's no greeter user (is greetd installed?)" >&2; exit 1; }
 [ -f "$GREETD" ] || { echo "$GREETD is missing: is greetd the login manager?" >&2; exit 1; }
+# whom greetd runs the login screen as: `greeter` on Arch and openSUSE, `greetd`
+# on Fedora, `_greetd` on Debian. Its config says, under [default_session]: the
+# user of an [initial_session] is whoever is logged in by themself.
+greeter=""
+for u in "$(sed -nE '/^[[:space:]]*\[default_session\]/,/^[[:space:]]*\[[^d]/s/^[[:space:]]*user[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$GREETD" | tail -1)" greeter greetd _greetd; do
+  if [ -n "$u" ] && [ "$u" != root ] && getent passwd "$u" >/dev/null; then greeter="$u"; break; fi
+done
+[ -n "$greeter" ] || { echo "There's no user for the login screen (is greetd installed?)" >&2; exit 1; }
+ggroup="$(id -gn "$greeter")"
 
 # 1. the code, root-owned
 install -d -m 755 /usr/local/share/aqua
@@ -55,10 +63,10 @@ chmod 755 /usr/local/share/aqua/quickshell/scripts/*.sh /usr/local/share/aqua/qu
 echo "1/5  AQUA's shell copied to /usr/local/share/aqua/quickshell"
 
 # 2. the snapshot folder: the user writes, the greeter reads
-install -d -o "$user" -g greeter -m 2750 "$LIB" "$LIB/home"
+install -d -o "$user" -g "$ggroup" -m 2750 "$LIB" "$LIB/home"
 # and the greeter's own: the desktop picked last time on the login screen
-install -d -o greeter -g greeter -m 700 "$LIB/state"
-echo "2/5  $LIB/home: $user writes, greeter reads; $LIB/state: the greeter's"
+install -d -o "$greeter" -g "$ggroup" -m 700 "$LIB/state"
+echo "2/5  $LIB/home: $user writes, $greeter reads; $LIB/state: the greeter's"
 
 # 3. the launcher and its niri, with the user's own input settings
 install -d -m 755 "$CONF"
