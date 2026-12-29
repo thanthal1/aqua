@@ -282,6 +282,7 @@ One choice changes the whole look. AQUA ships nine styles, all from the
 | UserInfo | Display name from passwd, and the profile picture (`~/.face`). |
 | Screens | Which screen is the main one, and what each screen gets (bar, dock, wallpaper), from `screenPrefs`. Popups open on the screen you clicked, else the focused one. |
 | Outputs | niri's outputs (`niri msg --json outputs`) and the Displays settings: resolution, scale, rotation, position beside the main screen, off. Writes `~/.config/niri/aqua-outputs.kdl`, checked with `niri validate` (the old file comes back if it fails). Screens your `config.kdl` already sets are skipped, since niri doesn't merge `output` sections. |
+| NiriOptions | niri's own options in Settings › Windows and Mouse & keyboard (see [niri's options](#niris-options)). |
 | LockKeys | Caps and Num Lock, from the keyboard LEDs in `/sys/class/leds`. |
 | WallColours | "Colours from the wallpaper": the strongest colour of the main screen's wallpaper (`scripts/aqua-wallcolours.py`, ImageMagick), pulled into Aero range. Theme turns the style's blues to it; the Aqua look's default palette follows. |
 
@@ -527,7 +528,8 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 |---|---|
 | General | 24-hour clock, units, weather location, effects (Reduced, Standard, Full), reduced effects in Power saver |
 | Appearance | accent colour, glass clarity, animation, wallpaper (rotate or pick one, interval, weather-reactive), time-of-day preview |
-| Windows | focused/unfocused opacity, corners, frost; **Aqua look** (every app, palette, strength); per-app rules: Aqua look and its palette, opacity, glass, float, border, dim (same as the control center) |
+| Windows | **Look:** focused/unfocused opacity, corners, frost; frames (on/off, width, colour), shadows, apps' own title bars; **Aqua look** (every app, palette, strength). **Layout & movement:** space between windows, how wide new ones open, centring, tabs, workspaces, the overview and its corners, window animations and their speed. **Per app:** Aqua look and its palette, opacity, glass, float, border, dim (same as the control center) |
+| Mouse & keyboard | **Mouse:** focus follows the mouse, pointer to the focused window, middle-button paste, speed, acceleration, scrolling, left-handed, when the pointer hides. **Touchpad:** the same and tapping, dragging, right-clicking, when to ignore it. **Keyboard:** layouts and how to switch them, the Caps Lock key, Num Lock, key repeat |
 | Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
 | Sound | output and input device pickers, volume and mic volume with mute, desktop sounds on/off and volume (with a test button) |
 | Display & lock | brightness, lock-after minutes, lock now |
@@ -538,6 +540,38 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 The kit it's built from: `SettingsSection`, `SettingRow` (label,
 description, control; `key` for search), `AquaSwitch`, `ValueSlider`,
 `Choice`, `SubTabs`, `Swatches`, `DeviceChoice`.
+
+### niri's options
+
+(`services/NiriOptions.qml`, `scripts/aqua-niri.py`)
+
+What niri can do is usually set by editing `config.kdl`. The options people
+look for are in Settings › Windows and Mouse & keyboard instead:
+
+- **Only what you choose is written**, to `~/.config/niri/aqua-options.kdl`,
+  which `aqua.kdl` includes last. Everything else stays, and shows in
+  Settings, as your niri config has it. *Put these back* undoes a page.
+- **Your config.kdl can still win.** An option you set after the
+  `include "./aqua.kdl"` line overrides AQUA's. Its row in Settings is grey
+  and says which file has it.
+- **Some sections are written whole.** niri merges most sections between
+  files, but replaces `mouse`, `touchpad`, `xkb` and `hot-corners`. AQUA
+  starts from yours, so a `scroll-button` you set by hand stays. With no
+  `xkb` in your config, it starts from the system's layouts (`localectl`).
+- **Two need your file changed.** Nothing in a later file can switch off
+  `focus-follows-mouse` or `warp-mouse-to-focus`. Switching one off puts
+  `/-` in front of its line in `config.kdl` (niri's way to comment out one
+  option); switching it on again takes that away. The file as it was before
+  the first time is kept as `config.kdl.pre-options`.
+- Every change goes through `niri validate` in a scratch folder first.
+
+The login screen uses the keyboard, mouse and touchpad choices after
+`./install.sh --greeter`.
+
+Left to `config.kdl`: trackpoints, trackballs, tablets and touchscreens, the
+power button, the Mod key, the pointer's size, blur, and scrolling
+while you drag at the screen's edge. `tests/niri/check.py` tries every option against
+the installed niri; run it after a niri update.
 
 ### Bluetooth (`services/BluetoothService.qml`)
 
@@ -1043,7 +1077,7 @@ with the shell, even after a crash. `aqua-keys.py --demo` types a phrase.
 |---|---|
 | Blur | Strong compositor blur (3 passes, a touch of noise, boosted saturation) for all glass. |
 | Windows | 16px rounded corners; inactive windows go slightly translucent and frosted; terminals and file managers are always glass. |
-| Borders | Gradient aqua → lime 3px border on the focused window, soft shadows. |
+| Borders | Soft shadows, and a gradient aqua → lime 3px frame on the focused window once you switch it on (Settings › Windows): niri keeps borders off unless an included file says `on`. |
 | Open / close | Window open is a custom GLSL **bubble reveal**: a circle grows from a random point with a glossy rim. Window close is a **bubble pop**: the window shrinks into a bubble, its rim flashes, and it bursts. |
 | Motion | Spring physics for everything else. |
 | Overview | Mod+Tab zooms out over a deep-ocean backdrop, with the wallpaper placed inside it. |
@@ -1156,6 +1190,7 @@ control center.
 | `clipboardHistory` | `false`: no `;` history in the launcher |
 | `pinned` | dock app ids |
 | `windows.*` | `activeOpacity`, `inactiveOpacity`, `cornerRadius`, `blurInactive` |
+| `niri` | niri's own options, only the ones you've chosen, e.g. `{ "focusFollows": "off", "gaps": 20 }`; the names are in `scripts/aqua-niri.py` (`PATHS`) |
 | `appRules` | `{ "<app-id>": { "opacity", "inactiveOpacity", "blur", "floating", "noBorder" } }` |
 | `worldClocks` | `[{ "name", "tz" }]` |
 | `pets.*` | per-pet on/off |
@@ -1479,6 +1514,10 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
 - colours from the wallpaper (Eco turned the accent and blues green, the
   control centre followed), and grey pictures leaving the style alone;
 - the keyboard widget's state over IPC, the Caps hint's LED read;
+- niri's options: each one accepted by niri 26.04 and read back
+  (`tests/niri/check.py`); and in a nested niri, driven through the Settings
+  controls, a second keyboard layout, the frame and the gaps taking effect
+  and going back;
 - the setup's first page, and "What's new" after a simulated update.
 
 **Not yet verified:**
@@ -1497,6 +1536,9 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
   Chromium saves its key under niri, Electron 44 only with the flag.
 - Keyboard layouts with more than one layout set (this machine has one);
   Caps Lock reads 0/1 from the LED, but its bubble wasn't seen.
+- niri's options on real hardware: pointer speed, scrolling, tapping and the
+  other touchpad options, focus following the mouse, key repeat and the Caps
+  Lock key can't be felt in a nested niri.
 - Clicking through the setup's pages: the first page was seen, and the
   rest load without errors.
   The default gadget layout is composed for a ~1645×1028 logical screen;

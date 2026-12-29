@@ -21,7 +21,7 @@ ColumnLayout {
     SettingsSection {
         SettingRow { key: "about"; label: "AQUA"; description: "A Frutiger Aero desktop for niri, built on Quickshell. Glass, water, light and a lot of bubbles."
             GlossOrb { width: 56; height: 56; glyph: "󰖌"; glyphSize: 26; mouseArea.enabled: false } }
-        SettingRow { label: "Files"; description: "Settings: ~/.config/aqua/settings.json · Gadgets: ~/.config/aqua/desktop-gadgets.json · Window rules: ~/.config/niri/aqua-rules.kdl"
+        SettingRow { label: "Files"; description: "Settings: ~/.config/aqua/settings.json · Gadgets: ~/.config/aqua/desktop-gadgets.json · Window rules: ~/.config/niri/aqua-rules.kdl · niri options: ~/.config/niri/aqua-options.kdl"
             StudioButton { glyph: "󰉋"; text: "Open folder"; onClicked: Quickshell.execDetached(["xdg-open", Config.dir]) } }
         SettingRow { key: "updates"; label: "Version"
             description: Updates.checking ? "Checking…"

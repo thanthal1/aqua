@@ -91,6 +91,13 @@ except OSError:
     mine = None
 if mine:
     t = t.replace(block(t, "input"), mine)
+# and what you chose in Settings › Mouse & keyboard
+try:
+    chosen = block(open(user_cfg.replace("config.kdl", "aqua-options.kdl")).read(), "input")
+except OSError:
+    chosen = None
+open(out.replace("niri.kdl", "options.kdl"), "w").write((chosen or "// nothing chosen in Settings") + "\n")
+t = t.rstrip("\n") + '\n\ninclude "./options.kdl"\n'
 open(out, "w").write(t)
 print("     keyboard and touchpad: " + ("yours, from config.kdl" if mine else "the defaults"))
 PY

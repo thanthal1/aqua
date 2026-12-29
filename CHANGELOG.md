@@ -5,6 +5,16 @@ for the releases you hadn't seen (Settings › About shows them again).
 
 ## Unreleased
 
+- **Mouse, touchpad and keyboard settings, no config file needed.** A new
+  page, Settings › Mouse & keyboard: whether pointing at a window is enough
+  to use it, pointer and scrolling speed, natural scrolling, tapping,
+  left-handed, keyboard layouts, what Caps Lock does, key repeat and more.
+- **More say over windows.** Settings › Windows has frames (and their width
+  and colour), shadows, apps' own title bars, the space between windows, how
+  wide new ones open, centring, tabs, the corners that open the overview, and
+  the speed of window animations.
+- They show what your niri config already says and only change what you touch.
+  *Put these back* undoes a page.
 - **Wallpapers have no water unless somebody says so.** Fish and jellyfish
   used to swim in the lower half of any picture. Now only AQUA's own
   wallpapers, which know their water, start with it. For yours, turn it on in

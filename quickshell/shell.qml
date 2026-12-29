@@ -46,6 +46,7 @@ ShellRoot {
     readonly property bool nightLightOn: NightLight.enabled        // and night light
     readonly property int clipboardItems: Clipboard.items.length   // and the clipboard history
     readonly property int screenCount: Object.keys(Outputs.outputs).length   // and niri's screen settings file
+    readonly property bool niriOptionsReady: NiriOptions.ready               // and niri's own options
     readonly property bool wallColoursOn: WallColours.on                      // and colours from the wallpaper
     // a bubble when the layout changes, or Caps Lock goes on or off
     property bool keysReady: false

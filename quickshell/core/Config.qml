@@ -135,6 +135,8 @@ Singleton {
                 property real aquaStrength: 0.5     // 0 = frame and glow only, 1 = deep tinted glass
                 property bool aquaPageWallpaper: false  // Full Aqua 90%+: your wallpaper behind web pages
             }
+            // niri's own options, only the ones you've chosen (services/NiriOptions)
+            property var niri: ({})
             // per-app overrides, keyed by app-id:
             //   { "kitty": { "opacity": 0.85, "inactiveOpacity": 0.7, "blur": true, "floating": false,
             //               "aqua": true, "aquaStyle": "leaf" } }
