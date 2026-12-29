@@ -1517,7 +1517,8 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
 - niri's options: each one accepted by niri 26.04 and read back
   (`tests/niri/check.py`); and in a nested niri, driven through the Settings
   controls, a second keyboard layout, the frame and the gaps taking effect
-  and going back;
+  and going back; the mouse and touchpad options on a real laptop (tried by
+  the user);
 - the setup's first page, and "What's new" after a simulated update.
 
 **Not yet verified:**
@@ -1536,9 +1537,8 @@ Also `screens` (each screen and what it gets, as JSON), `keyboard` (layouts, Cap
   Chromium saves its key under niri, Electron 44 only with the flag.
 - Keyboard layouts with more than one layout set (this machine has one);
   Caps Lock reads 0/1 from the LED, but its bubble wasn't seen.
-- niri's options on real hardware: pointer speed, scrolling, tapping and the
-  other touchpad options, focus following the mouse, key repeat and the Caps
-  Lock key can't be felt in a nested niri.
+- Key repeat and the Caps Lock key's other jobs on a real keyboard: they
+  can't be felt in a nested niri.
 - Clicking through the setup's pages: the first page was seen, and the
   rest load without errors.
   The default gadget layout is composed for a ~1645×1028 logical screen;

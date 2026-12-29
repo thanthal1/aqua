@@ -3,7 +3,7 @@
 The newest release is at the top. After an update, AQUA shows you the notes
 for the releases you hadn't seen (Settings › About shows them again).
 
-## Unreleased
+## v0.2.12
 
 - **Mouse, touchpad and keyboard settings, no config file needed.** A new
   page, Settings › Mouse & keyboard: whether pointing at a window is enough
@@ -21,6 +21,8 @@ for the releases you hadn't seen (Settings › About shows them again).
   Settings › Appearance › Fit, framing and water.
 - The water level has a slider there too, besides the line you drag, and
   *Reset water* puts one of AQUA's own wallpapers back as it came.
+- The login screen can be set up on Fedora and Debian too, and it takes your
+  keyboard, mouse and touchpad settings along (`./install.sh --greeter`).
 
 ## v0.2.11
 
