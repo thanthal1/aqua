@@ -414,7 +414,7 @@ Search prefixes:
 | Prefix | Does |
 |---|---|
 | none | apps (fuzzy) |
-| `=` or a maths expression | calculator; Enter copies the result |
+| a sum (`2+2*7`) | calculator; Enter copies the result |
 | `?` | web search |
 | `>` | AQUA commands (lock, restart, next wallpaper…) |
 | `:` | emoji, by name (`:heart`); Enter copies it |
@@ -532,10 +532,11 @@ is **ported from noctalia-shell's settings panel** (MIT; see Credits):
 | Mouse & keyboard | **Mouse:** focus follows the mouse, pointer to the focused window, middle-button paste, speed, acceleration, scrolling, left-handed, when the pointer hides. **Touchpad:** the same and tapping, dragging, right-clicking, when to ignore it. **Keyboard:** layouts and how to switch them, the Caps Lock key, Num Lock, key repeat |
 | Connections | **Wi-Fi:** on/off, nearby networks, join with a password, disconnect, forget saved networks. **Bluetooth:** on/off, visible to others, connected / paired / nearby devices, pair, connect, auto-connect per device, forget; options for auto-reconnect and hiding unnamed devices |
 | Sound | output and input device pickers, volume and mic volume with mute, desktop sounds on/off and volume (with a test button) |
+| Shortcuts | every keyboard shortcut, AQUA's and niri's: search, change, add, open the file |
 | Display & lock | brightness, lock-after minutes, lock now |
 | Desktop | gadgets (show, Gadget Studio, tidy), pets (each one on/off), world clocks |
-| Dock | pinned apps: reorder, remove, search installed apps to pin |
-| About | files, the design log, credits |
+| Bar & dock | **Bar:** type, position, height, the orb, hiding it, its widgets. **Control center:** arrange it. **Dock:** show or hide it; pinned apps: reorder, remove, search installed apps to pin |
+| About | version and updates, release notes, files, the design log, credits |
 
 The kit it's built from: `SettingsSection`, `SettingRow` (label,
 description, control; `key` for search), `AquaSwitch`, `ValueSlider`,
@@ -615,8 +616,8 @@ What an app gets, all as niri window rules:
 | Frost | blur behind the window, with boosted saturation and a little grain |
 | Glow | a shadow in the palette's colour instead of grey |
 
-- **Palettes:** Sky, Lagoon, Leaf, Aurora and Pearl. There's a default,
-  and each app can pick its own.
+- **Palettes:** Sky, Lagoon, Leaf, Aurora, Pearl, Ember, Graphite and Amber.
+  There's a default, and each app can pick its own.
 - **Strength**, with a default and an optional value per app, decides how
   far the look goes, in three stages:
 
@@ -752,8 +753,8 @@ finds them). From a terminal, a keybind or autostart, add that yourself.
 
 ### More than one screen
 
-Each screen gets its own bar, dock and wallpaper, set in Settings › Bar,
-Appearance (the "All screens / <screen>" choice above the wallpapers) and
+Each screen gets its own bar, dock and wallpaper, set in Settings ›
+Bar & dock, Appearance (the "All screens / <screen>" choice above the wallpapers) and
 Display & lock. The main screen has the pets and new gadgets go to the
 screen you're on; a gadget's right-click menu moves it to the next screen.
 Display & lock also sets each screen's resolution, scale, rotation and where
@@ -1170,7 +1171,7 @@ control center.
 | `style`, `styleWallpaper` | the style's id; `true` lets a style change the wallpaper |
 | `rotateHours` | how often `auto` changes collection |
 | `weatherReactive` | rain/snow/lightning on the desktop |
-| `animationIntensity` | 0 (still) … 1 (default) … 1.5 |
+| `animationIntensity` | 0 (still) … 1 (default) … 2 |
 | `transparency` | 0 (frosted) … 1 (clear glass) |
 | `performance` | the effects: `"max"` (Full), `"balanced"` (Standard) or `"eco"` (Reduced: ambient motion paused, slower wallpaper light) |
 | `controlItems` | the control center, in order: `"wifi"`, or `"wifi:s"` with a size (`s` quarter, `m` half, `w` full); `[]` is AQUA's own arrangement, `["none"]` an empty one |
